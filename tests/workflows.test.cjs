@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
+const inline = require('../scripts/inline-sources.cjs');
 
 const dist = path.join(__dirname, '..', 'dist');
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -39,8 +40,8 @@ function boot() {
     addEventListener() {}, scrollTo() {}
   });
   context.window = context;
-  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'app.js']) {
-    vm.runInContext(fs.readFileSync(path.join(dist, file), 'utf8'), context, { filename: file });
+  for (const { name, code } of inline.scripts()) {
+    vm.runInContext(code, context, { filename: name });
   }
   const C = context.HRM;
   function click(action, data = {}) {

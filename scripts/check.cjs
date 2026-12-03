@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { spawnSync } = require('node:child_process');
+const inline = require('./inline-sources.cjs');
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 let checks = 0;
@@ -26,29 +26,36 @@ function asset(ref, from) {
   check(fs.existsSync(full) && fs.statSync(full).isFile(), `Missing asset: ${ref}`);
 }
 
-for (const file of ['dist/index.html', 'dist/styles.css', 'dist/favicon.svg', 'dist/app.js', 'dist/core.js', 'dist/ops.js', 'dist/talent.js', 'dist/governance.js', 'dist/traceability.js', 'docs/traceability.json', 'docs/srs-prototype-review.md', 'tests/workflows.test.cjs']) {
+for (const file of ['dist/index.html', 'dist/favicon.svg', 'docs/traceability.json', 'docs/srs-prototype-review.md', 'tests/workflows.test.cjs']) {
   check(fs.existsSync(path.join(root, file)), `Missing required file: ${file}`);
 }
-const jsFiles = ['dist', 'scripts', 'tests'].flatMap(dir => walk(path.join(root, dir))).filter(file => /\.(?:js|cjs|mjs)$/.test(file));
+const jsFiles = ['scripts', 'tests'].flatMap(dir => walk(path.join(root, dir))).filter(file => /.(?:js|cjs|mjs)$/.test(file));
 for (const file of jsFiles) {
-  const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
-  check(result.status === 0, `JavaScript syntax: ${path.relative(root, file)}\n${result.stderr || result.error || ''}`);
+  try { new vm.Script(read(path.relative(root, file)), { filename: file }); check(true); }
+  catch (error) { check(false, `JavaScript syntax: ${path.relative(root, file)}
+${error}`); }
+}
+const inlineScripts = inline.scripts();
+for (const { name, code } of inlineScripts) {
+  try { new vm.Script(code, { filename: name }); check(true); }
+  catch (error) { check(false, `Inline script syntax: ${name}
+${error}`); }
 }
 const html = read('dist/index.html');
 check(/<html\b[^>]*\blang="vi"/.test(html), 'HTML language must be Vietnamese');
 check(/name="viewport"/.test(html), 'Responsive viewport is missing');
 for (const match of html.matchAll(/<(?:script|link|img)\b[^>]*\b(?:src|href)=["']([^"']+)["']/gi)) asset(match[1], path.join(dist, 'index.html'));
-for (const file of walk(dist).filter(file => file.endsWith('.css'))) {
-  for (const match of fs.readFileSync(file, 'utf8').matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)) asset(match[1].trim(), file);
+for (const { code } of inline.styles()) {
+  for (const match of code.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)) asset(match[1].trim(), file);
 }
-const scriptRefs = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
-check(scriptRefs.at(-1) === 'app.js', 'app.js must load after its module definitions');
-unique(scriptRefs, 'HTML script references');
+const scriptNames = inlineScripts.map(s => s.name);
+check(scriptNames.at(-1) === 'app.js', 'app.js must be the last inline script');
+unique(scriptNames, 'Inline script sources');
 
 const trace = JSON.parse(read('docs/traceability.json'));
 const context = vm.createContext({ window: {}, structuredClone, Date, Intl });
 for (const file of ['traceability.js', 'ops.js', 'talent.js', 'governance.js', 'core.js']) {
-  vm.runInContext(read('dist/' + file), context, { filename: file, timeout: 1000 });
+  vm.runInContext(inline.script(file), context, { filename: file, timeout: 1000 });
 }
 check(JSON.stringify(context.window.HRM_TRACE) === JSON.stringify(trace), 'Browser traceability and docs/traceability.json differ');
 const modules = ['HRMOps', 'HRMTalent', 'HRMGov', 'HRMCore'].map(name => context.window[name]);
@@ -88,5 +95,5 @@ check(vercel.buildCommand === '' && vercel.installCommand === '', 'This dependen
 const pkg = JSON.parse(read('package.json'));
 check(pkg.private === true, 'This prototype package must remain private');
 check(!pkg.dependencies && !pkg.devDependencies, 'The prototype has no package dependencies');
-console.log(`PASS: ${checks} checks; ${jsFiles.length} JavaScript files; 56 UI / 25 modules; ${routeIds.size} route views.`);
+console.log(`PASS: ${checks} checks; ${inlineScripts.length} inline scripts; 56 UI / 25 modules; ${routeIds.size} route views.`);
 console.log('These structural checks do not establish full FR implementation, browser accessibility, production security, or UAT approval.');

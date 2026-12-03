@@ -105,14 +105,10 @@ Chỉ nội dung `dist/` được phục vụ làm website theo cấu hình này
 
 | Vị trí | Nội dung |
 |---|---|
-| `dist/index.html`, `styles.css`, `favicon.svg` | Khung trang, giao diện responsive và biểu tượng |
-| `dist/app.js` | App shell, route, persona, modal, dispatch và lưu trạng thái |
-| `dist/core.js` | Dashboard, hồ sơ, phê duyệt, sổ tay, nghỉ việc và phạm vi prototype |
-| `dist/ops.js` | Công, ca, nghỉ phép, công việc, dự án, timesheet và Payroll mẫu |
-| `dist/talent.js` | Năng lực, hiệu suất, phát triển và hoạch định |
-| `dist/governance.js` | Import, privacy, security, audit, incidents, workflows và AI mẫu |
+| `dist/index.html` | Bản UX 2.0 + Payroll PAY-1.0 gộp một file: CSS và JS nằm inline, mỗi khối có `data-source` (`styles.css`, `payroll-internal.css`, `ux.css`, `traceability.js`, `ops.js`, `talent.js`, `governance.js`, `core.js`, `payroll-engine.js`, `payroll-internal.js`, `ux.js`, `app.js`) |
+| `dist/favicon.svg` | Biểu tượng |
 | `docs/` | Truy vết và kế hoạch review |
-| `scripts/` | Kiểm tra gói nguồn và server cục bộ, chỉ dùng Node builtins |
+| `scripts/` | Kiểm tra gói nguồn và server cục bộ, chỉ dùng Node builtins; `inline-sources.cjs` tách các khối inline cho check/test |
 | `tests/` | Kiểm tra tích hợp trạng thái và handler |
 
 Khi sửa yêu cầu hoặc hành vi, cập nhật code, truy vết liên quan và test phù hợp với thay đổi; giữ nguyên mã FR/UC/UI nguồn. Việc nâng thành hệ thống vận hành cần thiết kế API, mô hình dữ liệu, kiểm soát truy cập phía server, tích hợp thật và nghiệm thu nghiệp vụ riêng.
