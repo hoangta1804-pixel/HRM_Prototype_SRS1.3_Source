@@ -1,0 +1,31 @@
+{
+  "prepared_at": "2026-12-03",
+  "target": "Vercel Drop temporary deployment; GitHub pending",
+  "source_version": "0.1.0",
+  "github_status": "awaiting_account_connection",
+  "vercel_status": "deployed_temporary_unclaimed",
+  "github_repository_url": null,
+  "vercel_deployment_url": "https://zippy-crater-debhuy5.tmp.now/",
+  "verified_checks": {
+    "structural_checks": 613,
+    "automated_tests_passed": 12,
+    "automated_tests_failed": 0
+  },
+  "mock_data_only": true,
+  "vercel_method": "Vercel Drop static HTML upload",
+  "deployed_source_commit": "273e4bd",
+  "deployment_file_sha256": "cd343f57603ddc44ee054517456f9a3d29867b34c90b0f1fd114db381b6cff9d",
+  "expiry_display": "Claim Project, expires at 11:48 AM",
+  "expiry_timezone": "Not exposed by the observed page; do not infer",
+  "browser_verified_routes": [
+    "/",
+    "/#/leave",
+    "/#/approvals",
+    "/#/dashboard"
+  ],
+  "browser_verified_personas": [
+    "employee",
+    "manager"
+  ],
+  "claim_status": "pending_owner_action"
+}

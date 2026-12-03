@@ -1,0 +1,2647 @@
+{
+  "schema_version": "1.0",
+  "review_date": "2026-12-03",
+  "language": "vi-VN",
+  "title": "Trạng thái triển khai prototype HRM Workspace theo SRS 1.3",
+  "source": {
+    "document": "SRS_HRM_System_V1.3_InReview.docx",
+    "register": "HRM_Requirements_Register_V1.3_InReview.xlsx",
+    "status": "In Review",
+    "date": "2026-12-03"
+  },
+  "status_definitions": {
+    "interactive": "Luồng review chính có thao tác, kiểm tra điều kiện và thay đổi trạng thái cục bộ; không đồng nghĩa triển khai đầy đủ FR/AC hoặc production.",
+    "partial": "Có một phần tương tác hoặc dữ liệu, nhưng còn thiếu các bước/thành phần nghiệp vụ được nêu rõ ở limitations.",
+    "mock": "Chỉ có nội dung/fixture/đường dẫn minh họa, hoặc màn hình nguồn chưa có luồng nghiệp vụ tương ứng. Navigation và tải dữ liệu mẫu không làm màn hình thành một triển khai nghiệp vụ đầy đủ."
+  },
+  "global_limitations": [
+    "Ứng dụng tĩnh, dữ liệu giả; state lưu trong localStorage cùng một trình duyệt. Không backend, cơ sở dữ liệu dùng chung hoặc phân quyền bảo mật thực.",
+    "Đổi persona dùng để review workflow. Không phải đăng nhập, xác thực, SSO/Entra ID hoặc MFA thật; không nhập dữ liệu nhân sự thật vào prototype.",
+    "Không có tích hợp Payroll, IAM, Microsoft 365, API bên ngoài, gửi thông báo hoặc hồ sơ pháp lý thật. Các thao tác đó được mô phỏng và gắn nhãn.",
+    "Các FR ID là truy vết nguồn, không phải xác nhận đã thực hiện hay nghiệm thu FR. Không có tuyên bố hoàn tất 148 FR, 52 NFR hoặc UAT.",
+    "Ngày nghiệp vụ cố định 03/12/2026; các đồng hồ/ca/ngoại lệ thời gian là kịch bản mẫu. Ngày lễ, chính sách hiệu lực và nghĩa vụ pháp lý cần xác minh ở hệ thống thật.",
+    "Vai trò HR và Điều hành đại diện nhiều chức danh trong SRS. Tách biệt maker/checker trong demo không thay thế ma trận quyền sản xuất.",
+    "UI ID không bị đổi. 56 màn hình nguồn được gộp vào 41 route nghiệp vụ; coverage là route review bổ sung."
+  ],
+  "summary": {
+    "source_ui_count": 56,
+    "source_modules": 25,
+    "business_routes": 41,
+    "all_routes_including_coverage": 42,
+    "source_fr_count": 148,
+    "fr_fully_implemented_count": null,
+    "screen_status_counts": {
+      "partial": 30,
+      "mock": 6,
+      "interactive": 20
+    },
+    "browser_qa_pass_claim": false
+  },
+  "verification_performed": [
+    {
+      "method": "isolated JavaScript render smoke check",
+      "scope": "42 views × 6 personas = 252 calls",
+      "result": "Không có exception render hoặc action hiển thị thiếu handler trong phép kiểm tra này.",
+      "limitations": "Không kiểm tra CSS/layout, trình duyệt thật, mọi nhánh state hoặc quyền backend."
+    },
+    {
+      "method": "static dispatcher/reference review",
+      "scope": "58 data-form identifiers across four module files",
+      "result": "Tất cả biểu mẫu tĩnh tìm thấy đều có handler đăng ký.",
+      "limitations": "Sự tồn tại handler không chứng minh đúng mọi tiêu chí chấp nhận."
+    },
+    {
+      "method": "targeted isolated Talent business checks",
+      "scope": "Goal count/weight/lock, maker-checker, evidence owner/version/no auto-score, IDP type, survey threshold, manager appeal exclusion",
+      "result": "Các nhánh được kiểm tra đã hoạt động trong runtime cô lập.",
+      "limitations": "Không phải kết quả UAT hoặc toàn bộ 12 PQA; chi tiết thử trình duyệt do root QA ghi riêng."
+    }
+  ],
+  "qa_scenarios": [
+    {
+      "id": "PQA-01",
+      "name": "Mục tiêu có kiểm tra biên",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-02",
+      "name": "Nghỉ phép: giữ chỗ, duyệt và hủy",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-03",
+      "name": "Không tự duyệt; trả lại cần lý do",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-04",
+      "name": "Ra ca độc lập công việc và timesheet",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-05",
+      "name": "Nguồn công ngoài và điều kiện khóa kỳ",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-06",
+      "name": "Nghiệm thu và liên kết minh chứng",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-07",
+      "name": "Tiềm năng và công bố kết quả",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-08",
+      "name": "Ngưỡng ẩn danh",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-09",
+      "name": "Sổ tay đúng phiên bản",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-10",
+      "name": "Nghỉ việc tương lai và bàn giao còn mở",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-11",
+      "name": "Lô Payroll, ACK và phiếu lương",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    },
+    {
+      "id": "PQA-12",
+      "name": "Privacy, T0 sự cố và AI V3",
+      "status": "not_assessed_by_this_status_file",
+      "note": "Dùng kịch bản nguồn; cần kết quả thực thi riêng trước khi đánh dấu pass."
+    }
+  ],
+  "screens": [
+    {
+      "ui_id": "UI-01",
+      "name": "Import & Sync – tải tệp, kiểm tra",
+      "route": "import",
+      "alternate_routes": [],
+      "source_module_id": "M01",
+      "source_fr_ids": [
+        "FR-HRM-003",
+        "FR-HRM-004",
+        "FR-HRM-006",
+        "FR-HRM-007"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Nhập CSV dạng văn bản; kiểm tra bốn trường, trùng mã/email và ngưỡng hợp lệ 98%.",
+        "Nạp lô mẫu và rollback dữ liệu cục bộ trong cửa sổ thời gian mô phỏng."
+      ],
+      "limitations": [
+        "Chưa hỗ trợ kéo thả XLSX/CSV, giới hạn tệp 50 MB hay parser Excel.",
+        "Không có staging database, commit transaction hoặc kết nối đồng bộ thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.import",
+          "forms.gov-import-validate",
+          "actions.gov-import-commit",
+          "actions.gov-import-rollback"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-01",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-01"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-02",
+      "name": "Danh sách bản ghi lỗi",
+      "route": "import",
+      "alternate_routes": [],
+      "source_module_id": "M01",
+      "source_fr_ids": [
+        "FR-HRM-005"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Liệt kê dòng hợp lệ/lỗi sau validate với mã, tên, đơn vị và thông báo lỗi.",
+        "Có thể sửa chuỗi CSV và kiểm tra lại."
+      ],
+      "limitations": [
+        "Chỉ trình bày tối đa 60 dòng; chưa có lọc theo lỗi, sửa ô trực tiếp hoặc tải tệp lỗi."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.import",
+          "forms.gov-import-validate"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-02",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-02"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-03",
+      "name": "Nhật ký đồng bộ",
+      "route": "import",
+      "alternate_routes": [],
+      "source_module_id": "M01",
+      "source_fr_ids": [
+        "FR-HRM-008",
+        "FR-HRM-009"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Lưu lịch sử nạp/khôi phục lô và người thực hiện."
+      ],
+      "limitations": [
+        "Chưa có tiến trình đồng bộ Success/Retrying/Failed, retry tự động hay xuất biên bản import."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.import"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-03",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-03"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-04",
+      "name": "Kiểm kê nguồn, từ điển dữ liệu, danh mục đơn vị & chức danh",
+      "route": "import",
+      "alternate_routes": [],
+      "source_module_id": "M01",
+      "source_fr_ids": [
+        "FR-HRM-001",
+        "FR-HRM-002",
+        "FR-HRM-010",
+        "FR-HRM-100"
+      ],
+      "status": "mock",
+      "implemented_prototype_behaviors": [
+        "Route import trình bày thông tin và cấu trúc bốn trường mẫu."
+      ],
+      "limitations": [
+        "Chưa có màn hình nghiệp vụ kiểm kê nguồn, từ điển dữ liệu, CRUD đơn vị/chức danh hoặc effective date cho danh mục.",
+        "Ánh xạ tới import chỉ để chỉ ra vị trí dự kiến; FR-HRM-001/002/010/100 chưa được chứng minh ở UI này."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.import"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-04",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-04"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-05",
+      "name": "Danh sách & tìm kiếm hồ sơ",
+      "route": "employees",
+      "alternate_routes": [],
+      "source_module_id": "M02",
+      "source_fr_ids": [
+        "FR-HRM-011"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Danh bạ dữ liệu giả; tìm/lọc và mở thông tin một nhân viên.",
+        "Route giới hạn vai trò manager/hr/executive."
+      ],
+      "limitations": [
+        "Danh bạ giới hạn bộ nhân sự mẫu; chưa có phân trang/server query hay chứng minh phân quyền theo đơn vị thực tế."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.employees",
+          "forms.core-people-search",
+          "actions.core-person"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-05",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-05"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-06",
+      "name": "Hồ sơ nhân viên",
+      "route": "profile",
+      "alternate_routes": [],
+      "source_module_id": "M02",
+      "source_fr_ids": [
+        "FR-HRM-012",
+        "FR-HRM-013",
+        "FR-HRM-014"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Hiển thị hồ sơ cá nhân, thông tin liên hệ, lịch sử công tác và đường dẫn Role Map/quyền riêng tư."
+      ],
+      "limitations": [
+        "Chưa có form đa tab quản trị hồ sơ, hợp đồng, quản lý tệp PDF/PNG, effective dating hoặc lịch sử đầy đủ.",
+        "Hồ sơ ngoài E001 chỉ là persona mẫu tổng hợp."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.profile"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-06",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-06"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-07",
+      "name": "Competency Library",
+      "route": "competencies",
+      "alternate_routes": [],
+      "source_module_id": "M03",
+      "source_fr_ids": [
+        "FR-HRM-016",
+        "FR-HRM-017"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Thư viện 10 năng lực, lọc ba trụ cột, xem mô tả hành vi năm cấp BARS."
+      ],
+      "limitations": [
+        "Chưa có soạn/sửa/phiên bản hóa hoặc Publish thư viện năng lực.",
+        "BARS là nội dung minh họa, không phải toàn bộ từ điển năng lực được nghiệp vụ phê duyệt."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.competencies",
+          "actions.talent-competency-filter",
+          "actions.talent-competency-detail"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-07",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-07"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-08",
+      "name": "Role Mapping",
+      "route": "rolemaps",
+      "alternate_routes": [],
+      "source_module_id": "M03",
+      "source_fr_ids": [
+        "FR-HRM-018",
+        "FR-HRM-019",
+        "FR-HRM-020"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Chỉnh trọng số 10 năng lực, chặn tổng khác 100%, kiểm tra số lượng 8–12.",
+        "Công bố bản Role Map mẫu theo vai trò có thẩm quyền."
+      ],
+      "limitations": [
+        "Bộ năng lực cố định; chưa thêm/bỏ năng lực theo từng chức danh, nhiều tuyến duyệt hoặc phiên bản/effective date đầy đủ."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.rolemaps",
+          "forms.talent-rolemap",
+          "actions.talent-rolemap-publish"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-08",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-08"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-09",
+      "name": "Cổng ứng tuyển (ứng viên)",
+      "route": "recruitment",
+      "alternate_routes": [],
+      "source_module_id": "M04",
+      "source_fr_ids": [
+        "FR-HRM-023"
+      ],
+      "status": "mock",
+      "implemented_prototype_behaviors": [
+        "Có form HR/quản lý thêm hồ sơ ứng viên mẫu trong route tuyển dụng."
+      ],
+      "limitations": [
+        "Chưa có cổng ứng viên độc lập, đăng nhập ứng viên, nộp CV, chấp thuận mục đích xử lý hoặc phiên bản thông báo quyền riêng tư.",
+        "Form thêm ứng viên nội bộ không thay thế UI-09."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.recruitment",
+          "actions.talent-candidate-new"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-09",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-09"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-10",
+      "name": "Kanban ứng viên",
+      "route": "recruitment",
+      "alternate_routes": [],
+      "source_module_id": "M04",
+      "source_fr_ids": [
+        "FR-HRM-022",
+        "FR-HRM-024",
+        "FR-HRM-025",
+        "FR-HRM-029"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Kanban ứng viên mẫu, thêm ứng viên, chuyển vòng thủ công kèm nhận xét.",
+        "AI được ghi rõ là chức năng tương lai V3.0, không sàng lọc tự động."
+      ],
+      "limitations": [
+        "Chưa triển khai mô hình AI, giải thích Match Score, quản lý JD/requisition đầy đủ hoặc phát hành Offer qua nhiều cấp."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.recruitment",
+          "forms.talent-candidate",
+          "forms.talent-candidate-stage"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-10",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-10"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-11",
+      "name": "Interview Scorecard",
+      "route": "recruitment",
+      "alternate_routes": [],
+      "source_module_id": "M04",
+      "source_fr_ids": [
+        "FR-HRM-026"
+      ],
+      "status": "mock",
+      "implemented_prototype_behaviors": [
+        "Chi tiết ứng viên có nhận xét chuyển vòng."
+      ],
+      "limitations": [
+        "Chưa có Interview Scorecard theo rubric STAR, chấm độc lập của hội đồng hoặc tổng hợp đánh giá phỏng vấn.",
+        "Nhận xét chuyển vòng không thay thế scorecard."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "actions.talent-candidate-detail"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-11",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-11"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-12",
+      "name": "Thử việc",
+      "route": "probation",
+      "alternate_routes": [],
+      "source_module_id": "M04",
+      "source_fr_ids": [
+        "FR-HRM-027",
+        "FR-HRM-028"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Danh sách thử việc với hạn kết thúc mẫu; form ba phần kết quả, hành vi, khuyến nghị.",
+        "Gửi bản đánh giá sang hộp phê duyệt và nhận quyết định mẫu."
+      ],
+      "limitations": [
+        "Chưa có countdown động, ma trận thời hạn theo loại công việc hoặc nhiều bước HRBP/CHRO riêng.",
+        "Quyết định demo chưa tạo hợp đồng hoặc chuyển trạng thái lao động thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.probation",
+          "forms.talent-probation",
+          "approve:probation"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-12",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-12"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-13",
+      "name": "Mục tiêu",
+      "route": "goals",
+      "alternate_routes": [],
+      "source_module_id": "M05",
+      "source_fr_ids": [
+        "FR-HRM-030",
+        "FR-HRM-031",
+        "FR-HRM-032",
+        "FR-HRM-033"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Tạo/sửa/xóa mục tiêu; kiểm tra 3–5 mục tiêu và tổng trọng số 100%.",
+        "Gửi quản lý, khóa sau duyệt, từ chối tự duyệt; yêu cầu thay đổi giữ bản cũ và tăng phiên bản khi duyệt.",
+        "Cập nhật tiến độ và liên kết minh chứng nghiệm thu."
+      ],
+      "limitations": [
+        "Mục tiêu đơn vị là danh sách mẫu, chưa có cây cascade có thể biên tập ở ba cấp.",
+        "Quy tắc duyệt bổ sung BU Head trong 30 ngày cuối kỳ mới được trình bày, chưa có engine thời gian/tuyến duyệt tương ứng."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.goals",
+          "forms.talent-goal",
+          "actions.talent-goals-submit",
+          "forms.talent-goal-change",
+          "approve:goal",
+          "approve:goal_change"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-13",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-13"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-14",
+      "name": "Check-in SBI",
+      "route": "checkins",
+      "alternate_routes": [],
+      "source_module_id": "M05",
+      "source_fr_ids": [
+        "FR-HRM-034"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Quản lý ghi SBI và Action Items; nhân viên xác nhận cuộc trao đổi.",
+        "Nội dung SBI chỉ xuất hiện trong trải nghiệm nhân viên/quản lý; HR xem tổng hợp."
+      ],
+      "limitations": [
+        "Chưa có lịch nhắc hàng tháng, đồng bộ lịch hoặc quản lý nhiều cặp quản lý–nhân viên."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.checkins",
+          "forms.talent-checkin",
+          "actions.talent-checkin-confirm"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-14",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-14"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-15",
+      "name": "Đánh giá 3 trục",
+      "route": "reviews",
+      "alternate_routes": [],
+      "source_module_id": "M06",
+      "source_fr_ids": [
+        "FR-HRM-037",
+        "FR-HRM-040"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Nhân viên tự đánh giá Hiệu suất/Năng lực; quản lý có ba trục riêng.",
+        "Không đưa điểm Tiềm năng vào HTML của màn hình employee; khóa sau nộp.",
+        "Yêu cầu căn cứ khi chấm điểm biên."
+      ],
+      "limitations": [
+        "Chưa có màn hình đối chiếu hai bên, radar, ngăn check-in/360 hoặc tính điểm theo từng năng lực đầy đủ.",
+        "Ẩn DOM là giới hạn trình bày; dữ liệu demo vẫn ở localStorage, không phải bảo mật dữ liệu thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.reviews",
+          "forms.talent-review"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-15",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-15"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-16",
+      "name": "Phản hồi 360",
+      "route": "feedback360",
+      "alternate_routes": [],
+      "source_module_id": "M06",
+      "source_fr_ids": [
+        "FR-HRM-036",
+        "FR-HRM-038",
+        "FR-HRM-039"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Gửi phản hồi hành vi và nhận xét trong bộ mẫu; báo cáo chỉ mở từ ba phản hồi."
+      ],
+      "limitations": [
+        "Chưa có đề cử/phê duyệt người đánh giá, phân phối lời mời, chống tái định danh hoặc kho phản hồi bảo mật.",
+        "Cơ chế một lần gửi và số lượng phản hồi là trạng thái mô phỏng trong một trình duyệt."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.feedback360",
+          "forms.talent-feedback"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-16",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-16"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-17",
+      "name": "Calibration Matrix",
+      "route": "calibration",
+      "alternate_routes": [],
+      "source_module_id": "M07",
+      "source_fr_ids": [
+        "FR-HRM-041",
+        "FR-HRM-042",
+        "FR-HRM-043"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Bảng hiệu chuẩn cho HR/Điều hành; chỉnh điểm hiệu suất với giải trình bắt buộc.",
+        "Lưu lý do điều chỉnh; không ép phân phối điểm."
+      ],
+      "limitations": [
+        "Chưa có kéo thả ma trận, nhiều vòng hội đồng, phê duyệt biên bản hoặc biểu đồ phân phối từ dữ liệu thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.calibration",
+          "forms.talent-calibration"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-17",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-17"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-18",
+      "name": "Kết quả & Sign-off (ESS)",
+      "route": "results",
+      "alternate_routes": [],
+      "source_module_id": "M07",
+      "source_fr_ids": [
+        "FR-HRM-044",
+        "FR-HRM-045"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Có trạng thái công bố, xác nhận đã trao đổi, sign-off và bảo lưu ý kiến.",
+        "Từ kết quả có thể mở luồng phúc khảo; nhân viên không thấy điểm Tiềm năng."
+      ],
+      "limitations": [
+        "Dữ liệu khởi tạo đã công bố để review; chưa có chữ ký điện tử, thông báo thật hay bằng chứng buổi trao đổi bên ngoài."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.results",
+          "actions.talent-result-publish",
+          "actions.talent-result-signoff",
+          "forms.talent-reserve"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-18",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-18"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-19",
+      "name": "My IDP",
+      "route": "idp",
+      "alternate_routes": [],
+      "source_module_id": "M09",
+      "source_fr_ids": [
+        "FR-HRM-050",
+        "FR-HRM-051",
+        "FR-HRM-052",
+        "FR-HRM-056"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Kế hoạch 70/20/10; thêm hoạt động, theo dõi tiến độ, gửi/duyệt và khóa bản mẫu.",
+        "Chặn kế hoạch chỉ có khóa học loại 10; giới hạn ba năng lực trọng tâm; liên kết minh chứng công việc."
+      ],
+      "limitations": [
+        "Chưa có quản lý nhiều nhân viên/chương trình L&D hoặc toàn bộ quy trình đổi kế hoạch sau duyệt."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.idp",
+          "forms.talent-idp",
+          "forms.talent-idp-progress",
+          "actions.talent-idp-submit",
+          "approve:idp"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-19",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-19"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-20",
+      "name": "Chứng chỉ & đào tạo",
+      "route": "learning",
+      "alternate_routes": [],
+      "source_module_id": "M09",
+      "source_fr_ids": [
+        "FR-HRM-053",
+        "FR-HRM-054",
+        "FR-HRM-055"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Danh mục ba khóa học mẫu, cập nhật hoàn thành, xem chứng chỉ và mô tả mốc đánh giá sau 60 ngày."
+      ],
+      "limitations": [
+        "Chưa có nội dung LMS/SCORM, tải chứng chỉ, nhãn sắp hết hạn động hoặc phiếu đánh giá ứng dụng ở mốc 60 ngày.",
+        "Chưa có xét ngân sách/hợp đồng đào tạo từ ngưỡng 20 triệu đồng."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.learning",
+          "actions.talent-course-detail",
+          "actions.talent-course-complete"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-20",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-20"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-21",
+      "name": "Career Path & Marketplace",
+      "route": "career",
+      "alternate_routes": [],
+      "source_module_id": "M10",
+      "source_fr_ids": [
+        "FR-HRM-057",
+        "FR-HRM-058",
+        "FR-HRM-059",
+        "FR-HRM-061"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Lộ trình Product Designer tới chuyên gia/quản lý; ba cơ hội nội bộ; xem kỹ năng phù hợp và gửi ứng tuyển."
+      ],
+      "limitations": [
+        "Skill Match và ngày công bố là dữ liệu mẫu, không tính từ hồ sơ/rule engine.",
+        "Chưa có duyệt điều chuyển, ràng buộc thời gian công bố tự động hoặc xử lý xung đột đơn vị cũ/mới."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.career",
+          "forms.talent-career"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-21",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-21"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-22",
+      "name": "Theo dõi bàn giao",
+      "route": "career",
+      "alternate_routes": [],
+      "source_module_id": "M10",
+      "source_fr_ids": [
+        "FR-HRM-060"
+      ],
+      "status": "mock",
+      "implemented_prototype_behaviors": [
+        "Route career chỉ hiển thị lộ trình và cơ hội."
+      ],
+      "limitations": [
+        "Chưa có bảng bàn giao điều chuyển giữa hai đơn vị, người nhận, thời hạn 15–30/tối đa 45 ngày hoặc phê duyệt ngoại lệ.",
+        "Checklist offboarding thuộc UI-55, không thay thế UI-22."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.career"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-22",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-22"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-23",
+      "name": "9-Box & Succession",
+      "route": "succession",
+      "alternate_routes": [],
+      "source_module_id": "M11",
+      "source_fr_ids": [
+        "FR-HRM-062",
+        "FR-HRM-063"
+      ],
+      "status": "mock",
+      "implemented_prototype_behaviors": [
+        "Ma trận 9-Box và thông tin kế nhiệm mẫu, chi tiết vị trí trọng yếu; chỉ role executive được xem."
+      ],
+      "limitations": [
+        "Chưa có biên tập Succession Bench, sơ đồ tổ chức, Flight Risk, lịch sử hiệu chuẩn hoặc dữ liệu nhân tài thực tế."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.succession",
+          "actions.talent-succession-detail"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-23",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-23"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-24",
+      "name": "Xét lương thưởng",
+      "route": "rewards",
+      "alternate_routes": [],
+      "source_module_id": "M12",
+      "source_fr_ids": [
+        "FR-HRM-064",
+        "FR-HRM-065",
+        "FR-HRM-066",
+        "FR-HRM-067"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Quản lý/HR sửa mức đề xuất, kiểm tra biên độ ±10% và yêu cầu giải trình, chặn vượt ngân sách mẫu.",
+        "Gửi đề xuất compensation để Điều hành quyết định độc lập."
+      ],
+      "limitations": [
+        "Chưa có bước C&B duyệt ngoại lệ riêng, kiểm tra Pay Band và định tuyến CEO riêng hoặc tính Pay Equity >10%.",
+        "Ngân sách và mức gợi ý là số liệu giả; một persona executive gộp các vai trò duyệt để review."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.rewards",
+          "forms.talent-reward",
+          "actions.talent-reward-submit",
+          "approve:compensation"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-24",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-24"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-25",
+      "name": "Employee Workspace",
+      "route": "dashboard",
+      "alternate_routes": [],
+      "source_module_id": "M13",
+      "source_fr_ids": [
+        "FR-HRM-068",
+        "FR-HRM-101",
+        "FR-HRM-102",
+        "FR-HRM-103",
+        "FR-HRM-104",
+        "FR-HRM-105",
+        "FR-HRM-106",
+        "FR-HRM-107",
+        "FR-HRM-108",
+        "FR-HRM-109",
+        "FR-HRM-110",
+        "FR-HRM-111",
+        "FR-HRM-112",
+        "FR-HRM-113",
+        "FR-HRM-114",
+        "FR-HRM-115",
+        "FR-HRM-116",
+        "FR-HRM-117",
+        "FR-HRM-118",
+        "FR-HRM-119",
+        "FR-HRM-120",
+        "FR-HRM-121",
+        "FR-HRM-122",
+        "FR-HRM-123",
+        "FR-HRM-124",
+        "FR-HRM-125",
+        "FR-HRM-126",
+        "FR-HRM-127",
+        "FR-HRM-128",
+        "FR-HRM-129",
+        "FR-HRM-130",
+        "FR-HRM-131",
+        "FR-HRM-132",
+        "FR-HRM-133",
+        "FR-HRM-134",
+        "FR-HRM-135",
+        "FR-HRM-136",
+        "FR-HRM-137",
+        "FR-HRM-138",
+        "FR-HRM-139",
+        "FR-HRM-140",
+        "FR-HRM-141",
+        "FR-HRM-142",
+        "FR-HRM-143",
+        "FR-HRM-144",
+        "FR-HRM-145",
+        "FR-HRM-146",
+        "FR-HRM-147",
+        "FR-HRM-148"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Dashboard theo persona; trạng thái công việc, mục tiêu, yêu cầu; thao tác nhanh và điều hướng tới phân hệ.",
+        "Đổi sáu persona, tìm route/công việc, thông báo mẫu, lưu/reset dữ liệu trình duyệt."
+      ],
+      "limitations": [
+        "Widget không bao phủ toàn bộ FR-HRM-101–148 được ánh xạ trong nguồn.",
+        "Không có backend aggregation, notification delivery hoặc session đăng nhập thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.dashboard",
+          "actions.core-quick-request",
+          "app:app-role",
+          "app:app-search"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-25",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-25"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-26",
+      "name": "Yêu cầu cập nhật & hàng đợi duyệt",
+      "route": "profile",
+      "alternate_routes": [],
+      "source_module_id": "M13",
+      "source_fr_ids": [
+        "FR-HRM-069",
+        "FR-HRM-070"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Nhân viên đề nghị cập nhật điện thoại/địa điểm; HR duyệt trước khi thay đổi hồ sơ hiện hành."
+      ],
+      "limitations": [
+        "Chưa có đính kèm/xem trước minh chứng, các loại thay đổi hồ sơ khác hoặc effective date thay đổi."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "actions.core-profile-edit",
+          "forms.core-profile",
+          "approve:profile"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-26",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-26"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-27",
+      "name": "Recognition Wall",
+      "route": "recognition",
+      "alternate_routes": [],
+      "source_module_id": "M14",
+      "source_fr_ids": [
+        "FR-HRM-071",
+        "FR-HRM-072",
+        "FR-HRM-073"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Đăng ghi nhận theo giá trị, hiển thị trên wall; gửi lý do báo cáo nội dung."
+      ],
+      "limitations": [
+        "Chưa có ghim bằng chứng, xử lý hàng đợi kiểm duyệt và cơ chế hạn chế lạm dụng trên server."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.recognition",
+          "forms.talent-recognition",
+          "forms.talent-flag"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-27",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-27"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-28",
+      "name": "Khảo sát",
+      "route": "surveys",
+      "alternate_routes": [],
+      "source_module_id": "M15",
+      "source_fr_ids": [
+        "FR-HRM-074",
+        "FR-HRM-075"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Gửi khảo sát ba câu; tính lại tổng hợp mẫu; ẩn báo cáo nhóm dưới năm người.",
+        "Không lưu tên/mã người trả lời trong bản ghi câu trả lời mẫu."
+      ],
+      "limitations": [
+        "Chưa có thiết kế/phát hành nhiều khảo sát, bar tiến độ nhiều trang hoặc chứng minh tính ẩn danh ở backend.",
+        "Quy mô nhóm và bộ mẫu là dữ liệu giả; cần kiểm thử chống tái định danh khi có hệ thống thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.surveys",
+          "forms.talent-survey",
+          "actions.talent-survey-group"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-28",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-28"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-29",
+      "name": "Phúc khảo (nhân viên)",
+      "route": "appeals",
+      "alternate_routes": [],
+      "source_module_id": "M08",
+      "source_fr_ids": [
+        "FR-HRM-047"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Nhân viên tạo phúc khảo theo tiêu chí/bằng chứng dạng văn bản; kiểm tra cửa sổ 10 ngày làm việc."
+      ],
+      "limitations": [
+        "Lịch làm việc chỉ loại cuối tuần, chưa xét ngày lễ hoặc cấu hình theo đơn vị.",
+        "Chưa có tải tệp bằng chứng, countdown thời hạn động hoặc thông báo."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.appeals",
+          "forms.talent-appeal"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-29",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-29"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-30",
+      "name": "Hội đồng phúc khảo",
+      "route": "appeals",
+      "alternate_routes": [],
+      "source_module_id": "M08",
+      "source_fr_ids": [
+        "FR-HRM-048",
+        "FR-HRM-049"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "HR/Điều hành xử lý yêu cầu phúc khảo trong inbox; quản lý trực tiếp không được quyết định.",
+        "Lưu kết quả và lý do quyết định."
+      ],
+      "limitations": [
+        "Chưa có đối chiếu bằng chứng nhiều tab, hội đồng nhiều thành viên, thẩm định Pháp chế hoặc biên bản ký duyệt."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.appeals",
+          "approve:appeal",
+          "core:forms.core-approval"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-30",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-30"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-31",
+      "name": "Help Center & Ticket",
+      "route": "helpdesk",
+      "alternate_routes": [],
+      "source_module_id": "M16",
+      "source_fr_ids": [
+        "FR-HRM-076",
+        "FR-HRM-077",
+        "FR-HRM-078",
+        "FR-HRM-079",
+        "FR-HRM-080"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Mở hướng dẫn theo chủ đề, tạo ticket, xem trao đổi; HR cập nhật trả lời và trạng thái."
+      ],
+      "limitations": [
+        "Chưa có tìm kiếm tri thức, chụp/dán ảnh, SLA/tự động phân tuyến hoặc CSAT năm sao."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.helpdesk",
+          "forms.core-ticket",
+          "forms.core-ticket-reply"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-31",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-31"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-32",
+      "name": "Privacy Center",
+      "route": "privacy",
+      "alternate_routes": [],
+      "source_module_id": "M19",
+      "source_fr_ids": [
+        "FR-HRM-090",
+        "FR-HRM-091",
+        "FR-HRM-094"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Đồng ý/rút đồng ý theo mục đích tự nguyện; lịch sử lựa chọn; tạo và theo dõi DSR của mình."
+      ],
+      "limitations": [
+        "Chưa có Download My Data, xác minh danh tính thật hoặc thực hiện quyền trên dữ liệu backend.",
+        "Cách tính ngày lễ/ngoại lệ pháp lý cần DPO/Pháp chế xác nhận; prototype không chứng minh tuân thủ."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.privacy",
+          "forms.gov-consent",
+          "forms.gov-dsr-new"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-32",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-32"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-33",
+      "name": "DSR Register",
+      "route": "privacy",
+      "alternate_routes": [],
+      "source_module_id": "M19",
+      "source_fr_ids": [
+        "FR-HRM-092",
+        "FR-HRM-093"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "DPO xem DSR Register, cập nhật verifying/processing/completed/rejected kèm căn cứ và lịch sử."
+      ],
+      "limitations": [
+        "Chưa điều phối thực hiện tới các phân hệ/bên xử lý, bằng chứng xóa, quyết định ngoại lệ, đánh giá tác động hoặc hồ sơ pháp lý thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.privacy",
+          "actions.gov-dsr-detail",
+          "forms.gov-dsr-review"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-33",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-33"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-34",
+      "name": "Phân quyền",
+      "route": "security",
+      "alternate_routes": [],
+      "source_module_id": "M18",
+      "source_fr_ids": [
+        "FR-HRM-084",
+        "FR-HRM-086",
+        "FR-HRM-087"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Hiển thị ma trận quyền mẫu; security đề xuất thay đổi, người độc lập duyệt qua inbox; chặn tự xác nhận."
+      ],
+      "limitations": [
+        "Ma trận không thay đổi cơ chế phân quyền runtime hoặc IAM thật.",
+        "Chưa có JIT hết hạn, rà soát quyền định kỳ, Entra ID/OAuth hoặc chứng minh quyền đối tượng ở server."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.security",
+          "forms.gov-access-new",
+          "actions.gov-access-self",
+          "approve:gov-access"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-34",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-34"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-35",
+      "name": "Audit Log",
+      "route": "audit",
+      "alternate_routes": [],
+      "source_module_id": "M18",
+      "source_fr_ids": [
+        "FR-HRM-085"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Ghi thao tác mô phỏng; lọc theo người/hành động/đối tượng; tải nhật ký CSV."
+      ],
+      "limitations": [
+        "Nhật ký ở localStorage, có thể reset; không bất biến, không chữ ký/hash chain hoặc lưu trữ theo retention thật."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.audit",
+          "forms.gov-audit-filter",
+          "actions.gov-audit-download"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-35",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-35"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-36",
+      "name": "Incident Response Dashboard",
+      "route": "incidents",
+      "alternate_routes": [],
+      "source_module_id": "M18",
+      "source_fr_ids": [
+        "FR-HRM-089",
+        "FR-HRM-095"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Ghi thời điểm phát hiện T0 và ghi nhận T1; hạn T0+72 giờ liên tục; điều chỉnh đồng hồ diễn tập.",
+        "Mô phỏng cô lập, DPO thẩm định nghĩa vụ và ghi bằng chứng xử lý."
+      ],
+      "limitations": [
+        "Không kết nối DLP/SIEM, không cô lập hạ tầng và không thông báo A05/cơ quan nhà nước.",
+        "Nghĩa vụ thực tế của từng sự cố cần Pháp chế/DPO xác nhận."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.incidents",
+          "forms.gov-incident-new",
+          "forms.gov-clock",
+          "forms.gov-incident-review"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-36",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-36"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-37",
+      "name": "Executive Dashboard",
+      "route": "analytics",
+      "alternate_routes": [],
+      "source_module_id": "M17",
+      "source_fr_ids": [
+        "FR-HRM-081",
+        "FR-HRM-082",
+        "FR-HRM-083"
+      ],
+      "status": "mock",
+      "implemented_prototype_behaviors": [
+        "KPI/biểu đồ check-in và khoảng trống năng lực mẫu; xuất CSV dữ liệu minh họa."
+      ],
+      "limitations": [
+        "KPI không tính từ kho dữ liệu thật hoặc thay đổi đầy đủ theo thao tác ở các phân hệ.",
+        "Chưa có lọc đa chiều, heatmap, ROI hoặc bảo mật tổng hợp ở backend."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "views.analytics",
+          "actions.talent-analytics-export"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-37",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-37"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-38",
+      "name": "AI Audit",
+      "route": "ai",
+      "alternate_routes": [],
+      "source_module_id": "M19",
+      "source_fr_ids": [
+        "FR-HRM-096",
+        "FR-HRM-097",
+        "FR-HRM-098"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Đổi kịch bản AIR, hai kỳ dưới 0,80 hoặc sự cố nghiêm trọng; Kill Switch cần hai persona độc lập.",
+        "AI chỉ cho kịch bản V3.0; sau xác nhận chuyển về chế độ thủ công mô phỏng."
+      ],
+      "limitations": [
+        "Không có mô hình AI, kiểm toán bias từ dữ liệu thật hoặc PDPA Compliance Score.",
+        "Kill Switch chỉ thay trạng thái demo, không điều khiển dịch vụ triển khai."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.ai",
+          "forms.gov-ai-scenario",
+          "forms.gov-ai-request",
+          "forms.gov-ai-confirm"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-38",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-38"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-39",
+      "name": "Ngày làm việc và lịch sử công",
+      "route": "attendance",
+      "alternate_routes": [],
+      "source_module_id": "M20",
+      "source_fr_ids": [
+        "FR-HRM-101",
+        "FR-HRM-102",
+        "FR-HRM-103",
+        "FR-HRM-104",
+        "FR-HRM-105",
+        "FR-HRM-106",
+        "FR-HRM-107",
+        "FR-HRM-108"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Vào/ra ca ở chế độ HRM_NATIVE, chặn thao tác trùng và thiếu sự kiện vào.",
+        "Chế độ EXTERNAL_READONLY giữ nguồn chuẩn; xem lịch sử, gửi yêu cầu sửa công."
+      ],
+      "limitations": [
+        "Giờ vào/ra là mốc mẫu cố định; chưa có thiết bị chấm công, geofence, offline queue hoặc giờ server."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.attendance",
+          "actions.ops-checkin",
+          "actions.ops-checkout",
+          "forms.ops-correction"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-39",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-39"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-40",
+      "name": "Danh mục và đăng ký/phân ca",
+      "route": "shifts",
+      "alternate_routes": [],
+      "source_module_id": "M20",
+      "source_fr_ids": [
+        "FR-HRM-101",
+        "FR-HRM-102",
+        "FR-HRM-103",
+        "FR-HRM-104",
+        "FR-HRM-105",
+        "FR-HRM-106",
+        "FR-HRM-107",
+        "FR-HRM-108"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Lịch tuần và ca sắp tới; gửi yêu cầu đổi ca và quyết định mẫu."
+      ],
+      "limitations": [
+        "Lưới lịch tuần được tạo từ dữ liệu trình bày cố định; chưa có quản trị danh mục ca nhiều phiên bản hoặc phân ca hàng loạt."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.shifts",
+          "forms.ops-shift",
+          "approve:shift"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-40",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-40"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-41",
+      "name": "Nghỉ phép và yêu cầu thời gian",
+      "route": "leave",
+      "alternate_routes": [],
+      "source_module_id": "M21",
+      "source_fr_ids": [
+        "FR-HRM-109",
+        "FR-HRM-110",
+        "FR-HRM-111",
+        "FR-HRM-112",
+        "FR-HRM-113",
+        "FR-HRM-114",
+        "FR-HRM-115",
+        "FR-HRM-116"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Gửi phép năm/nghỉ không lương theo khoảng ngày; kiểm tra số dư, ngày làm việc và chồng lấn.",
+        "Giữ chỗ, duyệt/từ chối và rút/hủy yêu cầu cập nhật số dư mẫu."
+      ],
+      "limitations": [
+        "Chưa hỗ trợ nghỉ theo giờ/nửa ngày, số dư nhiều chính sách, accrual/rollover hoặc lịch nghỉ lễ cấu hình."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.leave",
+          "forms.ops-leave",
+          "actions.ops-leave-withdraw",
+          "approve:leave",
+          "approve:leave_cancel"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-41",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-41"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-42",
+      "name": "Lịch nghỉ và ca của đội",
+      "route": "shifts",
+      "alternate_routes": [],
+      "source_module_id": "M20",
+      "source_fr_ids": [
+        "FR-HRM-101",
+        "FR-HRM-102",
+        "FR-HRM-103",
+        "FR-HRM-104",
+        "FR-HRM-105",
+        "FR-HRM-106",
+        "FR-HRM-107",
+        "FR-HRM-108",
+        "FR-HRM-109",
+        "FR-HRM-110",
+        "FR-HRM-111",
+        "FR-HRM-112",
+        "FR-HRM-113",
+        "FR-HRM-114",
+        "FR-HRM-115",
+        "FR-HRM-116"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Lịch đội thể hiện khả dụng và vắng mặt đã duyệt, không hiển thị lý do sức khỏe/chứng từ."
+      ],
+      "limitations": [
+        "Danh sách khả dụng là fixture; chưa tính động từ toàn bộ nghỉ/ca hoặc phát hiện xung đột năng lực đội."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.shifts"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-42",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-42"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-43",
+      "name": "Công việc của tôi",
+      "route": "tasks",
+      "alternate_routes": [],
+      "source_module_id": "M22",
+      "source_fr_ids": [
+        "FR-HRM-117",
+        "FR-HRM-118",
+        "FR-HRM-119",
+        "FR-HRM-120",
+        "FR-HRM-121",
+        "FR-HRM-122",
+        "FR-HRM-123",
+        "FR-HRM-124"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Danh sách/Kanban công việc, lọc và mở chi tiết; tạo công việc mẫu, bắt đầu và gửi nghiệm thu."
+      ],
+      "limitations": [
+        "Phạm vi chỉ bộ nhiệm vụ mẫu; chưa có phân trang, thông báo thật hoặc đồng bộ nhiều người dùng."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.tasks",
+          "forms.ops-task-filter",
+          "actions.ops-task-mode",
+          "forms.ops-task-new"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-43",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-43"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-44",
+      "name": "Chi tiết và nghiệm thu công việc",
+      "route": "tasks",
+      "alternate_routes": [],
+      "source_module_id": "M22",
+      "source_fr_ids": [
+        "FR-HRM-117",
+        "FR-HRM-118",
+        "FR-HRM-119",
+        "FR-HRM-120",
+        "FR-HRM-121",
+        "FR-HRM-122",
+        "FR-HRM-123",
+        "FR-HRM-124"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Người thực hiện gửi đầu ra kèm bằng chứng; người nghiệm thu chấp nhận/trả lại với lý do.",
+        "Giữ phiên bản bàn giao và trạng thái accepted để dùng làm minh chứng."
+      ],
+      "limitations": [
+        "Bằng chứng là văn bản mẫu; chưa có kho tệp, checksum nội dung hoặc quyền dữ liệu phía server."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "actions.ops-task-detail",
+          "forms.ops-task-submit",
+          "actions.ops-task-accept",
+          "forms.ops-task-return"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-44",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-44"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-45",
+      "name": "Danh mục và chi tiết dự án",
+      "route": "projects",
+      "alternate_routes": [],
+      "source_module_id": "M23",
+      "source_fr_ids": [
+        "FR-HRM-125",
+        "FR-HRM-126",
+        "FR-HRM-127",
+        "FR-HRM-128",
+        "FR-HRM-129",
+        "FR-HRM-130"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Chọn hai dự án mẫu; xem mốc, công việc, số giờ đã duyệt và tiến độ tính từ nhiệm vụ accepted."
+      ],
+      "limitations": [
+        "Chưa có tạo/sửa dự án, quản lý thành viên/điều lệ, kho tài liệu và vòng đời dự án đầy đủ."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.projects",
+          "actions.ops-project-select"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-45",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-45"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-46",
+      "name": "Phân bổ nguồn lực dự án",
+      "route": "projects",
+      "alternate_routes": [],
+      "source_module_id": "M23",
+      "source_fr_ids": [
+        "FR-HRM-126",
+        "FR-HRM-127",
+        "FR-HRM-128",
+        "FR-HRM-129",
+        "FR-HRM-130"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Quản lý điều chỉnh phân bổ cá nhân qua các dự án; chặn tổng vượt 100%."
+      ],
+      "limitations": [
+        "Chưa có khoảng hiệu lực, phân bổ nhiều người/role, ma trận kỹ năng hoặc workflow duyệt ngoại lệ vượt khả dụng."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.projects",
+          "forms.ops-allocation"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-46",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-46"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-47",
+      "name": "Nhật ký và bảng phân bổ thời gian",
+      "route": "timesheet",
+      "alternate_routes": [],
+      "source_module_id": "M24",
+      "source_fr_ids": [
+        "FR-HRM-131",
+        "FR-HRM-132",
+        "FR-HRM-133",
+        "FR-HRM-134",
+        "FR-HRM-135",
+        "FR-HRM-136"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Ghi giờ gắn công việc, chặn khoảng chồng lấn, tổng hợp; gửi duyệt, trả lại hoặc khóa sau duyệt.",
+        "Tách giờ nháp và đã duyệt; không tự chuyển giờ thành điểm/lương."
+      ],
+      "limitations": [
+        "Chưa có nhiều kỳ timesheet, sửa bản đã khóa qua version đầy đủ hoặc quy tắc thời gian thực tế theo từng loại ca."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.timesheet",
+          "forms.ops-time",
+          "actions.ops-time-submit",
+          "approve:timesheet"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-47",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-47"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-48",
+      "name": "Đối soát và xuất kỳ công",
+      "route": "payroll",
+      "alternate_routes": [],
+      "source_module_id": "M25",
+      "source_fr_ids": [
+        "FR-HRM-108",
+        "FR-HRM-137",
+        "FR-HRM-138",
+        "FR-HRM-142"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Mô phỏng nguồn công theo kỳ/phiên bản, ngoại lệ chặn khóa và mapping Payroll.",
+        "Người tạo không tự gửi; người kiểm soát khác gửi; retry cùng mã lô không tạo lô trùng; ACK tách biệt duyệt lương."
+      ],
+      "limitations": [
+        "Không gửi API, không có reconciled control totals của dữ liệu thật hoặc xử lý timeout/retry mạng.",
+        "ACK là trạng thái mô phỏng; HRM không tính lương."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.payroll",
+          "forms.ops-payroll-source",
+          "actions.ops-payroll-lock",
+          "actions.ops-payroll-send",
+          "actions.ops-payroll-retry"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-48",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-48"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-49",
+      "name": "Phiếu lương của tôi",
+      "route": "payslip",
+      "alternate_routes": [],
+      "source_module_id": "M25",
+      "source_fr_ids": [
+        "FR-HRM-139",
+        "FR-HRM-140",
+        "FR-HRM-141",
+        "FR-HRM-142"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Chỉ E001 xem phiếu mẫu đã công bố sau thao tác xác thực bổ sung mô phỏng; khóa lại, tải bảng kê và gửi thắc mắc."
+      ],
+      "limitations": [
+        "Chỉ một kỳ mẫu, tải TXT thay PDF; chưa có MFA/OTP thật, session-bound download hoặc nguồn Payroll.",
+        "Số tiền là dữ liệu giả được nhập sẵn, không được HRM tính lại."
+      ],
+      "implementation_evidence": {
+        "file": "dist/ops.js",
+        "symbols": [
+          "views.payslip",
+          "actions.ops-pay-mfa",
+          "actions.ops-pay-download",
+          "forms.ops-pay-question"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-49",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-49"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-50",
+      "name": "Hộp phê duyệt chung",
+      "route": "approvals",
+      "alternate_routes": [],
+      "source_module_id": "M13",
+      "source_fr_ids": [
+        "FR-HRM-143"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Inbox chung có lọc trạng thái, xem yêu cầu, duyệt/từ chối kèm lý do và cập nhật đối tượng qua hook.",
+        "Kiểm tra người tạo, allowedRoles/excludedRoles và approverId khi có."
+      ],
+      "limitations": [
+        "Chưa có engine nhiều cấp, delegation thực thi, thông báo/SLA hoặc kiểm soát cạnh tranh server.",
+        "Tuyến duyệt hiện theo từng kịch bản mẫu; không chứng minh đủ mọi request type của SRS."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.approvals",
+          "actions.core-approval-filter",
+          "forms.core-approval"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-50",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-50"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-51",
+      "name": "Tuyến duyệt và ủy quyền",
+      "route": "workflows",
+      "alternate_routes": [],
+      "source_module_id": "M18",
+      "source_fr_ids": [
+        "FR-HRM-144"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "Soạn và review phiên bản tuyến mẫu; ví dụ yêu cầu giữ phiên bản; tạo đề xuất ủy quyền theo phạm vi/ngày."
+      ],
+      "limitations": [
+        "Tuyến/ủy quyền chưa điều khiển engine inbox thực tế; ủy quyền không cấp quyền runtime.",
+        "Chưa có reminder/escalation hoặc xác nhận hiệu lực bằng scheduler."
+      ],
+      "implementation_evidence": {
+        "file": "dist/governance.js",
+        "symbols": [
+          "views.workflows",
+          "forms.gov-workflow-new",
+          "forms.gov-workflow-review",
+          "forms.gov-delegation-new"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-51",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-51"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-52",
+      "name": "Quản lý nội dung sổ tay",
+      "route": "handbook",
+      "alternate_routes": [],
+      "source_module_id": "M16",
+      "source_fr_ids": [
+        "FR-HRM-145"
+      ],
+      "status": "partial",
+      "implemented_prototype_behaviors": [
+        "HR soạn phiên bản sổ tay, Điều hành duyệt độc lập; bản được duyệt có ngày hiệu lực tương lai được giữ ở scheduledVersion."
+      ],
+      "limitations": [
+        "Chưa có targeting đầy đủ, thu hồi phiên bản hoặc tự kích hoạt bản chờ theo thời gian thực.",
+        "Ngày C.today của prototype cố định; không có scheduler phát hành."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.handbook",
+          "forms.core-handbook",
+          "approve:handbook"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-52",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-52"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-53",
+      "name": "Sổ tay theo vai trò và xác nhận đọc",
+      "route": "handbook",
+      "alternate_routes": [],
+      "source_module_id": "M16",
+      "source_fr_ids": [
+        "FR-HRM-076",
+        "FR-HRM-145",
+        "FR-HRM-146"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Mở nội dung sổ tay, chỉ xác nhận sau mở, lưu phiên bản/người/ngày xác nhận; tra Role Map và xem lịch sử riêng."
+      ],
+      "limitations": [
+        "Nội dung và tài liệu là mẫu; chưa có tệp nhị phân hoặc audience targeting thật.",
+        "Xác nhận đọc không thay consent xử lý dữ liệu hay chữ ký hợp đồng."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.handbook",
+          "actions.core-document",
+          "forms.core-ack"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-53",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-53"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-54",
+      "name": "Yêu cầu nghỉ việc",
+      "route": "offboarding",
+      "alternate_routes": [],
+      "source_module_id": "M02",
+      "source_fr_ids": [
+        "FR-HRM-147"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Nhân viên gửi ngày đề nghị và lý do; HR lưu căn cứ, ngày làm việc cuối, ngày hiệu lực và thời điểm xác nhận riêng."
+      ],
+      "limitations": [
+        "Chỉ một hồ sơ E001; chưa có workflow chấm dứt nhiều loại căn cứ hoặc thẩm định Pháp chế riêng.",
+        "Trạng thái duyệt demo không quyết định quyền pháp lý chấm dứt quan hệ lao động."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.offboarding",
+          "forms.core-offboard",
+          "forms.core-offboard-schedule"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-54",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-54"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-55",
+      "name": "Bàn giao và theo dõi nghỉ việc",
+      "route": "offboarding",
+      "alternate_routes": [],
+      "source_module_id": "M02",
+      "source_fr_ids": [
+        "FR-HRM-014",
+        "FR-HRM-015",
+        "FR-HRM-147"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Bàn giao từng mục với người nhận khác xác nhận; giữ hồ sơ active trước ngày hiệu lực.",
+        "Mô phỏng thu hồi từ 17h ngày cuối, hạn tối đa 21h; bàn giao còn mở không kéo dài quyền."
+      ],
+      "limitations": [
+        "Không thực hiện thu hồi Entra ID/tài khoản, bàn giao tệp hoặc xác nhận tài sản thật.",
+        "Chưa có engine ngoại lệ, nhắc hạn hay scheduler; chuyển mốc bằng thao tác diễn tập."
+      ],
+      "implementation_evidence": {
+        "file": "dist/core.js",
+        "symbols": [
+          "views.offboarding",
+          "forms.core-offboard-item",
+          "actions.core-offboard-accept",
+          "actions.core-offboard-iam-confirm"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-55",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-55"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    },
+    {
+      "ui_id": "UI-56",
+      "name": "Chọn minh chứng công việc",
+      "route": "goals",
+      "alternate_routes": [
+        "idp"
+      ],
+      "source_module_id": "M05",
+      "source_fr_ids": [
+        "FR-HRM-148"
+      ],
+      "status": "interactive",
+      "implemented_prototype_behaviors": [
+        "Picker chỉ lấy công việc accepted thuộc E001; lưu taskId, Link_ID và phiên bản nghiệm thu vào mục tiêu/IDP.",
+        "Chặn liên kết trùng; phiên bản nguồn thay đổi hiển thị cảnh báo giữ bằng chứng đã dùng; không tự đổi điểm."
+      ],
+      "limitations": [
+        "Chỉ giữ tham chiếu trong localStorage; chưa có ACL kế thừa, deep-link tải bằng chứng thật hoặc kiểm tra phiên bản đồng thời trên server."
+      ],
+      "implementation_evidence": {
+        "file": "dist/talent.js",
+        "symbols": [
+          "actions.talent-evidence-open",
+          "forms.talent-evidence"
+        ]
+      },
+      "source_citations": [
+        "SRS_HRM_System_V1.3_InReview.docx §9.1, UI-56",
+        "HRM_Requirements_Register_V1.3_InReview.xlsx / UI_Inventory / UI-56"
+      ],
+      "verification": "static_code_review; browser_journey_not_recorded_in_this_file",
+      "fr_acceptance_claim": false
+    }
+  ],
+  "routes": [
+    {
+      "route": "dashboard",
+      "label": "Không gian làm việc",
+      "module_id": "M13",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-25"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "attendance",
+      "label": "Ngày làm việc",
+      "module_id": "M20",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-39"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "shifts",
+      "label": "Lịch ca & lịch đội",
+      "module_id": "M20",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-40",
+        "UI-42"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "leave",
+      "label": "Nghỉ phép & yêu cầu",
+      "module_id": "M21",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-41"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "tasks",
+      "label": "Công việc",
+      "module_id": "M22",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-43",
+        "UI-44"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "projects",
+      "label": "Dự án",
+      "module_id": "M23",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-45",
+        "UI-46"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "timesheet",
+      "label": "Phân bổ thời gian",
+      "module_id": "M24",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-47"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "approvals",
+      "label": "Hộp phê duyệt",
+      "module_id": "M13",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-50"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "employees",
+      "label": "Hồ sơ nhân sự",
+      "module_id": "M02",
+      "navigation_roles": [
+        "manager",
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-05"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "profile",
+      "label": "Hồ sơ của tôi",
+      "module_id": "M13",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-06",
+        "UI-26"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "competencies",
+      "label": "Khung năng lực",
+      "module_id": "M03",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-07"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "rolemaps",
+      "label": "Năng lực theo vị trí",
+      "module_id": "M03",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-08"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "recruitment",
+      "label": "Tuyển dụng",
+      "module_id": "M04",
+      "navigation_roles": [
+        "manager",
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-09",
+        "UI-10",
+        "UI-11"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "probation",
+      "label": "Thử việc",
+      "module_id": "M04",
+      "navigation_roles": [
+        "manager",
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-12"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "goals",
+      "label": "Mục tiêu & tiến độ",
+      "module_id": "M05",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-13",
+        "UI-56"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "checkins",
+      "label": "Check-in & phản hồi",
+      "module_id": "M05",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-14"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "reviews",
+      "label": "Đánh giá hiệu suất",
+      "module_id": "M06",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-15"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "feedback360",
+      "label": "Phản hồi 360°",
+      "module_id": "M06",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-16"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "calibration",
+      "label": "Hiệu chuẩn",
+      "module_id": "M07",
+      "navigation_roles": [
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-17"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "results",
+      "label": "Kết quả đánh giá",
+      "module_id": "M07",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-18"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "appeals",
+      "label": "Phúc khảo",
+      "module_id": "M08",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-29",
+        "UI-30"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "idp",
+      "label": "Kế hoạch phát triển",
+      "module_id": "M09",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-19",
+        "UI-56"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "learning",
+      "label": "Đào tạo & chứng chỉ",
+      "module_id": "M09",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-20"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "career",
+      "label": "Cơ hội & nghề nghiệp",
+      "module_id": "M10",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-21",
+        "UI-22"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "succession",
+      "label": "Kế nhiệm",
+      "module_id": "M11",
+      "navigation_roles": [
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-23"
+      ],
+      "status": "mock",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "rewards",
+      "label": "Đãi ngộ",
+      "module_id": "M12",
+      "navigation_roles": [
+        "manager",
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-24"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "recognition",
+      "label": "Ghi nhận đồng nghiệp",
+      "module_id": "M14",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-27"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "surveys",
+      "label": "Khảo sát gắn kết",
+      "module_id": "M15",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-28"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "handbook",
+      "label": "Sổ tay & tài liệu",
+      "module_id": "M16",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-52",
+        "UI-53"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "helpdesk",
+      "label": "Trung tâm hỗ trợ",
+      "module_id": "M16",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-31"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "payroll",
+      "label": "Đối soát kỳ công",
+      "module_id": "M25",
+      "navigation_roles": [
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-48"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "payslip",
+      "label": "Phiếu lương của tôi",
+      "module_id": "M25",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-49"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "analytics",
+      "label": "Báo cáo nhân sự",
+      "module_id": "M17",
+      "navigation_roles": [
+        "manager",
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-37"
+      ],
+      "status": "mock",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "import",
+      "label": "Dữ liệu & đồng bộ",
+      "module_id": "M01",
+      "navigation_roles": [
+        "hr"
+      ],
+      "ui_ids": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "UI-04"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "privacy",
+      "label": "Quyền riêng tư",
+      "module_id": "M19",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-32",
+        "UI-33"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "security",
+      "label": "Phân quyền",
+      "module_id": "M18",
+      "navigation_roles": [
+        "security"
+      ],
+      "ui_ids": [
+        "UI-34"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "audit",
+      "label": "Nhật ký hoạt động",
+      "module_id": "M18",
+      "navigation_roles": [
+        "security",
+        "dpo",
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-35"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "incidents",
+      "label": "Sự cố dữ liệu",
+      "module_id": "M19",
+      "navigation_roles": [
+        "security",
+        "dpo"
+      ],
+      "ui_ids": [
+        "UI-36"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "workflows",
+      "label": "Tuyến duyệt & ủy quyền",
+      "module_id": "M18",
+      "navigation_roles": [
+        "hr",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-51"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "ai",
+      "label": "Quản trị AI",
+      "module_id": "M19",
+      "navigation_roles": [
+        "dpo",
+        "executive"
+      ],
+      "ui_ids": [
+        "UI-38"
+      ],
+      "status": "partial",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "offboarding",
+      "label": "Nghỉ việc & bàn giao",
+      "module_id": "M02",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [
+        "UI-54",
+        "UI-55"
+      ],
+      "status": "interactive",
+      "scope_note": "Đọc giới hạn theo từng UI ID; một route có thể gộp nhiều màn hình nguồn."
+    },
+    {
+      "route": "coverage",
+      "label": "Phạm vi prototype",
+      "module_id": "",
+      "navigation_roles": "all_personas; individual view/action scope checks still apply",
+      "ui_ids": [],
+      "status": "mock",
+      "scope_note": "Màn hình review phạm vi bổ sung, không có UI ID nguồn."
+    }
+  ],
+  "source_manager_rewards_evidence": {
+    "document": "SRS_HRM_System_V1.3_InReview.docx",
+    "location": "§5 FR-HRM-065; §9.1 UI-24",
+    "quote": "Hệ thống phải cho quản lý tinh chỉnh mức điều chỉnh trong hạn mức",
+    "actors": "Quản lý trực tiếp; C&B; CEO",
+    "implication": "Role manager cần được vào route rewards để lập đề xuất; quyền duyệt cuối giữ riêng."
+  },
+  "implementation_snapshot": {
+    "dist/ops.js": "e5819ad3f575a4ec0a836b04b4ba0693ed7a4bba353836cbf6aaa3e115abd183",
+    "dist/talent.js": "a16b6ccaccd0a4da88df15a8c33a7bb321139ac990d9313507353ecc2fd443dc",
+    "dist/governance.js": "2a8980b134c35c46b18ca6364e5dfb836c187bbbdf478700c8d3daf5b6b825c6",
+    "dist/core.js": "4916c9bbe572e706347722fc42720da4e31b46d91d05630b5077082a6982f2e3",
+    "dist/app.js": "e80fb2069fbc9aab13736904db0b176db771ced31b18a250fd6c20f46d2a44f4"
+  }
+}
