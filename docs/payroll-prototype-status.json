@@ -1,0 +1,821 @@
+{
+  "schemaVersion": "hrm-payroll-prototype-status/1.0",
+  "reviewDate": "2026-12-03",
+  "release": "PAY-1.0 Candidate",
+  "baselineStatus": "IN_REVIEW_NOT_APPROVED",
+  "baseCommit": "ef7bdeb6b7d664e4e7c81d92af8b4e0e609f544b",
+  "module": {
+    "id": "M26",
+    "systemId": "SYS-26",
+    "name": "Tính lương nội bộ",
+    "mode": "INTERNAL",
+    "externalModulePreserved": "M25 / EXTERNAL"
+  },
+  "summary": {
+    "newFRCount": 24,
+    "newUICount": 8,
+    "partialDemoFRCount": 23,
+    "designOnlyFRCount": 1,
+    "fullyImplementedFRCount": 0,
+    "partialInteractiveUICount": 8,
+    "newRoutes": [
+      "payroll-internal",
+      "salary-profiles",
+      "payroll-policy"
+    ],
+    "extendedRoute": "payslip",
+    "productionReady": false
+  },
+  "sourceTracePolicy": {
+    "preservedFiles": [
+      "docs/traceability.json",
+      "dist/traceability.js",
+      "docs/prototype-implementation-status.json"
+    ],
+    "sourceCounts": {
+      "ui": 56,
+      "module": 25,
+      "fr": 148
+    },
+    "newIDs": [
+      "BRQ-43..45",
+      "FR-HRM-149..172",
+      "UI-57..64",
+      "UC-25..28",
+      "UR-PAY-001..004",
+      "BR-71..86",
+      "DEC-56..71",
+      "API-17..24",
+      "DATA-60..70"
+    ],
+    "note": "New candidate mappings are separate; source SRS1.3 identifiers and historical evidence are preserved. 8newUI do not mean8newroutes."
+  },
+  "validation": {
+    "runtime": "Node v24.22.3",
+    "npmTest": {
+      "status": "PASS",
+      "tests": 203,
+      "passed": 203,
+      "failed": 0,
+      "skipped": 0,
+      "engine": 122,
+      "payrollWorkflow": 24,
+      "baseRegression": 12,
+      "ux": 45
+    },
+    "npmCheck": {
+      "status": "PASS",
+      "checks": 632,
+      "note": "Script counts 56 UI / 25 modules / 42 views from source trace. Current runtime has 45 routes including 3 M26 routes."
+    },
+    "browserDeviceUAT": "CHROME_KEY_FLOWS_VERIFIED; PHYSICAL_DEVICE_AND_UAT_NOT_VERIFIED",
+    "backendConcurrencyAndSecurity": "NOT_IMPLEMENTED_NOT_TESTED",
+    "loadAndRestore": "NOT_TESTED",
+    "browserReview": {
+      "responsiveCases": 180,
+      "manualFlows": 13,
+      "manualPassed": 13,
+      "evidence": "validation/ux_final_evidence.json in the handoff ZIP",
+      "note": "45 routes × 4 widths with one allowed representative role per route; not all button variants tested manually."
+    }
+  },
+  "backend": {
+    "status": "PROPOSAL_ONLY",
+    "files": [
+      "docs/payroll-api.openapi.json",
+      "docs/payroll-schema-proposal.sql",
+      "docs/payroll-backend-notes.md"
+    ],
+    "appliedMigration": false,
+    "liveHTTPAPI": false,
+    "bankPayment": false,
+    "statutoryFiling": false
+  },
+  "legalPolicy": {
+    "status": "DRAFT_DEMO",
+    "approvalStatus": "PENDING_REVIEW",
+    "paymentDateRange": [
+      "2026-01-01",
+      "2026-12-31"
+    ],
+    "insuranceMonthRange": [
+      "2026-07",
+      "2026-12"
+    ],
+    "note": "Verified source research is not enterprise approval. Unsupported dates/scopes block. Published is not Paid."
+  },
+  "frCoverage": [
+    {
+      "id": "FR-HRM-149",
+      "name": "Chọn nguồn tính lương duy nhất",
+      "brq": [
+        "BRQ-43",
+        "BRQ-45"
+      ],
+      "uc": "UC-25",
+      "ur": "UR-PAY-001",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Demo một pháp nhân/nhóm cố định, kiểm xung đột hai chiều với M25. Chưa có mode picker, khóa DB và cutover production.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-03",
+        "PAY-WF-04",
+        "PAY-WF-05"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-150",
+      "name": "Hồ sơ lương có hiệu lực",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-25",
+      "ur": "UR-PAY-001",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "UI sửa hồ sơ mẫu và giữ snapshot kỳ. Chưa có form khoảng hiệu lực hoặc kiểm chồng khoảng/lịch sử master đầy đủ.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-13",
+        "PAY-WF-17"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-151",
+      "name": "Chính sách lương và pháp lý có phiên bản",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-25",
+      "ur": "UR-PAY-001",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "UI xem và tạo policy version bất biến cho kỳ mới. Policy luôn DRAFT_DEMO/PENDING_REVIEW; chưa có luồng ký duyệt pháp lý thật.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-12",
+        "PAY-WF-17"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-152",
+      "name": "Chụp dữ liệu đầu vào kỳ lương",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-25",
+      "ur": "UR-PAY-001",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Snapshot local có nguồn, phiên bản và cờ xác nhận. Có thể tạo Draft chưa xác nhận để thử lỗi; engine chặn kết quả hợp lệ và Submit. Chưa kết nối nguồn công thật.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-14",
+        "PAY-WF-19"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-153",
+      "name": "Kiểm tra điều kiện và lỗi trước tính",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine kiểm điều kiện và trả lỗi theo trường/nhân viên; UI không cho trình lô lỗi. Chưa xác minh tự động giấy tờ đối tượng thật.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-07",
+        "PAY-WF-20",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-154",
+      "name": "Tính lương theo công và phân đoạn",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine có proration và salarySegments; UI chỉ nhập một mức lương và công. Chưa có form phân đoạn.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-155",
+      "name": "Thu nhập, thưởng và hoàn chi",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine/UI có khoản chịu thuế và hoàn chi giả lập; chưa có catalog phụ cấp doanh nghiệp hoặc xác minh chứng từ thật.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-02",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-156",
+      "name": "Tính tiền làm thêm ban ngày",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine/UI có OT ban ngày. Giờ ban đêm và OT qua nhiều đoạn lương bị chặn. Phân loại ngày và điều kiện OT dùng xác nhận mẫu.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-07",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-157",
+      "name": "Tính bảo hiểm người lao động",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine có trần/tỷ lệ và cơ sở riêng từng quỹ; UI nhập một cơ sở chung. Trường hợp bảo hiểm đặc biệt bị chặn.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-20",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-158",
+      "name": "Tính chi phí bảo hiểm doanh nghiệp",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine và UI tách phần doanh nghiệp; chưa hạch toán kế toán hoặc đóng bảo hiểm thực.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-02",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-159",
+      "name": "Khấu trừ PIT lũy tiến tháng",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Engine/UI có PIT lũy tiến, phụ thuộc đã xác nhận mẫu và guard hiệu lực/lịch sử tháng trả. Chưa quyết toán hoặc cộng dồn nhiều lần chi.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-14",
+        "PAY-WF-16",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-160",
+      "name": "Khấu trừ có căn cứ và giới hạn",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "UI có tạm ứng. Engine hỗ trợ bồi thường có cơ sở đủ điều kiện, approval/ref riêng và trần làm tròn xuống; UI chưa nhập bồi thường. Khấu trừ khác tắt.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-20",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-161",
+      "name": "Tính lô và giải thích kết quả",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có engine thực, giải thích, tổng lô khi mọi dòng hợp lệ và canonical JSON. Chưa có job backend hoặc lưu bền.",
+      "sourceEvidence": [
+        "dist/payroll-engine.js",
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-02",
+        "PAY-WF-20",
+        "tests/payroll-engine.test.cjs; docs/payroll-golden-vectors.json"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-162",
+      "name": "Đối soát trước trình duyệt",
+      "brq": [
+        "BRQ-43"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có đối chiếu tổng và từng người giữa revision. Chưa có ngưỡng biến động doanh nghiệp hoặc đối soát với hệ thống tài chính thật.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-22"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-163",
+      "name": "Phê duyệt độc lập đúng phiên bản",
+      "brq": [
+        "BRQ-44"
+      ],
+      "uc": "UC-27",
+      "ur": "UR-PAY-003",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có Submit/Approve/Return theo employeeId độc lập và kiểm snapshot local. Chưa là SSO/RBAC/transaction server.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-06",
+        "PAY-WF-08",
+        "PAY-WF-15"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-164",
+      "name": "Công bố phiếu lương",
+      "brq": [
+        "BRQ-44"
+      ],
+      "uc": "UC-27",
+      "ur": "UR-PAY-003",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có công bố local và một bản hiện hành. Không gửi thông báo ngoài, không thanh toán.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-02",
+        "PAY-WF-08",
+        "PAY-WF-16"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-165",
+      "name": "Nhân viên xem phiếu nội bộ",
+      "brq": [
+        "BRQ-44"
+      ],
+      "uc": "UC-27",
+      "ur": "UR-PAY-003",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có xem/tải TXT cá nhân, lịch sử và xác thực mô phỏng. Chưa MFA thật hoặc PDF ký số.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-10",
+        "PAY-WF-18",
+        "PAY-WF-21"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-166",
+      "name": "Điều chỉnh bằng revision mới",
+      "brq": [
+        "BRQ-44"
+      ],
+      "uc": "UC-28",
+      "ur": "UR-PAY-004",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có revision, giữ bản cũ đến công bố mới, delta tổng/từng người. Chưa hạch toán hoặc thanh toán chênh lệch.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-09",
+        "PAY-WF-15",
+        "PAY-WF-22"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-167",
+      "name": "Giải quyết thắc mắc lương có truy vết",
+      "brq": [
+        "BRQ-44"
+      ],
+      "uc": "UC-28",
+      "ur": "UR-PAY-004",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có ticket local gắn publication/revision/employee; HR phản hồi/tạo hoặc liên kết revision. Chưa SLA, queue, đính kèm hay thông báo ngoài.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-23",
+        "PAY-WF-24"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-168",
+      "name": "Tái lập và nhật ký lương",
+      "brq": [
+        "BRQ-44"
+      ],
+      "uc": "UC-28",
+      "ur": "UR-PAY-004",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có lưu input/policy/result và lịch sử local. Canonical JSON không phải hash/chữ ký; chưa append-only server hay bảo đảm lưu bền.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-08",
+        "PAY-WF-17"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-169",
+      "name": "Xuất bảng lương có kiểm soát",
+      "brq": [
+        "BRQ-45"
+      ],
+      "uc": "UC-28",
+      "ur": "UR-PAY-004",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có CSV mẫu kiểm quyền và chống formula injection; TXT riêng. Chưa file ngân hàng hoặc nhật ký tải bất biến.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-11",
+        "PAY-WF-20",
+        "PAY-WF-21"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-170",
+      "name": "Phân quyền lương theo phạm vi",
+      "brq": [
+        "BRQ-45"
+      ],
+      "uc": "UC-27",
+      "ur": "UR-PAY-003",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Quyền theo persona và ownership được kiểm trong prototype. Backend RBAC, SSO/MFA và cross-tenant authorization chưa triển khai.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-06",
+        "PAY-WF-10",
+        "PAY-WF-21"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-171",
+      "name": "API tính lương có idempotency và concurrency",
+      "brq": [
+        "BRQ-45"
+      ],
+      "uc": "UC-26",
+      "ur": "UR-PAY-002",
+      "status": "DESIGN_ONLY",
+      "observedImplementation": "Chỉ hợp đồng API đề xuất. Chưa dịch vụ HTTP, idempotency giao dịch, worker/queue hoặc kiểm concurrency backend.",
+      "sourceEvidence": [
+        "docs/payroll-api.openapi.json",
+        "docs/payroll-backend-notes.md"
+      ],
+      "automatedEvidence": [],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    },
+    {
+      "id": "FR-HRM-172",
+      "name": "Chuyển đổi chế độ và chốt kết quả",
+      "brq": [
+        "BRQ-45"
+      ],
+      "uc": "UC-28",
+      "ur": "UR-PAY-004",
+      "status": "PARTIAL_DEMO",
+      "observedImplementation": "Có guard xung đột local. Cutover, chạy song song, rollback dữ liệu và đối soát production là backlog có gate.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js"
+      ],
+      "automatedEvidence": [
+        "PAY-WF-04",
+        "PAY-WF-05"
+      ],
+      "fullyImplemented": false,
+      "productionReady": false,
+      "acceptanceCriteriaStatus": "Designed/in review; not all AC verified by these tests; UAT not run"
+    }
+  ],
+  "uiCoverage": [
+    {
+      "id": "UI-57",
+      "name": "Chính sách tính lương",
+      "route": "payroll-policy",
+      "roles": "HR/C&B",
+      "relatedFR": "FR-HRM-151",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Có version mẫu và hiệu lực; chưa luồng ký duyệt pháp lý, nguồn pháp lý tự đồng bộ hoặc kiểm tài liệu thật.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-58",
+      "name": "Hồ sơ lương",
+      "route": "salary-profiles",
+      "roles": "HR/C&B",
+      "relatedFR": "FR-HRM-150",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Có form hồ sơ mẫu; chưa quản lý master hiệu lực/chồng khoảng hoặc UI phân đoạn/cơ sở riêng từng quỹ.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-59",
+      "name": "Khởi tạo kỳ lương",
+      "route": "payroll-internal",
+      "roles": "HR/C&B",
+      "relatedFR": "FR-HRM-149; FR-HRM-152",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Một pháp nhân/nhóm cố định trong form; chưa mode picker/cutover/database khóa phạm vi. Nguồn công là snapshot giả lập.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-60",
+      "name": "Kết quả và giải thích",
+      "route": "payroll-internal",
+      "roles": "HR/C&B; checker",
+      "relatedFR": "FR-HRM-153→161; FR-HRM-171 (DESIGN_ONLY)",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Có tính/giải thích/lỗi; UI chưa form nhiều phân đoạn/cơ sởBH riêng/bồi thường. Không có job server.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-61",
+      "name": "Trình, duyệt và công bố",
+      "route": "payroll-internal",
+      "roles": "HR/C&B; Executive demo",
+      "relatedFR": "FR-HRM-163; FR-HRM-164; FR-HRM-170",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Có workflow persona độc lập và local checks; không có SSO/MFA thật hoặc transaction server.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-62",
+      "name": "Điều chỉnh kỳ",
+      "route": "payroll-internal",
+      "roles": "HR/C&B",
+      "relatedFR": "FR-HRM-166",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Có revision và delta; không hạch toán hoặc thực trả chênh lệch.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-63",
+      "name": "Phiếu lương nội bộ",
+      "route": "payslip",
+      "roles": "Nhân viên",
+      "relatedFR": "FR-HRM-165; FR-HRM-167",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Chia sẻ route payslip với M25; xem/tảiTXT cá nhân, xác thực mô phỏng; chưa PDF ký số.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    },
+    {
+      "id": "UI-64",
+      "name": "Đối soát và xuất",
+      "route": "payroll-internal",
+      "roles": "HR/C&B",
+      "relatedFR": "FR-HRM-162; FR-HRM-168; FR-HRM-169; FR-HRM-172",
+      "status": "PARTIAL_INTERACTIVE_DEMO",
+      "observedLimit": "Có đối chiếu revision vàCSV; chưa ngưỡng biến động doanh nghiệp, đốisoát hệ tài chính, cutover hoặc file ngân hàng.",
+      "sourceEvidence": [
+        "dist/payroll-internal.js",
+        "dist/payroll-internal.css"
+      ],
+      "visualBrowserVerification": "NOT_RUN_FOR_PAY_PATCH",
+      "productionReady": false
+    }
+  ],
+  "releaseGates": [
+    {
+      "id": "PAY-G01",
+      "owner": "CHRO; CFO",
+      "evidenceNeeded": "Xác nhận phạm vi, lịch công, cách phân bổ lương, danh mục thu nhập và thẩm quyền",
+      "status": "Chưa xác nhận"
+    },
+    {
+      "id": "PAY-G02",
+      "owner": "Pháp chế; CFO; C&B",
+      "evidenceNeeded": "Ký xác nhận bộ chính sách pháp lý theo ngày chi trả/thángBH và hồ sơ đối tượng thực tế",
+      "status": "Chưa xác nhận"
+    },
+    {
+      "id": "PAY-G03",
+      "owner": "CIO; CISO; DPO",
+      "evidenceNeeded": "API,DB,SSO/MFA, quyền, mã hóa, audit, backup, lưu giữ và xử lý yêu cầu dữ liệu",
+      "status": "Chưa triển khai backend"
+    },
+    {
+      "id": "PAY-G04",
+      "owner": "C&B; QA",
+      "evidenceNeeded": "Golden fixtures được kế toán kiểm tra; testbiên và sai dữliệu; E2E trênbackend",
+      "status": "Unit/prototype không thay UAT"
+    },
+    {
+      "id": "PAY-G05",
+      "owner": "CFO; C&B",
+      "evidenceNeeded": "Đối soát song song2kỳ đềxuất; mọi sai lệch có giải trình; một nguồn phát hành",
+      "status": "Cần quyết định sốkỳ/chênhlệch chấpnhận"
+    },
+    {
+      "id": "PAY-G06",
+      "owner": "QA; Product Owner",
+      "evidenceNeeded": "Dùng thật trên Chrome/Edge/Safari và điệnthoại; kiểm bànphím, download, bộnhớ, quyền",
+      "status": "Cần kiểm thiếtbị/trìnhduyệt"
+    },
+    {
+      "id": "PAY-G07",
+      "owner": "CFO; Treasury",
+      "evidenceNeeded": "Quy trình lệnhchi, file ngân hàng, đối soát thực trả, chênhlệch sau điều chỉnh",
+      "status": "Ngoài MVP; chưa có lệnhchi"
+    },
+    {
+      "id": "PAY-G08",
+      "owner": "CCB; QA Lead",
+      "evidenceNeeded": "SOP Payroll mới, gánUR/US khi cónguồn, cậpnhậtRTM/baseline và lưu bằngchứng ký",
+      "status": "Chưa phê duyệt baseline"
+    }
+  ],
+  "validationBeforeUX2": {
+    "runtime": "Node v24.22.3",
+    "npmTest": {
+      "status": "PASS",
+      "tests": 158,
+      "passed": 158,
+      "failed": 0,
+      "engine": 122,
+      "payrollWorkflow": 24,
+      "baseRegression": 12
+    },
+    "npmCheck": {
+      "status": "PASS",
+      "checks": 623,
+      "note": "Structural check retains original56UI/25modules/42source routeviews. Payroll coverage is reported separately here."
+    },
+    "browserDeviceUAT": "NOT_VERIFIED_FOR_PAY_PATCH",
+    "backendConcurrencyAndSecurity": "NOT_IMPLEMENTED_NOT_TESTED",
+    "loadAndRestore": "NOT_TESTED"
+  }
+}

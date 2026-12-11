@@ -1,0 +1,5186 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "HRM M26 Payroll — proposed server contract",
+    "version": "PAY-1.0-candidate",
+    "description": "Design proposal only. No API server or database has been deployed by this patch. Source IDs API-17→24 and DATA-60→70 are preserved. The shipped engine is DEMO only and productionReady=false; a server implementation and legal/security/UAT gates are required before real payroll. Identity and scope are established from a validated JWT and authoritative IAM mapping, never from caller-supplied actor/role fields."
+  },
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "servers": [
+    {
+      "url": "https://payroll-api.invalid",
+      "description": "Non-operational placeholder; replace only after backend deployment and security review."
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "API-17",
+      "description": "Chính sách — FR-HRM-151"
+    },
+    {
+      "name": "API-18",
+      "description": "Hồ sơ lương — FR-HRM-150"
+    },
+    {
+      "name": "API-19",
+      "description": "Kỳ và snapshot — FR-HRM-149; FR-HRM-152"
+    },
+    {
+      "name": "API-20",
+      "description": "Tính và truy vấnjob — FR-HRM-153→161; FR-HRM-171"
+    },
+    {
+      "name": "API-21",
+      "description": "Quyết định — FR-HRM-163; FR-HRM-170"
+    },
+    {
+      "name": "API-22",
+      "description": "Công bố và phiếu — FR-HRM-164; FR-HRM-165"
+    },
+    {
+      "name": "API-23",
+      "description": "Điều chỉnh và thắc mắc — FR-HRM-166; FR-HRM-167"
+    },
+    {
+      "name": "API-24",
+      "description": "Đối soát và xuất — FR-HRM-162; FR-HRM-168; FR-HRM-169; FR-HRM-172"
+    }
+  ],
+  "paths": {
+    "/v1/payroll/policies": {
+      "get": {
+        "tags": [
+          "API-17"
+        ],
+        "operationId": "listPayrollPolicies",
+        "summary": "List policy versions in authorized scope",
+        "description": "List policy versions in authorized scope",
+        "x-source-api-id": "API-17",
+        "x-required-permissions": [
+          "payroll.policy.read"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List policy versions in authorized scope",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "API-17"
+        ],
+        "operationId": "createPayrollPolicyVersion",
+        "summary": "Create an immutable policy version draft",
+        "description": "Version number/maker are server assigned. Client cannot label the legal policy Approved. Same policyId+version is unique; append a new version for any parameter change.",
+        "x-source-api-id": "API-17",
+        "x-required-permissions": [
+          "payroll.policy.write"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create an immutable policy version draft",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersion"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/policies/{policyId}/versions/{version}": {
+      "get": {
+        "tags": [
+          "API-17"
+        ],
+        "operationId": "getPayrollPolicyVersion",
+        "summary": "Read the exact pinned policy version",
+        "description": "Read the exact pinned policy version",
+        "x-source-api-id": "API-17",
+        "x-required-permissions": [
+          "payroll.policy.read"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/policyId"
+          },
+          {
+            "$ref": "#/components/parameters/version"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read the exact pinned policy version",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersion"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/payroll/policies/{policyId}/versions/{version}/decisions": {
+      "post": {
+        "tags": [
+          "API-17"
+        ],
+        "operationId": "decidePayrollPolicyVersion",
+        "summary": "Record a policy review decision without changing its parameters",
+        "description": "Detail endpoint under existing API-17, no new source ID. Resolve legal/finance review evidence and independent approver identity server-side. Even Approved parameters do not enable production in the shipped demo engine.",
+        "x-source-api-id": "API-17",
+        "x-required-permissions": [
+          "payroll.policy.approve"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/policyId"
+          },
+          {
+            "$ref": "#/components/parameters/version"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record a policy review decision without changing its parameters",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersion"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyDecision"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/salary-profiles": {
+      "get": {
+        "tags": [
+          "API-18"
+        ],
+        "operationId": "listSalaryProfiles",
+        "summary": "List authorized immutable salary profile versions",
+        "description": "List authorized immutable salary profile versions",
+        "x-source-api-id": "API-18",
+        "x-required-permissions": [
+          "payroll.profile.read"
+        ],
+        "parameters": [
+          {
+            "name": "legalEntityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            }
+          },
+          {
+            "name": "payGroupId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List authorized immutable salary profile versions",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaryProfilePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "API-18"
+        ],
+        "operationId": "createSalaryProfile",
+        "summary": "Create a salary terms version",
+        "description": "Create a salary terms version",
+        "x-source-api-id": "API-18",
+        "x-required-permissions": [
+          "payroll.profile.write"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create a salary terms version",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaryProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalaryProfileCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/salary-profiles/{profileId}": {
+      "get": {
+        "tags": [
+          "API-18"
+        ],
+        "operationId": "getSalaryProfile",
+        "summary": "Read one immutable salary terms version",
+        "description": "Read one immutable salary terms version",
+        "x-source-api-id": "API-18",
+        "x-required-permissions": [
+          "payroll.profile.read"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read one immutable salary terms version",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaryProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/payroll/salary-profiles/{profileId}/activations": {
+      "post": {
+        "tags": [
+          "API-18"
+        ],
+        "operationId": "activateSalaryProfile",
+        "summary": "Activate a non-overlapping effective salary schedule",
+        "description": "Detail endpoint under existing API-18. Locks all affected employee profiles, validates the approved replacement intervals, then changes lifecycle metadata only. Unapproved evidence or overlapping active ranges fails; existing terms/snapshots remain immutable.",
+        "x-source-api-id": "API-18",
+        "x-required-permissions": [
+          "payroll.profile.write"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activate a non-overlapping effective salary schedule",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaryProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileActivation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs": {
+      "post": {
+        "tags": [
+          "API-19"
+        ],
+        "operationId": "createPayrollRun",
+        "summary": "Claim one internal payroll scope and create revision1",
+        "description": "Scope is tenant + legalEntityId + payGroupId + period. Tenant/maker come from verified identity. Lock/claim the same shared scope used by M25; reject EXTERNAL ownership409. Do not implement a separate M26-only mode lock.",
+        "x-source-api-id": "API-19",
+        "x-required-permissions": [
+          "payroll.run.prepare"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Claim one internal payroll scope and create revision1",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}": {
+      "get": {
+        "tags": [
+          "API-19"
+        ],
+        "operationId": "getPayrollRun",
+        "summary": "Read an authorized run with version and valid-only totals",
+        "description": "Read an authorized run with version and valid-only totals",
+        "x-source-api-id": "API-19",
+        "x-required-permissions": [
+          "payroll.run.prepare"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read an authorized run with version and valid-only totals",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/snapshots": {
+      "post": {
+        "tags": [
+          "API-19"
+        ],
+        "operationId": "sealPayrollSnapshot",
+        "summary": "Resolve approved sources and seal the immutable snapshot",
+        "description": "One sealed snapshot per revision. SalaryTerms and period input facts are distinct. Verify approved source versions and actual evidence rather than trusting client reference strings; hash canonical inputs server-side.",
+        "x-source-api-id": "API-19",
+        "x-required-permissions": [
+          "payroll.run.prepare"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Resolve approved sources and seal the immutable snapshot",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/calculations": {
+      "post": {
+        "tags": [
+          "API-20"
+        ],
+        "operationId": "queuePayrollCalculation",
+        "summary": "Queue calculation for the pinned snapshot and policy",
+        "description": "202 means queued only; poll Location. Validate authorization, version/hash and idempotency before queue creation. Validation found before queuing gives422. Worker failure leaves a FAILED job and invalid run totals=null. One live calculation per scope.",
+        "x-source-api-id": "API-20",
+        "x-required-permissions": [
+          "payroll.run.calculate"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queue calculation for the pinned snapshot and policy",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculationCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "API-20"
+        ],
+        "operationId": "getPayrollJob",
+        "summary": "Read an authorized calculation/export job",
+        "description": "Read an authorized calculation/export job",
+        "x-source-api-id": "API-20",
+        "x-required-permissions": [
+          "payroll.run.calculate OR payroll.run.export according to job type"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/jobId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read an authorized calculation/export job",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/decisions": {
+      "post": {
+        "tags": [
+          "API-21"
+        ],
+        "operationId": "decidePayrollRun",
+        "summary": "Submit, approve or return one reviewed revision",
+        "description": "APPROVE needs a valid submitted complete batch and independent subject AND stable employee identity. Reviewed revision/result hash must match. RETURN requires a reason and does not reopen immutable input; use API-23 for correction. No body actor/maker/role overrides.",
+        "x-source-api-id": "API-21",
+        "x-required-permissions": [
+          "payroll.run.submit OR payroll.run.approve OR payroll.run.return according to action"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submit, approve or return one reviewed revision",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/publications": {
+      "post": {
+        "tags": [
+          "API-22"
+        ],
+        "operationId": "publishPayrollRun",
+        "summary": "Atomically publish all employee payslips for an approved revision",
+        "description": "Lock scope, run and current publications; recheck approval hash; replace the current publication pointer for the full employee set in one transaction with operation/audit outcome. On any failure old publications remain current. This never transfers money.",
+        "x-source-api-id": "API-22",
+        "x-required-permissions": [
+          "payroll.run.publish"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Atomically publish all employee payslips for an approved revision",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationReceipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicationCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/payslips": {
+      "get": {
+        "tags": [
+          "API-22"
+        ],
+        "operationId": "listOwnPayslips",
+        "summary": "List only published payslips of the authenticated employee",
+        "description": "Resolve employee from verified JWT/IAM mapping. No employeeId filter is accepted. Ordinary manager access to reports is forbidden. Production design requires step-up authentication with an agreed assurance policy.",
+        "x-source-api-id": "API-22",
+        "x-required-permissions": [
+          "payslip.self.read"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "includeHistory",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List only published payslips of the authenticated employee",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayslipPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/me/payslips/{publicationId}": {
+      "get": {
+        "tags": [
+          "API-22"
+        ],
+        "operationId": "getOwnPayslip",
+        "summary": "Read one own current or historical published payslip",
+        "description": "Ownership check is mandatory even for a known UUID. Forbidden responses do not disclose amounts, names or existence of another employee publication.",
+        "x-source-api-id": "API-22",
+        "x-required-permissions": [
+          "payslip.self.read"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/publicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read one own current or historical published payslip",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payslip"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/revisions": {
+      "post": {
+        "tags": [
+          "API-23"
+        ],
+        "operationId": "createPayrollRevision",
+        "summary": "Create an auditable new draft without changing the old publication",
+        "description": "Lock scope and old run, allocate the next revision, preserve old snapshot/results/decisions, record reason and link. Clone only source references for review; new snapshot and approvals are required. A paid old run or extra actual payout in the payment month is blocked by this demo scope, not silently recalculated.",
+        "x-source-api-id": "API-23",
+        "x-required-permissions": [
+          "payroll.run.adjust"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create an auditable new draft without changing the old publication",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionReceipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/payslips/{publicationId}/queries": {
+      "post": {
+        "tags": [
+          "API-23"
+        ],
+        "operationId": "createOwnPayslipQuery",
+        "summary": "Create a private helpdesk query linked to own publication",
+        "description": "Employee identity comes from JWT. Resolve the linked publication before persisting. Integrate existing FR-HRM-141 helpdesk; a query cannot change an amount. Idempotency protects ticket creation across retries.",
+        "x-source-api-id": "API-23",
+        "x-required-permissions": [
+          "payslip.self.query"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/publicationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create a private helpdesk query linked to own publication",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayslipQueryReceipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayslipQueryCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/reconciliation": {
+      "get": {
+        "tags": [
+          "API-24"
+        ],
+        "operationId": "getPayrollReconciliation",
+        "summary": "Read blockers and previous/current differences",
+        "description": "An invalid run has totals=null. A missing variance threshold is NOT_CONFIGURED, never pass by default. Reconciliation is not evidence of bank payment.",
+        "x-source-api-id": "API-24",
+        "x-required-permissions": [
+          "payroll.run.reconcile"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read blockers and previous/current differences",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/v1/payroll/runs/{runId}/exports": {
+      "post": {
+        "tags": [
+          "API-24"
+        ],
+        "operationId": "queuePayrollExport",
+        "summary": "Queue an authorized CSV export with manifest",
+        "description": "Validate resultHash, revision, export purpose and field scope. Reject invalid batches. Export only after authorization; CSV neutralizes formula-like text. No bank file or tax declaration is produced. Poll the shared API-20 job resource.",
+        "x-source-api-id": "API-24",
+        "x-required-permissions": [
+          "payroll.run.export"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/runId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queue an authorized CSV export with manifest",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/IdempotencyReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCreate"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Verify signature, issuer, audience, expiry, tenant binding, employee mapping, permissions and step-up claims. A role string in the UI or body is not an authorization fact."
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+      },
+      "Money": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,14}|1000000000000000)$",
+        "description": "Canonical integer input VND string in 0..1000000000000000 inclusive. Server and engine also validate the bound. JSON numbers, decimals, separators and negative input are rejected.",
+        "examples": [
+          "0",
+          "30000000"
+        ]
+      },
+      "SignedMoney": {
+        "type": "string",
+        "pattern": "^(0|-?[1-9][0-9]{0,19})$",
+        "description": "Signed canonical integer VND string for diagnostics/deltas. Never interpret a negative diagnostic net as payable."
+      },
+      "Month": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+      },
+      "Sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+      },
+      "Violation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          }
+        },
+        "required": [
+          "code",
+          "field",
+          "message"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "batchResult": {
+            "$ref": "#/components/schemas/InvalidBatchResult"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "correlationId",
+          "violations"
+        ]
+      },
+      "SourceReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "evidenceHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          }
+        },
+        "required": [
+          "reference",
+          "version",
+          "evidenceHash"
+        ]
+      },
+      "Scope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "legalEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "payGroupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ]
+          }
+        },
+        "required": [
+          "legalEntityId",
+          "payGroupId",
+          "period",
+          "mode"
+        ]
+      },
+      "ProfileReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "employeeId",
+          "profileId",
+          "version"
+        ]
+      },
+      "PageInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nextCursor": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "nextCursor"
+        ]
+      },
+      "SalarySegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "monthlySalary": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paidMinutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate",
+          "monthlySalary",
+          "paidMinutes"
+        ]
+      },
+      "OvertimeMinutes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "WEEKDAY": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "WEEKLY_REST": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "PUBLIC_HOLIDAY": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "NIGHT": {
+            "const": 0
+          }
+        },
+        "required": [
+          "WEEKDAY",
+          "WEEKLY_REST",
+          "PUBLIC_HOLIDAY",
+          "NIGHT"
+        ]
+      },
+      "InsuranceBases": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "SI": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "HI": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "UI": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "OAC": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "SI",
+          "HI",
+          "UI",
+          "OAC"
+        ]
+      },
+      "InsuranceParticipation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "SI": {
+            "type": "boolean"
+          },
+          "HI": {
+            "type": "boolean"
+          },
+          "UI": {
+            "type": "boolean"
+          },
+          "OAC": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "SI",
+          "HI",
+          "UI",
+          "OAC"
+        ]
+      },
+      "EngineEmployeeSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "employeeName": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "legalEntityId": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "payGroupId": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "period": {
+            "$ref": "#/components/schemas/Month"
+          },
+          "insuranceMonth": {
+            "$ref": "#/components/schemas/Month"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "VND"
+            ]
+          },
+          "nationality": {
+            "type": "string",
+            "enum": [
+              "VN"
+            ]
+          },
+          "taxResidency": {
+            "type": "string",
+            "enum": [
+              "RESIDENT"
+            ]
+          },
+          "contractType": {
+            "type": "string",
+            "enum": [
+              "LABOR"
+            ]
+          },
+          "contractMonths": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "salaryBasis": {
+            "type": "string",
+            "enum": [
+              "MONTHLY_GROSS"
+            ]
+          },
+          "regularSalary": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "scheduledMinutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "paidMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "salarySegments": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SalarySegment"
+                },
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overtimeSalaryBasis": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "overtimeBasisApproved": {
+            "type": "boolean"
+          },
+          "overtimeBasisRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "overtimeComplianceConfirmed": {
+            "type": "boolean"
+          },
+          "overtimeComplianceRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "overtimeClassificationRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "normalNightMinutes": {
+            "const": 0
+          },
+          "overtimeMinutes": {
+            "$ref": "#/components/schemas/OvertimeMinutes"
+          },
+          "taxableAllowance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "taxableBonus": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "reimbursement": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "reimbursementEvidenceRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "reimbursableBusinessExpenseConfirmed": {
+            "type": "boolean"
+          },
+          "dependentCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dependentsApproved": {
+            "type": "boolean"
+          },
+          "insuranceBase": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "insuranceBases": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InsuranceBases"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "insuranceRegion": {
+            "type": "string",
+            "enum": [
+              "I",
+              "II",
+              "III",
+              "IV"
+            ]
+          },
+          "insuranceEligibilityConfirmed": {
+            "type": "boolean"
+          },
+          "insuranceParticipation": {
+            "$ref": "#/components/schemas/InsuranceParticipation"
+          },
+          "insuranceExemptionRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "insuranceProfileRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "advanceRepayment": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "advanceAuthorizationRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "damageDeduction": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "damageAuthorizationRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "damageDeductionEligibleWageBasis": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "damageDeductionBasisApproved": {
+            "type": "boolean"
+          },
+          "damageDeductionBasisRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "otherDeduction": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "otherDeductionAuthorizationRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "sourceSnapshotRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "sourceApproved": {
+            "const": true
+          },
+          "postTerminationPayment": {
+            "const": false
+          },
+          "unpaidWorkingDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13
+          },
+          "extendedSickLeave": {
+            "const": false
+          },
+          "maternityLeave": {
+            "const": false
+          },
+          "retired": {
+            "const": false
+          },
+          "multipleEmployments": {
+            "const": false
+          },
+          "specialInsuranceProfile": {
+            "const": false
+          },
+          "paymentMonthHistoryConfirmed": {
+            "const": true
+          },
+          "paymentMonthHistoryRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "priorPayMonthRunExists": {
+            "const": false
+          }
+        },
+        "required": [
+          "employeeId",
+          "employeeName",
+          "legalEntityId",
+          "payGroupId",
+          "period",
+          "insuranceMonth",
+          "paymentDate",
+          "currency",
+          "nationality",
+          "taxResidency",
+          "contractType",
+          "contractMonths",
+          "salaryBasis",
+          "regularSalary",
+          "scheduledMinutes",
+          "paidMinutes",
+          "overtimeSalaryBasis",
+          "normalNightMinutes",
+          "overtimeMinutes",
+          "taxableAllowance",
+          "taxableBonus",
+          "reimbursement",
+          "dependentCount",
+          "insuranceBase",
+          "insuranceRegion",
+          "insuranceEligibilityConfirmed",
+          "insuranceParticipation",
+          "insuranceProfileRef",
+          "advanceRepayment",
+          "damageDeduction",
+          "otherDeduction",
+          "sourceSnapshotRef",
+          "sourceApproved",
+          "postTerminationPayment",
+          "unpaidWorkingDays",
+          "extendedSickLeave",
+          "maternityLeave",
+          "retired",
+          "multipleEmployments",
+          "specialInsuranceProfile",
+          "paymentMonthHistoryConfirmed",
+          "paymentMonthHistoryRef",
+          "priorPayMonthRunExists"
+        ],
+        "description": "Server-owned resolved input matching payroll-engine-contract.json. Not accepted directly as an authorization-bearing mutation body. Positive damage requires approved separate eligible wage basis, excludes Article104 bonuses/reimbursement; positive OT/reimbursement/advance require resolved evidence. All minute/date/profile consistency constraints must also be checked server-side."
+      },
+      "SalaryTerms": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nationality": {
+            "type": "string",
+            "enum": [
+              "VN"
+            ]
+          },
+          "taxResidency": {
+            "type": "string",
+            "enum": [
+              "RESIDENT"
+            ]
+          },
+          "contractType": {
+            "type": "string",
+            "enum": [
+              "LABOR"
+            ]
+          },
+          "contractMonths": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "salaryBasis": {
+            "type": "string",
+            "enum": [
+              "MONTHLY_GROSS"
+            ]
+          },
+          "regularSalary": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "overtimeSalaryBasis": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "overtimeBasisRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "insuranceBase": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "insuranceBases": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InsuranceBases"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "insuranceRegion": {
+            "type": "string",
+            "enum": [
+              "I",
+              "II",
+              "III",
+              "IV"
+            ]
+          },
+          "insuranceParticipation": {
+            "$ref": "#/components/schemas/InsuranceParticipation"
+          },
+          "insuranceExemptionRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "insuranceProfileRef": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "dependentCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "const": "VND"
+          },
+          "contractRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "workScheduleRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "taxProfileRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "dependentEvidenceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "nationality",
+          "taxResidency",
+          "contractType",
+          "contractMonths",
+          "salaryBasis",
+          "regularSalary",
+          "overtimeSalaryBasis",
+          "overtimeBasisRef",
+          "insuranceBase",
+          "insuranceRegion",
+          "insuranceParticipation",
+          "insuranceExemptionRef",
+          "insuranceProfileRef",
+          "dependentCount",
+          "currency",
+          "contractRef",
+          "workScheduleRef",
+          "taxProfileRef",
+          "dependentEvidenceRef"
+        ],
+        "description": "Immutable contractual/profile terms only. No paidMinutes, period, paymentDate, attendance, actual OT, bonuses, reimbursements or current deductions. Effective date and approval sources are versioned separately."
+      },
+      "SalaryProfileCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "legalEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "payGroupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveTo": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exclusive upper date of [effectiveFrom,effectiveTo); null means open-ended. Never mutate a snapshotted interval."
+          },
+          "basedOnProfileId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "$ref": "#/components/schemas/SalaryTerms"
+          },
+          "approvalEvidenceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "employeeId",
+          "legalEntityId",
+          "payGroupId",
+          "effectiveFrom",
+          "effectiveTo",
+          "terms",
+          "approvalEvidenceRef",
+          "reason"
+        ]
+      },
+      "SalaryProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "legalEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "payGroupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveTo": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exclusive upper date of [effectiveFrom,effectiveTo); null means open-ended. Never mutate a snapshotted interval."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "SUPERSEDED"
+            ]
+          },
+          "terms": {
+            "$ref": "#/components/schemas/SalaryTerms"
+          },
+          "termsHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "activationEvidenceRef": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profileId",
+          "employeeId",
+          "legalEntityId",
+          "payGroupId",
+          "version",
+          "effectiveFrom",
+          "effectiveTo",
+          "status",
+          "terms",
+          "termsHash",
+          "rowVersion",
+          "createdAt",
+          "activationEvidenceRef"
+        ]
+      },
+      "SalaryProfilePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalaryProfile"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pageInfo"
+        ]
+      },
+      "PolicyParameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "rounding": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "pit": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "effectiveTo": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "personalDeduction": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "dependentDeduction": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "overtimeTaxTreatment": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "bands": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "upTo": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rateBps": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "upTo",
+                    "rateBps"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "effectiveFrom",
+              "effectiveTo",
+              "personalDeduction",
+              "dependentDeduction",
+              "overtimeTaxTreatment",
+              "bands"
+            ]
+          },
+          "minimumSalary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "effectiveTo": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "monthlyByRegion": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "I": {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  "II": {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  "III": {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  "IV": {
+                    "$ref": "#/components/schemas/Money"
+                  }
+                },
+                "required": [
+                  "I",
+                  "II",
+                  "III",
+                  "IV"
+                ]
+              }
+            },
+            "required": [
+              "effectiveFrom",
+              "effectiveTo",
+              "monthlyByRegion"
+            ]
+          },
+          "insurance": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "effectiveTo": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "minBase": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "socialHealthCap": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "unemploymentCaps": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "I": {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  "II": {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  "III": {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  "IV": {
+                    "$ref": "#/components/schemas/Money"
+                  }
+                },
+                "required": [
+                  "I",
+                  "II",
+                  "III",
+                  "IV"
+                ]
+              },
+              "rates": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "SI": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "employeeBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "employerBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "employeeBps",
+                      "employerBps"
+                    ]
+                  },
+                  "HI": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "employeeBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "employerBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "employeeBps",
+                      "employerBps"
+                    ]
+                  },
+                  "UI": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "employeeBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "employerBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "employeeBps",
+                      "employerBps"
+                    ]
+                  },
+                  "OAC": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "employeeBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "employerBps": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "employeeBps",
+                      "employerBps"
+                    ]
+                  }
+                },
+                "required": [
+                  "SI",
+                  "HI",
+                  "UI",
+                  "OAC"
+                ]
+              }
+            },
+            "required": [
+              "effectiveFrom",
+              "effectiveTo",
+              "minBase",
+              "socialHealthCap",
+              "unemploymentCaps",
+              "rates"
+            ]
+          },
+          "overtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "effectiveTo": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "dayRatesBps": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "WEEKDAY": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "WEEKLY_REST": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "PUBLIC_HOLIDAY": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "WEEKDAY",
+                  "WEEKLY_REST",
+                  "PUBLIC_HOLIDAY"
+                ]
+              },
+              "nightSupported": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "effectiveFrom",
+              "effectiveTo",
+              "dayRatesBps",
+              "nightSupported"
+            ]
+          },
+          "damageDeductionCapBps": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "otherDeductionsEnabled": {
+            "type": "boolean"
+          },
+          "businessAssumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "rounding",
+          "pit",
+          "minimumSalary",
+          "insurance",
+          "overtime",
+          "damageDeductionCapBps",
+          "otherDeductionsEnabled",
+          "businessAssumptions",
+          "sourceRefs"
+        ],
+        "description": "Exact integer/basis-point parameter shape of the reference engine. Server additionally validates band continuity, per-rule effective dates, caps, supported scope and evidence; arbitrary JSON is not a substitute for legal review."
+      },
+      "PolicyCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "basedOnVersion": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/PolicyParameters"
+          },
+          "reviewEvidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "policyId",
+          "parameters",
+          "reviewEvidenceRefs",
+          "reason"
+        ]
+      },
+      "PolicyVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT_DEMO",
+              "PENDING_REVIEW",
+              "APPROVED",
+              "RETIRED"
+            ]
+          },
+          "legalApprovalStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/PolicyParameters"
+          },
+          "checksum": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "productionReady": {
+            "const": false
+          }
+        },
+        "required": [
+          "policyId",
+          "version",
+          "status",
+          "legalApprovalStatus",
+          "parameters",
+          "checksum",
+          "rowVersion",
+          "createdAt",
+          "productionReady"
+        ]
+      },
+      "PolicyPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyVersion"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pageInfo"
+        ]
+      },
+      "PolicyDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "reviewedChecksum": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "decision",
+          "reviewedChecksum",
+          "evidenceRefs",
+          "reason"
+        ]
+      },
+      "ProfileActivation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviewedTermsHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "approvalEvidenceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "supersededProfileIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "replacementProfileIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reviewedTermsHash",
+          "approvalEvidenceRef",
+          "supersededProfileIds",
+          "replacementProfileIds",
+          "reason"
+        ],
+        "description": "Atomic activation of a complete non-overlapping effective schedule. Never truncate terms of an already snapshotted version; supersede and replace immutable intervals, retaining history."
+      },
+      "RunCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "legalEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "payGroupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "insuranceMonth": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "mode": {
+            "const": "INTERNAL"
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "purpose": {
+            "const": "DEMO"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "legalEntityId",
+          "payGroupId",
+          "period",
+          "insuranceMonth",
+          "paymentDate",
+          "mode",
+          "policyId",
+          "policyVersion",
+          "purpose",
+          "reason"
+        ]
+      },
+      "Run": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scopeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SNAPSHOTTED",
+              "CALCULATING",
+              "CALCULATION_FAILED",
+              "CALCULATED",
+              "SUBMITTED",
+              "RETURNED",
+              "APPROVED",
+              "PUBLISHED",
+              "SUPERSEDED",
+              "CANCELLED"
+            ]
+          },
+          "insuranceMonth": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "snapshotId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inputHash": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultHash": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calculationValid": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "totals": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Amounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "demo": {
+            "const": true
+          },
+          "productionReady": {
+            "const": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "runId",
+          "scopeId",
+          "scope",
+          "revision",
+          "state",
+          "insuranceMonth",
+          "paymentDate",
+          "policyId",
+          "policyVersion",
+          "rowVersion",
+          "snapshotId",
+          "inputHash",
+          "resultHash",
+          "calculationValid",
+          "totals",
+          "demo",
+          "productionReady",
+          "createdAt"
+        ],
+        "description": "totals MUST be null until every employee result is valid; never sum a subset. Maker identity is server-derived and never accepted in a create/decision body. UI Calculated with result.ok=false maps to CALCULATION_FAILED, not CALCULATED. See backend notes for full prototype state mapping.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "calculationValid": {
+                  "const": true
+                }
+              },
+              "required": [
+                "calculationValid"
+              ]
+            },
+            "then": {
+              "properties": {
+                "totals": {
+                  "$ref": "#/components/schemas/Amounts"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "totals": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "SnapshotCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attendanceSource": {
+            "$ref": "#/components/schemas/SourceReference"
+          },
+          "profileRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileReference"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "periodInputSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "minItems": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "attendanceSource",
+          "profileRefs",
+          "periodInputSources",
+          "reason"
+        ],
+        "description": "Server fetches and validates approved sources and profile versions. No client supplied sourceApproved/makerId/actorId or payroll amount overrides are trusted. Duplicate employees, missing mappings or unapproved inputs fail422. One sealed snapshot per run revision."
+      },
+      "Snapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sourceSnapshotRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sourceVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "profileRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileReference"
+            },
+            "minItems": 1
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "engineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "sealedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "snapshotId",
+          "runId",
+          "revision",
+          "sourceSnapshotRef",
+          "sourceVersion",
+          "profileRefs",
+          "inputHash",
+          "engineVersion",
+          "sealedAt",
+          "rowVersion"
+        ]
+      },
+      "CalculationCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "engineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          }
+        },
+        "required": [
+          "expectedInputHash",
+          "engineVersion"
+        ],
+        "description": "The server loads the sealed snapshot and pinned policy. It does not accept raw salary amounts in this request."
+      },
+      "Amounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "regularPay": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "overtimePay": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "taxableAllowance": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "taxableBonus": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "grossEarnings": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "reimbursement": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "taxableEarnings": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "employeeInsurance": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "employerInsurance": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "taxableIncome": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "personalDeduction": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "dependentDeduction": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "pit": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "advanceRepayment": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "damageDeduction": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "otherDeduction": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "netPay": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "employerCost": {
+            "$ref": "#/components/schemas/OutputMoney"
+          }
+        },
+        "required": [
+          "regularPay",
+          "overtimePay",
+          "taxableAllowance",
+          "taxableBonus",
+          "grossEarnings",
+          "reimbursement",
+          "taxableEarnings",
+          "employeeInsurance",
+          "employerInsurance",
+          "taxableIncome",
+          "personalDeduction",
+          "dependentDeduction",
+          "pit",
+          "advanceRepayment",
+          "damageDeduction",
+          "otherDeduction",
+          "netPay",
+          "employerCost"
+        ]
+      },
+      "DiagnosticAmounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "regularPay": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "overtimePay": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "taxableAllowance": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "taxableBonus": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "grossEarnings": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "reimbursement": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "taxableEarnings": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "employeeInsurance": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "employerInsurance": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "taxableIncome": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "personalDeduction": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "dependentDeduction": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "pit": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "advanceRepayment": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "damageDeduction": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "otherDeduction": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "netPay": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "employerCost": {
+            "$ref": "#/components/schemas/SignedMoney"
+          }
+        },
+        "required": [
+          "regularPay",
+          "overtimePay",
+          "taxableAllowance",
+          "taxableBonus",
+          "grossEarnings",
+          "reimbursement",
+          "taxableEarnings",
+          "employeeInsurance",
+          "employerInsurance",
+          "taxableIncome",
+          "personalDeduction",
+          "dependentDeduction",
+          "pit",
+          "advanceRepayment",
+          "damageDeduction",
+          "otherDeduction",
+          "netPay",
+          "employerCost"
+        ],
+        "description": "Non-payable diagnostic output, including possible negative net. Must never contribute to batch totals or publication."
+      },
+      "Component": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "amount": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "formula": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sourceRef": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taxTreatment": {
+            "type": "string",
+            "enum": [
+              "TAXABLE",
+              "EXEMPT_QUALIFYING_OT",
+              "REIMBURSEMENT",
+              "DEDUCTION",
+              "EMPLOYER_COST",
+              "NOT_APPLICABLE"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "amount",
+          "formula",
+          "sourceRef",
+          "taxTreatment"
+        ]
+      },
+      "InsuranceBreakdown": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "SI",
+              "HI",
+              "UI",
+              "OAC"
+            ]
+          },
+          "declaredBase": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "cap": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "base": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "employeeBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "employerBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "employee": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "employer": {
+            "$ref": "#/components/schemas/OutputMoney"
+          }
+        },
+        "required": [
+          "code",
+          "declaredBase",
+          "cap",
+          "base",
+          "employeeBps",
+          "employerBps",
+          "employee",
+          "employer"
+        ]
+      },
+      "TaxBand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "upper": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OutputMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taxablePortion": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "rateBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "tax": {
+            "$ref": "#/components/schemas/OutputMoney"
+          }
+        },
+        "required": [
+          "lower",
+          "upper",
+          "taxablePortion",
+          "rateBps",
+          "tax"
+        ]
+      },
+      "ValidEmployeeResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "demo": {
+            "const": true
+          },
+          "productionReady": {
+            "const": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "ok": {
+            "const": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "maxItems": 0
+          },
+          "amounts": {
+            "$ref": "#/components/schemas/Amounts"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            }
+          },
+          "insuranceBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsuranceBreakdown"
+            }
+          },
+          "taxBands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxBand"
+            }
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "insuranceMonth": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceSnapshotRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "damageDeductionBasis": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "damageDeductionCap": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "damageDeductionEligibleWageBasis": {
+            "$ref": "#/components/schemas/OutputMoney"
+          }
+        },
+        "required": [
+          "employeeId",
+          "policyId",
+          "policyVersion",
+          "demo",
+          "productionReady",
+          "warnings",
+          "ok",
+          "errors",
+          "amounts",
+          "components",
+          "insuranceBreakdown",
+          "taxBands",
+          "period",
+          "insuranceMonth",
+          "paymentDate",
+          "sourceSnapshotRef",
+          "damageDeductionBasis",
+          "damageDeductionCap",
+          "damageDeductionEligibleWageBasis"
+        ]
+      },
+      "InvalidEmployeeResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "demo": {
+            "const": true
+          },
+          "productionReady": {
+            "const": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "ok": {
+            "const": false
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "minItems": 1
+          },
+          "amounts": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DiagnosticAmounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "employeeId",
+          "policyId",
+          "policyVersion",
+          "demo",
+          "productionReady",
+          "warnings",
+          "ok",
+          "errors",
+          "amounts"
+        ],
+        "description": "Only visible to authorized payroll reviewers. amounts may be diagnostic or null; no employee publication is permitted."
+      },
+      "EmployeeResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ValidEmployeeResult"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidEmployeeResult"
+          }
+        ]
+      },
+      "ValidBatchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "demo": {
+            "const": true
+          },
+          "productionReady": {
+            "const": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "resultHash": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "const": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "maxItems": 0
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidEmployeeResult"
+            },
+            "minItems": 1
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Amounts"
+          }
+        },
+        "required": [
+          "runId",
+          "revision",
+          "policyId",
+          "policyVersion",
+          "demo",
+          "productionReady",
+          "warnings",
+          "inputHash",
+          "resultHash",
+          "ok",
+          "errors",
+          "results",
+          "totals"
+        ]
+      },
+      "InvalidBatchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "demo": {
+            "const": true
+          },
+          "productionReady": {
+            "const": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "resultHash": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "const": false
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "minItems": 1
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeResult"
+            }
+          },
+          "totals": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "runId",
+          "revision",
+          "policyId",
+          "policyVersion",
+          "demo",
+          "productionReady",
+          "warnings",
+          "inputHash",
+          "resultHash",
+          "ok",
+          "errors",
+          "results",
+          "totals"
+        ],
+        "description": "One invalid employee or any batch error invalidates the entire batch. totals is always JSON null, never zero or a partial sum."
+      },
+      "BatchResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ValidBatchResult"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidBatchResult"
+          }
+        ]
+      },
+      "CalculationJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CALCULATE",
+              "EXPORT"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "SUCCEEDED",
+              "FAILED"
+            ]
+          },
+          "progressPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/BatchResult"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExportManifest"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          }
+        },
+        "required": [
+          "jobId",
+          "runId",
+          "operation",
+          "state",
+          "progressPercent",
+          "rowVersion",
+          "createdAt",
+          "updatedAt",
+          "result",
+          "errors"
+        ],
+        "description": "QUEUED/RUNNING has no business success yet. GET200 means the job resource was read, not that calculation succeeded. FAILED calculation exposes an InvalidBatchResult with totals=null when available. Job ownership/tenant/group permissions are rechecked on every poll."
+      },
+      "DecisionCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "SUBMIT",
+              "APPROVE",
+              "RETURN"
+            ]
+          },
+          "reviewedRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reviewedResultHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "action",
+          "reviewedRevision",
+          "reviewedResultHash",
+          "reason"
+        ],
+        "description": "Actor subject and stable employee identity are resolved from the validated JWT/IAM mapping. Same person cannot approve own run even if roles differ. RETURN never unlocks a sealed snapshot; corrections create a new revision."
+      },
+      "Decision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "SUBMIT",
+              "APPROVE",
+              "RETURN"
+            ]
+          },
+          "reviewedResultHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          }
+        },
+        "required": [
+          "decisionId",
+          "runId",
+          "revision",
+          "action",
+          "reviewedResultHash",
+          "decidedAt",
+          "reason",
+          "run"
+        ]
+      },
+      "PublicationCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviewedRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "approvedResultHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reviewedRevision",
+          "approvedResultHash",
+          "reason"
+        ],
+        "description": "Publish the complete approved employee set atomically; no client employee filter. Publication is not a payment instruction and cannot mark Paid."
+      },
+      "PublicationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "publicationIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "paymentInitiated": {
+            "const": false
+          }
+        },
+        "required": [
+          "runId",
+          "revision",
+          "publicationIds",
+          "publishedAt",
+          "run",
+          "paymentInitiated"
+        ]
+      },
+      "Payslip": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "publicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "insuranceMonth": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "publicationVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "supersedesId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "amounts": {
+            "$ref": "#/components/schemas/Amounts"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            }
+          },
+          "demo": {
+            "const": true
+          },
+          "productionReady": {
+            "const": false
+          },
+          "paymentStatus": {
+            "const": "NOT_PROVEN_PAID"
+          }
+        },
+        "required": [
+          "publicationId",
+          "runId",
+          "employeeId",
+          "period",
+          "insuranceMonth",
+          "paymentDate",
+          "publicationVersion",
+          "current",
+          "supersedesId",
+          "publishedAt",
+          "rowVersion",
+          "amounts",
+          "components",
+          "demo",
+          "productionReady",
+          "paymentStatus"
+        ],
+        "description": "Read only for the employee bound to the authenticated principal. No employeeId query/body override. Ordinary managers cannot use this endpoint for their reports. Historical publications remain distinct and are never added together."
+      },
+      "PayslipPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payslip"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pageInfo"
+        ]
+      },
+      "RevisionCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "paymentHandlingRef": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "paymentDate",
+          "policyId",
+          "policyVersion",
+          "paymentHandlingRef"
+        ],
+        "description": "Creates a new DRAFT revision without copying approvals or publication. Current old publication remains current until the replacement commits. An actual already-paid correction is outside the reference-engine scope; paymentHandlingRef never authorizes a second full-net payout."
+      },
+      "RevisionReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "oldRunId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "newRun": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "oldPublicationStillCurrent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "oldRunId",
+          "newRun",
+          "reason",
+          "oldPublicationStillCurrent"
+        ]
+      },
+      "PayslipQueryCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 150
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "componentCode": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "subject",
+          "detail",
+          "componentCode"
+        ],
+        "description": "Publication ownership is derived from the URL and JWT mapping. Route to existing FR-HRM-141 helpdesk; no in-place salary change in a ticket."
+      },
+      "PayslipQueryReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "queryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "status": {
+            "const": "OPEN"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "queryId",
+          "publicationId",
+          "ticketRef",
+          "status",
+          "createdAt"
+        ]
+      },
+      "Reconciliation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "baselineRunId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "totals": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Amounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deltas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "employeeId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                },
+                "previousNet": {
+                  "$ref": "#/components/schemas/OutputMoney"
+                },
+                "newNet": {
+                  "$ref": "#/components/schemas/OutputMoney"
+                },
+                "deltaNet": {
+                  "$ref": "#/components/schemas/SignedMoney"
+                }
+              },
+              "required": [
+                "employeeId",
+                "previousNet",
+                "newNet",
+                "deltaNet"
+              ]
+            }
+          },
+          "varianceThresholdStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_CONFIGURED",
+              "REQUIRES_REVIEW",
+              "CHECKED"
+            ]
+          },
+          "modeOwner": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ]
+          },
+          "paymentInitiated": {
+            "const": false
+          }
+        },
+        "required": [
+          "runId",
+          "revision",
+          "baselineRunId",
+          "valid",
+          "blockers",
+          "totals",
+          "deltas",
+          "varianceThresholdStatus",
+          "modeOwner",
+          "paymentInitiated"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "valid": {
+                  "const": false
+                }
+              },
+              "required": [
+                "valid"
+              ]
+            },
+            "then": {
+              "properties": {
+                "totals": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ExportCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "const": "CSV"
+          },
+          "expectedResultHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "employeeId",
+                "employeeName",
+                "period",
+                "regularPay",
+                "overtimePay",
+                "grossEarnings",
+                "employeeInsurance",
+                "pit",
+                "netPay",
+                "employerCost"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "format",
+          "expectedResultHash",
+          "purpose",
+          "fields"
+        ],
+        "description": "Read the selected immutable revision under payroll export permission. CSV-safe encoding for formula prefixes; no bank instruction or statutory filing output."
+      },
+      "ExportManifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "exportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "resultHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "fileHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 computed by the server over the documented canonical representation; not a client attestation."
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "netTotal": {
+            "$ref": "#/components/schemas/OutputMoney"
+          },
+          "format": {
+            "const": "CSV"
+          },
+          "watermark": {
+            "const": "DEMO_NO_PAYMENT"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "exportId",
+          "runId",
+          "revision",
+          "resultHash",
+          "fileHash",
+          "rowCount",
+          "netTotal",
+          "format",
+          "watermark",
+          "downloadUrl",
+          "expiresAt",
+          "createdAt"
+        ],
+        "description": "Download requires authorization or a short-lived scoped signed URL; exact expiry/retention is a DPO/CISO decision, not a hardcoded legal period. Manifest contains authorized payroll data and is not a general audit log."
+      },
+      "OutputMoney": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "description": "Canonical nonnegative integer VND result/aggregate, up to numeric(20,0) capacity. This is not the lower per-input engine limit."
+      }
+    },
+    "parameters": {
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[A-Za-z0-9._:-]+\"$"
+        },
+        "description": "Strong ETag returned by the most recent GET of the target aggregate. No wildcard. BR-85 stale business revision is409; failed HTTP ETag precondition is412."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "description": "Unique per authenticated actor + tenant + operation + server-derived scope. Same payload replays same status/body; different payload gives409 IDEMPOTENCY_CONFLICT. Authorize before revealing a replay."
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "PageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        }
+      },
+      "runId": {
+        "name": "runId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "profileId": {
+        "name": "profileId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "publicationId": {
+        "name": "publicationId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "jobId": {
+        "name": "jobId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "policyId": {
+        "name": "policyId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        }
+      },
+      "version": {
+        "name": "version",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "headers": {
+      "ETag": {
+        "description": "Strong opaque entity tag. Use on the next mutation of this aggregate.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "CacheControl": {
+        "description": "Salary/profile responses must not be stored in shared/browser caches.",
+        "schema": {
+          "const": "no-store"
+        }
+      },
+      "IdempotencyReplayed": {
+        "description": "True when the stored outcome is replayed after authorization.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "Location": {
+        "description": "Resource or job URI.",
+        "schema": {
+          "type": "string",
+          "format": "uri-reference"
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Authentication or required step-up evidence is missing/invalid.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Access denied before disclosing existence, salary amounts, employee counts or hidden scope identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found; do not distinguish a hidden cross-tenant resource.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / SCOPE_MODE_CONFLICT / STATE_CONFLICT / SNAPSHOT_EXISTS / REVIEW_HASH_MISMATCH / PAYMENT_MONTH_CONFLICT. No business mutation committed.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "PreconditionFailed": {
+        "description": "Strong If-Match ETag does not match. Refresh before retrying. Business reviewedRevision/hash conflicts remain409.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "Missing/unsupported/inconsistent input. Invalid calculation has totals=null and cannot be submitted or published.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "Required If-Match or Idempotency-Key is missing.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Rate limit reached; request may be retried following the server policy.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Internal failure; no success claim. Retry only using the same idempotency key.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-source-data-ids": [
+    "DATA-60",
+    "DATA-61",
+    "DATA-62",
+    "DATA-63",
+    "DATA-64",
+    "DATA-65",
+    "DATA-66",
+    "DATA-67",
+    "DATA-68",
+    "DATA-69",
+    "DATA-70"
+  ],
+  "x-design-status": "PROPOSED_NOT_DEPLOYED",
+  "x-schema-limitations": [
+    "JSON Schema handles structure only; cross-resource ownership, SoD, valid-only aggregation, paid-month history, immutable state transitions and publication require transactional server checks.",
+    "Salary terms and period facts are separate; the current browser form is not an effective-dated employee salary master.",
+    "API-17 policy decision and API-18 activation detail paths elaborate the existing IDs rather than allocate or rename source IDs.",
+    "412 is reserved for HTTP If-Match failure;409 remains the domain conflict including stale reviewedRevision/resultHash/idempotency. BR-85/FR-HRM-171 need this HTTP detail acknowledged during backend review."
+  ],
+  "externalDocs": {
+    "description": "OpenAPI 3.1.1 specification",
+    "url": "https://spec.openapis.org/oas/v3.1.1.html"
+  }
+}

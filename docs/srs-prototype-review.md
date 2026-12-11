@@ -2,6 +2,8 @@
 
 **Trạng thái:** tài liệu thiết kế prototype; chưa là bằng chứng kiểm thử hệ thống hoặc phê duyệt baseline. **Ngày:** 03/12/2026. **Đích triển khai người dùng yêu cầu:** GitHub và Vercel.
 
+**Cập nhật phạm vi PAY-1.0:** M25 giữ chế độ EXTERNAL; M26 có bộ tính lương nội bộ và workflow demo, chưa dùng để trả lương thật. Mã và trace nguồn SRS 1.3 trong tài liệu này được giữ nguyên. Coverage phần vá 24 FR/8 UI xem [payroll-prototype-status.json](payroll-prototype-status.json) và [README_PAYROLL_PATCH.md](../README_PAYROLL_PATCH.md); bằng chứng lịch sử/PQA nền không được tự chuyển thành kết quả kiểm thử M26.
+
 ## Căn cứ và phạm vi
 
 - SRS_HRM_System_V1.3_InReview.docx: Chương 5 (FR), Chương 6 (UC), Chương 9 (UI), Chương 11 (bảo mật/phân quyền), Chương 12 (trạng thái và quy trình).
@@ -14,7 +16,7 @@
 
 Dữ liệu là giả lập. Persona cho phép thử luồng, không phải cơ chế xác thực sản xuất. HR trong demo gộp nhiều vai trò để review; ma trận RBAC thật vẫn phải tách HR Operations, C&B, L&D, Data Steward và các quyền chuyên môn. Candidate-preview là modal mô phỏng, không chứng minh một cổng tuyển dụng công khai.
 
-Entra ID, Payroll, LMS, thư điện tử, thông báo cơ quan quản lý, MFA, hàng đợi xử lý và audit bất biến chỉ được mô phỏng. UI kiểm soát quyền không thay kiểm soát server. Không đưa mật khẩu, token, video có thông tin cá nhân, bộ tài liệu nội bộ đầy đủ hoặc dữ liệu nhân sự thật vào repository/website.
+Entra ID, kết nối Payroll ngoài của M25, LMS, thư điện tử, thông báo cơ quan quản lý, MFA, hàng đợi xử lý và audit bất biến chỉ được mô phỏng. M26 có engine tính từ input mẫu; productionReady luôn false, chưa có dịch vụ backend hoặc chi tiền. UI kiểm soát quyền không thay kiểm soát server. Không đưa mật khẩu, token, video có thông tin cá nhân, bộ tài liệu nội bộ đầy đủ hoặc dữ liệu nhân sự thật vào repository/website.
 
 ## Những ràng buộc phải thể hiện đúng
 
@@ -33,7 +35,7 @@ Entra ID, Payroll, LMS, thư điện tử, thông báo cơ quan quản lý, MFA,
 | PC-11 — Phân tách nhiệm vụ | Người tạo không tự duyệt dù đồng thời có vai trò quản lý. Kiểm tra quyền và phiên bản khi ghi quyết định. Trả lại hoặc từ chối cần lý do. | §5; FR-HRM-112, FR-HRM-121, FR-HRM-138, FR-HRM-143, FR-HRM-144 |
 | PC-12 — Minh chứng và điểm | Chỉ liên kết bản sản phẩm đã nghiệm thu, có quyền truy cập nguồn và đích. Dùng cùng Link_ID giữa công việc và mục tiêu/IDP; không tự tăng điểm hoặc hoàn thành IDP. | §5; FR-HRM-123, FR-HRM-148 |
 | PC-13 — Kỳ và giờ phân bổ | Timesheet và kỳ công có trạng thái riêng. Dòng Submitted/Locked không sửa trực tiếp; điều chỉnh tạo phiên bản mới và giữ lịch sử. Giờ phân bổ không tự trở thành giờ công hoặc tiền lương. | §5; FR-HRM-131, FR-HRM-133, FR-HRM-134, FR-HRM-136 |
-| PC-14 — Payroll | Chỉ xuất snapshot công đã chốt từ đúng nguồn. HRM không tính gross/net, thuế hoặc BHXH. ACK là đã tiếp nhận; phiếu lương cần Payroll phê duyệt. Không sửa số tiền trong HRM hoặc tạo phạt từ công việc. | §5; FR-HRM-137, FR-HRM-138, FR-HRM-139, FR-HRM-141, FR-HRM-142 |
+| PC-14 — Payroll | M25/EXTERNAL chỉ xuất snapshot công đã chốt từ đúng nguồn; ACK là đã tiếp nhận, phiếu cần Payroll ngoài phê duyệt và không sửa trực tiếp số tiền nhận về. M26/INTERNAL tính gross/BH/PIT/net từ dữ liệu demo theo PAY-1.0, cần duyệt độc lập và công bố; điều chỉnh qua revision. Một pháp nhân/nhóm/kỳ có một nguồn phát hành. Không tự phạt từ công việc hoặc chuyển tiền. | Nguồn §5: FR-HRM-137, FR-HRM-138, FR-HRM-139, FR-HRM-141, FR-HRM-142; bổ sung PAY-1.0: FR-HRM-149→172 |
 | PC-15 — Sổ tay và thông báo | Đánh dấu thông báo đã đọc không phải phê duyệt. ACK sổ tay gắn đúng phiên bản; mở tài liệu không tự ACK. ACK không tạo consent hay chữ ký hợp đồng. | §5; FR-HRM-143, FR-HRM-145, FR-HRM-146 |
 | PC-16 — Nghỉ việc | Ngày đề nghị, thời điểm duyệt, ngày làm việc cuối và Effective_At là trường riêng. IAM bắt đầu tại 17h00 ngày làm việc cuối, hoàn tất trong 4 giờ. Phê duyệt trước không thu hồi sớm; bàn giao còn mở không gia hạn quyền. | §5; FR-HRM-014, FR-HRM-015, FR-HRM-147 |
 | PC-17 — DSR và sự cố | DSR có hạn phản hồi và hạn thực hiện riêng theo loại quyền. Sự cố thuộc diện thông báo tính hạn từ T0 phát hiện cộng 72 giờ, không từ T1 nhập hồ sơ. Gửi thật và kết luận tuân thủ nằm ngoài prototype. | §5; FR-HRM-090, FR-HRM-091, FR-HRM-095 |

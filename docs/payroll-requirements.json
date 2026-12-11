@@ -1,0 +1,3180 @@
+{
+  "date": "2026-12-03",
+  "release": "HRM Payroll PAY-1.0 Candidate",
+  "status": "In Review — giả định được phép dùng để xây dựng, chưa phê duyệt vận hành",
+  "base_code": "ef7bdeb",
+  "source": "Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+  "source_counts": {
+    "BRQ": 42,
+    "TRQ": 4,
+    "FR": 148,
+    "FR_AC": 312,
+    "UC": 24,
+    "NFR": 60,
+    "BR": 70,
+    "BRS": 29,
+    "Rules": 99,
+    "DEC": 55,
+    "OI": 51,
+    "Modules": 25,
+    "SYS": 25,
+    "BP": 22,
+    "DG": 25,
+    "DATA": 59,
+    "UI": 56,
+    "API": 16,
+    "INT": 16,
+    "KPI": 31,
+    "RPT": 19,
+    "TR": 57,
+    "TRS": 148,
+    "CR": 15
+  },
+  "brq": [
+    [
+      "BRQ-43",
+      "Tính lương nội bộ có thể giải thích",
+      "C&B cần tính tiền lương tháng từ hồ sơ lương, công đã chốt, khoản thu nhập và chính sách có hiệu lực; mỗi kết quả phải giải thích được tới dữ liệu đầu vào và phiên bản chính sách.",
+      "Giảm nhập lại và đối chiếu thủ công, kiểm soát sai số trước khi công bố.",
+      "CHRO; CFO",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "Must",
+      "UC-25; UC-26",
+      "FR-HRM-149→162",
+      "BR-71→80",
+      "Given hồ sơ, công và chính sách hợp lệ; When tính kỳ lương; Then có bảng kết quả từng người, từng khoản và tổng kiểm soát; dòng lỗi không được coi là kết quả hợp lệ."
+    ],
+    [
+      "BRQ-44",
+      "Kiểm soát phê duyệt, công bố và điều chỉnh lương",
+      "Chủ trả lương cần kiểm tra độc lập, phê duyệt đúng phiên bản, công bố cho đúng nhân viên và điều chỉnh có lịch sử; quyền duyệt không thay thế lệnh chuyển tiền.",
+      "Giảm công bố nhầm, tự duyệt và sửa số tiền không truy vết.",
+      "CFO; CHRO",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "Must",
+      "UC-27; UC-28",
+      "FR-HRM-163→168",
+      "BR-81→84; BR-86",
+      "Given bảng lương đã được người độc lập duyệt; When công bố; Then chỉ người sở hữu xem được phiếu đã công bố; sửa sau đó tạo bản mới và giữ lịch sử bản cũ."
+    ],
+    [
+      "BRQ-45",
+      "Vận hành hai phương án Payroll với nguồn kết quả duy nhất",
+      "Doanh nghiệp được chọn tính lương nội bộ hoặc nhận kết quả từ Payroll ngoài theo pháp nhân, nhóm lương và kỳ; việc chuyển đổi phải đối soát và không phát sinh hai kết quả trả lương chính thức.",
+      "Cho phép triển khai theo lộ trình và giữ tích hợp đã có.",
+      "CFO; CIO",
+      "OBJ-06; OBJ-07; OBJ-10",
+      "Must",
+      "UC-25; UC-28",
+      "FR-HRM-149; FR-HRM-169→172",
+      "BR-71; BR-85; BR-86",
+      "Given một nhóm lương/kỳ đã chọn một chế độ; When hệ thống khác gửi hoặc tính cùng phạm vi; Then chặn xung đột và yêu cầu xử lý chuyển đổi được duyệt."
+    ]
+  ],
+  "fr": [
+    {
+      "id": "FR-HRM-149",
+      "name": "Chọn nguồn tính lương duy nhất",
+      "description": "C&B chọn pháp nhân, nhóm lương, kỳ và chế độ INTERNAL hoặc EXTERNAL; hệ thống xác lập chủ sở hữu xử lý cho phạm vi đó.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43; BRQ-45",
+      "ur": "UR-PAY-001",
+      "uc": "UC-25",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Nhóm lương đã ánh xạ nhân viên; người dùng có quyền chuẩn bị kỳ.",
+      "trigger": "Người dùng thực hiện thao tác chọn nguồn tính lương duy nhất.",
+      "main_flow": "Đọc khóa phạm vi; kiểm tra lô M25 và kỳ M26; tạo kỳ hoặc trả kỳ hiện có; ghi chế độ và người lập.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Khóa đã thuộc chế độ khác: từ chối và trả phạm vi xung đột. Không sửa trực tiếp kỳ đã Submitted trở đi.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-71",
+      "output": "C&B chọn pháp nhân, nhóm lương, kỳ và chế độ INTERNAL hoặc EXTERNAL; hệ thống xác lập chủ sở hữu xử lý cho phạm vi đó.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-57",
+      "ui": "UI-59",
+      "api": "API-19",
+      "ac": [
+        "Given kỳ chưa có chủ xử lý; When tạo INTERNAL; Then lưu đúng một kỳ với pháp nhân, nhóm và tháng đã chọn.",
+        "Given cùng phạm vi có lô EXTERNAL đang xử lý; When tạo INTERNAL; Then bị chặn, không tạo kỳ thứ hai.",
+        "Given cùng yêu cầu được gửi lại; When dùng lại khóa idempotency; Then trả kết quả ban đầu, không nhân đôi kỳ."
+      ],
+      "implementation": "Demo một pháp nhân/nhóm cố định, kiểm xung đột hai chiều với M25. Chưa có mode picker, khóa DB và cutover production."
+    },
+    {
+      "id": "FR-HRM-150",
+      "name": "Hồ sơ lương có hiệu lực",
+      "description": "C&B quản lý lương gross tháng, cơ sở OT, căn cứ đóng bảo hiểm, người phụ thuộc, lịch làm việc và điều kiện thuộc phạm vi theo phiên bản hồ sơ.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-001",
+      "uc": "UC-25",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có mã nhân viên và nhóm lương hợp lệ.",
+      "trigger": "Người dùng thực hiện thao tác hồ sơ lương có hiệu lực.",
+      "main_flow": "Nhập hồ sơ; kiểm tra tiền nguyên VND và khoảng hiệu lực; gắn tham chiếu phê duyệt; tạo phiên bản mới thay vì sửa bản đã chụp.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Khoảng hiệu lực chồng nhau, thiếu ngày, căn cứ chưa xác nhận hoặc mã nhân viên không tồn tại: chặn dùng hồ sơ.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-72; BR-74",
+      "output": "C&B quản lý lương gross tháng, cơ sở OT, căn cứ đóng bảo hiểm, người phụ thuộc, lịch làm việc và điều kiện thuộc phạm vi theo phiên bản hồ sơ.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-59",
+      "ui": "UI-58",
+      "api": "API-18",
+      "ac": [
+        "Given hồ sơ hợp lệ có ngày hiệu lực; When lưu; Then có mã và phiên bản hồ sơ, giữ ngày hiệu lực.",
+        "Given hai phiên bản cùng nhân viên chồng khoảng hiệu lực; When kích hoạt; Then hệ thống từ chối và nêu phiên bản xung đột.",
+        "Given một hồ sơ đã dùng trong snapshot; When sửa lương; Then tạo phiên bản mới, kết quả kỳ cũ giữ nguyên."
+      ],
+      "implementation": "UI sửa hồ sơ mẫu và giữ snapshot kỳ. Chưa có form khoảng hiệu lực hoặc kiểm chồng khoảng/lịch sử master đầy đủ."
+    },
+    {
+      "id": "FR-HRM-151",
+      "name": "Chính sách lương và pháp lý có phiên bản",
+      "description": "Hệ thống quản lý tham số thuế, bảo hiểm, OT, làm tròn và các ngày hiệu lực trong một phiên bản chính sách bất biến; lưu nguồn pháp lý và bằng chứng duyệt.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-001",
+      "uc": "UC-25",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có quyền quản trị chính sách; biết phạm vi chính sách.",
+      "trigger": "Người dùng thực hiện thao tác chính sách lương và pháp lý có phiên bản.",
+      "main_flow": "Tạo nháp từ phiên bản; sửa tham số; kiểm tra biểu thuế liên tục và ngày; gắn nguồn; trình CFO/Pháp chế xác nhận trước sản xuất.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Ngày trả lương ngoài hiệu lực PIT, tháng bảo hiểm ngoài hiệu lực hoặc chính sách chưa duyệt: chặn xử lý sản xuất. Demo phải hiện DRAFT_DEMO.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-73; BR-76; BR-77; BR-78",
+      "output": "Hệ thống quản lý tham số thuế, bảo hiểm, OT, làm tròn và các ngày hiệu lực trong một phiên bản chính sách bất biến; lưu nguồn pháp lý và bằng chứng duyệt.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-61; DEC-62; DEC-63; DEC-65; DEC-70",
+      "ui": "UI-57",
+      "api": "API-17",
+      "ac": [
+        "Given chính sách v1 đã được một kỳ dùng; When sửa tham số; Then tạo v2, không thay v1.",
+        "Given PIT hết hiệu lực trước ngày chi trả; When tính; Then báo lỗi ngày hiệu lực, không trả số tiền net hợp lệ.",
+        "Given chính sách DRAFT_DEMO; When chạy môi trường demo; Then kết quả gắn dữ liệu thử; khi yêu cầu PRODUCTION phải bị chặn."
+      ],
+      "implementation": "UI xem và tạo policy version bất biến cho kỳ mới. Policy luôn DRAFT_DEMO/PENDING_REVIEW; chưa có luồng ký duyệt pháp lý thật."
+    },
+    {
+      "id": "FR-HRM-152",
+      "name": "Chụp dữ liệu đầu vào kỳ lương",
+      "description": "Hệ thống tạo snapshot bất biến từ công/nghỉ/OT đã chốt, hồ sơ lương và khoản thu nhập đã duyệt, kèm ngày dự kiến chi trả.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-001",
+      "uc": "UC-25",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Kỳ công và các khoản phát sinh đã được xác nhận; mọi mã ánh xạ đầy đủ.",
+      "trigger": "Người dùng thực hiện thao tác chụp dữ liệu đầu vào kỳ lương.",
+      "main_flow": "Chọn đúng nguồn công; kiểm tra phiên bản khóa; lấy hồ sơ theo ngày; ghi snapshot và tổng kiểm soát; lưu phiên bản engine/chính sách.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Công chưa chốt, nguồn chưa xác nhận, thiếu mapping hoặc phụ cấp chưa được phân loại: chặn snapshot. Trong nháp, paymentDate là ngày chi trả làm căn cứ tính đã được chủ trả lương xác nhận, có thể còn là dự kiến. Kết quả chỉ có giá trị cho ngày này. Trước dùng để chi tiền phải xác nhận ngày nhận tiền áp dụng; thay đổi ngày phải kiểm lại hiệu lực policy và lịch sử tháng nhận tiền, tạo revision, tính và duyệt lại khi ảnh hưởng kết quả. Không chỉ sửa ngày trên chứng từ.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-72",
+      "output": "Hệ thống tạo snapshot bất biến từ công/nghỉ/OT đã chốt, hồ sơ lương và khoản thu nhập đã duyệt, kèm ngày dự kiến chi trả.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-58",
+      "ui": "UI-59",
+      "api": "API-19",
+      "ac": [
+        "Given kỳ công đã chốt và đầy đủ mapping; When chụp dữ liệu; Then giữ nguồn, phiên bản, phạm vi nhân viên và ngày chi trả.",
+        "Given còn PendingSourceConfirmation; When chụp; Then bị chặn, không dùng dữ liệu tạm để trả lương.",
+        "Given snapshot đã tạo; When dữ liệu nguồn thay đổi; Then snapshot cũ không đổi; muốn áp dụng phải tạo revision mới."
+      ],
+      "implementation": "Snapshot local có nguồn, phiên bản và cờ xác nhận. Có thể tạo Draft chưa xác nhận để thử lỗi; engine chặn kết quả hợp lệ và Submit. Chưa kết nối nguồn công thật."
+    },
+    {
+      "id": "FR-HRM-153",
+      "name": "Kiểm tra điều kiện và lỗi trước tính",
+      "description": "Engine phải phân biệt dữ liệu bằng 0 với dữ liệu thiếu và chặn các đối tượng hoặc loại tính chưa hỗ trợ.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có snapshot và phiên bản chính sách.",
+      "trigger": "Người dùng thực hiện thao tác kiểm tra điều kiện và lỗi trước tính.",
+      "main_flow": "Kiểm tra từng nhân viên và toàn lô; trả mã lỗi, trường, nhân viên, cách xử lý; chỉ tính tổng lô khi mọi dòng hợp lệ.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Chặn non-resident, ngoại tịch, HĐLĐ dưới 3 tháng, net-to-gross, OT đêm, quyết toán năm và trường hợp bảo hiểm đặc biệt chưa có quy tắc.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-80",
+      "output": "Engine phải phân biệt dữ liệu bằng 0 với dữ liệu thiếu và chặn các đối tượng hoặc loại tính chưa hỗ trợ.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-56",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given tiền phụ cấp bằng 0 hợp lệ; When tính; Then giữ 0, không báo thiếu.",
+        "Given thiếu lương hoặc căn cứ bảo hiểm; When tính; Then chỉ ra trường thiếu và không mặc định thành 0.",
+        "Given một dòng có OT đêm hoặc payout sau nghỉ việc; When tính lô; Then lỗi có mã rõ ràng, tổng lô không được trình duyệt."
+      ],
+      "implementation": "Engine kiểm điều kiện và trả lỗi theo trường/nhân viên; UI không cho trình lô lỗi. Chưa xác minh tự động giấy tờ đối tượng thật."
+    },
+    {
+      "id": "FR-HRM-154",
+      "name": "Tính lương theo công và phân đoạn",
+      "description": "Engine tính lương thường theo phút được hưởng lương chia phút lịch chuẩn cả kỳ; nếu lương thay đổi trong kỳ, tính từng đoạn từ hồ sơ đã duyệt.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Phút lịch chuẩn dương, không bao gồm OT; phút được trả có căn cứ.",
+      "trigger": "Người dùng thực hiện thao tác tính lương theo công và phân đoạn.",
+      "main_flow": "Với mỗi đoạn, lấy lương tháng nhân phút được trả chia phút lịch chuẩn kỳ; làm tròn từng đoạn; cộng kết quả. Không dùng 26 ngày cố định.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Ngày/đoạn chồng nhau, tổng phút vượt lịch chuẩn, phút âm hoặc OT có nhiều mức lương mà chưa phân loại: chặn.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-73; BR-74",
+      "output": "Engine tính lương thường theo phút được hưởng lương chia phút lịch chuẩn cả kỳ; nếu lương thay đổi trong kỳ, tính từng đoạn từ hồ sơ đã duyệt.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-59",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given lương 30000000, chuẩn 10560 phút, được trả 5280 phút; When tính; Then lương thường là 15000000 VND.",
+        "Given lịch chuẩn bằng 0; When tính; Then trả lỗi và không chia cho 0.",
+        "Given hai đoạn lương hợp lệ không chồng; When tính; Then tổng là tổng kết quả từng đoạn và giải thích đúng mức lương/ngày."
+      ],
+      "implementation": "Engine có proration và salarySegments; UI chỉ nhập một mức lương và công. Chưa có form phân đoạn."
+    },
+    {
+      "id": "FR-HRM-155",
+      "name": "Thu nhập, thưởng và hoàn chi",
+      "description": "Engine phân biệt phụ cấp và thưởng chịu thuế với khoản hoàn chi có chứng từ; không tự suy giảm trừ thuế từ tên khoản.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Khoản phát sinh đã duyệt, không trùng mã, có phân loại thuế.",
+      "trigger": "Người dùng thực hiện thao tác thu nhập, thưởng và hoàn chi.",
+      "main_flow": "Cộng thu nhập vào gross; cộng khoản chịu thuế vào thu nhập chịu thuế; hoàn chi hợp lệ vào tiền thực nhận riêng.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Hoàn chi không có căn cứ hoặc khoản chưa phân loại: chặn. Chưa hỗ trợ catalog miễn thuế phức tạp.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-75",
+      "output": "Engine phân biệt phụ cấp và thưởng chịu thuế với khoản hoàn chi có chứng từ; không tự suy giảm trừ thuế từ tên khoản.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-60",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given thưởng chịu thuế 2000000; When tính; Then gross và thu nhập chịu thuế đều tăng 2000000.",
+        "Given hoàn chi 500000 có tham chiếu chứng từ hợp lệ; When tính; Then net tăng 500000 và thu nhập chịu thuế không tăng.",
+        "Given hoàn chi dương thiếu chứng từ; When tính; Then báo lỗi, không tự xem là miễn thuế."
+      ],
+      "implementation": "Engine/UI có khoản chịu thuế và hoàn chi giả lập; chưa có catalog phụ cấp doanh nghiệp hoặc xác minh chứng từ thật."
+    },
+    {
+      "id": "FR-HRM-156",
+      "name": "Tính tiền làm thêm ban ngày",
+      "description": "Engine tính OT theo cơ sở lương giờ được phê duyệt và loại ngày thường, nghỉ tuần, lễ; chính sách xác định cách xử lý PIT của khoản OT.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "OT đã duyệt, loại ngày hợp lệ, có cơ sở lương OT và thời lượng riêng.",
+      "trigger": "Người dùng thực hiện thao tác tính tiền làm thêm ban ngày.",
+      "main_flow": "Tính đơn giá giờ từ cơ sở được duyệt và lịch chuẩn; nhân phút OT và hệ số từng loại; làm tròn từng khoản; phân loại chịu thuế theo phiên bản.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "OT đêm, OT trên nhiều đoạn lương hoặc thiếu căn cứ bị chặn; không cộng lại phần lương ngày lễ đã nằm trong lương thường.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-76",
+      "output": "Engine tính OT theo cơ sở lương giờ được phê duyệt và loại ngày thường, nghỉ tuần, lễ; chính sách xác định cách xử lý PIT của khoản OT.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-61",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given 120 phút OT ngày thường và cơ sở 30000000/176 giờ; When áp dụng hệ số 150%; Then OT là 511364 VND sau làm tròn.",
+        "Given OT đêm lớn hơn 0; When tính bản MVP; Then báo chưa hỗ trợ và không dùng hệ số OT ban ngày thay thế.",
+        "Given chính sách PIT 2026 exempt_all và OT hợp pháp; When tính; Then toàn khoản OT được tách khỏi thu nhập chịu thuế theo căn cứ đã ghi."
+      ],
+      "implementation": "Engine/UI có OT ban ngày. Giờ ban đêm và OT qua nhiều đoạn lương bị chặn. Phân loại ngày và điều kiện OT dùng xác nhận mẫu."
+    },
+    {
+      "id": "FR-HRM-157",
+      "name": "Tính bảo hiểm người lao động",
+      "description": "Engine tính BHXH, BHYT và BHTN phần người lao động từ hồ sơ đủ điều kiện, cơ sở đóng đã xác nhận, trần và tỷ lệ đúng phiên bản.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Căn cứ đóng không suy ra từ gross; vùng và điều kiện tham gia đã xác nhận.",
+      "trigger": "Người dùng thực hiện thao tác tính bảo hiểm người lao động.",
+      "main_flow": "Áp trần riêng từng quỹ; nhân tỷ lệ người lao động; làm tròn từng quỹ; tổng hợp khoản được khấu trừ trước PIT.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Thiếu vùng, thiếu xác nhận, miễn tham gia không có căn cứ hoặc thuộc trường hợp đặc biệt: chặn.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-77",
+      "output": "Engine tính BHXH, BHYT và BHTN phần người lao động từ hồ sơ đủ điều kiện, cơ sở đóng đã xác nhận, trần và tỷ lệ đúng phiên bản.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-62",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given cơ sở 30000000 và tham gia chuẩn; When dùng tỷ lệ 8%, 1,5%, 1%; Then phần NLĐ lần lượt là 2400000, 450000, 300000 VND.",
+        "Given cơ sở vượt trần BHXH/BHYT; When tính; Then áp trần quỹ tương ứng, không dùng trần BHTN thay thế.",
+        "Given nghỉ không lương dài ngày hoặc nhiều việc làm chưa được phân loại; When tính; Then yêu cầu kiểm tra hồ sơ, không tự miễn hoặc thu đủ mọi quỹ."
+      ],
+      "implementation": "Engine có trần/tỷ lệ và cơ sở riêng từng quỹ; UI nhập một cơ sở chung. Trường hợp bảo hiểm đặc biệt bị chặn."
+    },
+    {
+      "id": "FR-HRM-158",
+      "name": "Tính chi phí bảo hiểm doanh nghiệp",
+      "description": "Engine trình bày phần doanh nghiệp đóng theo từng quỹ tách khỏi khấu trừ nhân viên; tính tổng chi phí tiền mặt của kỳ theo định nghĩa đã công bố.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có hồ sơ tham gia và tỷ lệ doanh nghiệp theo chính sách.",
+      "trigger": "Người dùng thực hiện thao tác tính chi phí bảo hiểm doanh nghiệp.",
+      "main_flow": "Tính BHXH, BHYT, BHTN và TNLĐ-BNN doanh nghiệp; cộng gross và hoàn chi để xác định employerCost trong bản demo.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Không tự áp tỷ lệ TNLĐ-BNN ưu đãi nếu chưa có quyết định và phiên bản chính sách.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-77",
+      "output": "Engine trình bày phần doanh nghiệp đóng theo từng quỹ tách khỏi khấu trừ nhân viên; tính tổng chi phí tiền mặt của kỳ theo định nghĩa đã công bố.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-62",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given cơ sở đóng của từng quỹ là 30000000 VND, chưa vượt trần, và tỷ lệ DN 17%, 3%, 1%, 0,5%; When tính; Then tổng DN đóng 6450000 VND.",
+        "Given phần DN tăng; When tính net; Then net nhân viên không bị trừ khoản DN đóng.",
+        "Given dùng tỷ lệ TNLĐ-BNN thấp hơn chuẩn; When vận hành thật; Then phải có bằng chứng quyết định và chính sách duyệt; thiếu thì chặn."
+      ],
+      "implementation": "Engine và UI tách phần doanh nghiệp; chưa hạch toán kế toán hoặc đóng bảo hiểm thực."
+    },
+    {
+      "id": "FR-HRM-159",
+      "name": "Khấu trừ PIT lũy tiến tháng",
+      "description": "Engine xác định thu nhập tính thuế từ khoản chịu thuế trừ bảo hiểm NLĐ và giảm trừ hợp lệ; áp biểu lũy tiến theo ngày chi trả.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Đối tượng cư trú, hợp đồng >=3 tháng, hồ sơ người phụ thuộc đã duyệt.",
+      "trigger": "Người dùng thực hiện thao tác khấu trừ pit lũy tiến tháng.",
+      "main_flow": "Tính taxableIncome tối thiểu 0; chia phần thu nhập theo từng bậc; nhân tỷ lệ; cộng số thuế và lưu giải thích.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Không tự quyết toán năm, hoàn thuế, gộp thu nhập nhiều nơi hoặc khấu trừ cố định cho đối tượng ngoài phạm vi. Trong nháp, paymentDate là ngày chi trả làm căn cứ tính đã được chủ trả lương xác nhận, có thể còn là dự kiến. Kết quả chỉ có giá trị cho ngày này. Trước dùng để chi tiền phải xác nhận ngày nhận tiền áp dụng; thay đổi ngày phải kiểm lại hiệu lực policy và lịch sử tháng nhận tiền, tạo revision, tính và duyệt lại khi ảnh hưởng kết quả. Không chỉ sửa ngày trên chứng từ.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-78",
+      "output": "Engine xác định thu nhập tính thuế từ khoản chịu thuế trừ bảo hiểm NLĐ và giảm trừ hợp lệ; áp biểu lũy tiến theo ngày chi trả.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-63",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given taxableIncome 10000000; When dùng biểu 2026; Then PIT là 500000 VND.",
+        "Given taxableIncome 30000000; When tính; Then PIT là 2500000 VND.",
+        "Given kỳ làm việc tháng12/2026 nhưng trả tháng01/2027 và chưa có policy2027; When tính; Then bị chặn, không áp chính sách2026 chỉ vì kỳ công cũ."
+      ],
+      "implementation": "Engine/UI có PIT lũy tiến, phụ thuộc đã xác nhận mẫu và guard hiệu lực/lịch sử tháng trả. Chưa quyết toán hoặc cộng dồn nhiều lần chi."
+    },
+    {
+      "id": "FR-HRM-160",
+      "name": "Khấu trừ có căn cứ và giới hạn",
+      "description": "Engine chỉ trừ hoàn tạm ứng có ủy quyền và khấu trừ bồi thường hợp pháp có căn cứ; không sinh tiền phạt từ công việc hoặc điểm đánh giá.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có tham chiếu quyết định/ủy quyền và loại khấu trừ. Bồi thường cần cơ sở tiền lương đủ điều kiện trước BH/PIT được C&B và Pháp chế xác nhận riêng; không tự lấy gross gồm thưởng.",
+      "trigger": "Người dùng thực hiện thao tác khấu trừ có căn cứ và giới hạn.",
+      "main_flow": "Từ cơ sở tiền lương đủ điều kiện trừ BH bắt buộc và PIT, lấy30% rồi làm tròn xuống để kiểm giới hạn bồi thường; trừ khoản hợp lệ; chặn net âm.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Khoản phạt, khấu trừ khác chưa bật hoặc thiếu căn cứ: chặn. Không mặc định mọi khoản tạm ứng chịu chung giới hạn bồi thường30%.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-79; BR-80",
+      "output": "Engine chỉ trừ hoàn tạm ứng có ủy quyền và khấu trừ bồi thường hợp pháp có căn cứ; không sinh tiền phạt từ công việc hoặc điểm đánh giá.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-64",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given hoàn tạm ứng 1000000 có căn cứ; When tính; Then net giảm đúng 1000000.",
+        "Given bồi thường vượt 30% tiền lương sau BH bắt buộc và PIT; When tính; Then chặn và nêu số tối đa, không tự cắt về trần.",
+        "Given khấu trừ làm net âm; When tính; Then báo lỗi và không cho trình duyệt kỳ."
+      ],
+      "implementation": "UI có tạm ứng. Engine hỗ trợ bồi thường có cơ sở đủ điều kiện, approval/ref riêng và trần làm tròn xuống; UI chưa nhập bồi thường. Khấu trừ khác tắt."
+    },
+    {
+      "id": "FR-HRM-161",
+      "name": "Tính lô và giải thích kết quả",
+      "description": "Engine trả kết quả từng người, từng khoản, tổng lô và phiên bản đầu vào để người kiểm tra tái lập được số tiền.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Snapshot hợp lệ và engine/policy xác định.",
+      "trigger": "Người dùng thực hiện thao tác tính lô và giải thích kết quả.",
+      "main_flow": "Kiểm tra lô; tính từng người; lưu components, insuranceBreakdown, taxBands; chỉ cộng tổng khi toàn bộ dòng hợp lệ.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Nhân viên trùng, sai phạm vi hoặc một dòng lỗi: tổng lô unavailable; không bỏ qua âm thầm.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-73; BR-80",
+      "output": "Engine trả kết quả từng người, từng khoản, tổng lô và phiên bản đầu vào để người kiểm tra tái lập được số tiền.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-65",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given cùng snapshot và policy; When tính hai lần; Then tất cả khoản tiền và canonical input giống nhau.",
+        "Given một nhân viên trùng trong lô; When tính; Then trả lỗi nhân viên trùng và không nhân đôi tiền.",
+        "Given một dòng không hợp lệ; When xem tổng; Then tổng lô chưa khả dụng và số dòng lỗi hiển thị rõ."
+      ],
+      "implementation": "Có engine thực, giải thích, tổng lô khi mọi dòng hợp lệ và canonical JSON. Chưa có job backend hoặc lưu bền."
+    },
+    {
+      "id": "FR-HRM-162",
+      "name": "Đối soát trước trình duyệt",
+      "description": "C&B xem số người, tổng gross/net/BH/PIT, lỗi và chênh lệch với kỳ hoặc revision trước trước khi trình duyệt.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-43",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có kết quả tính hoặc danh sách lỗi.",
+      "trigger": "Người dùng thực hiện thao tác đối soát trước trình duyệt.",
+      "main_flow": "Đối chiếu phạm vi nhân viên và từng khoản; hiển thị thay đổi đầu vào/chính sách; ghi giải trình sai lệch; chặn còn lỗi bắt buộc.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Chưa có ngưỡng cảnh báo doanh nghiệp thì chỉ hiển thị chênh lệch thực tế, không bịa ngưỡng hoặc tự duyệt.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-80",
+      "output": "C&B xem số người, tổng gross/net/BH/PIT, lỗi và chênh lệch với kỳ hoặc revision trước trước khi trình duyệt.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-66",
+      "ui": "UI-64",
+      "api": "API-24",
+      "ac": [
+        "Given kỳ có lỗi bắt buộc; When nhấn trình duyệt; Then bị chặn và dẫn tới danh sách lỗi.",
+        "Given revision mới khác net; When mở đối soát; Then thấy cũ, mới, chênh lệch và nguồn thay đổi.",
+        "Given chưa cấu hình ngưỡng biến động; When xem chênh lệch; Then không kết luận biến động đã đạt chính sách."
+      ],
+      "implementation": "Có đối chiếu tổng và từng người giữa revision. Chưa có ngưỡng biến động doanh nghiệp hoặc đối soát với hệ thống tài chính thật."
+    },
+    {
+      "id": "FR-HRM-163",
+      "name": "Phê duyệt độc lập đúng phiên bản",
+      "description": "Người có thẩm quyền phê duyệt bảng lương chỉ được duyệt snapshot/revision đã xem và không được là người lập.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-44",
+      "ur": "UR-PAY-003",
+      "uc": "UC-27",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Kỳ Calculated không có lỗi; chính sách đủ điều kiện theo môi trường.",
+      "trigger": "Người dùng thực hiện thao tác phê duyệt độc lập đúng phiên bản.",
+      "main_flow": "C&B Submit; checker xem bảng; Approve hoặc Return với lý do; lưu actor, thời điểm, phiên bản, hash và quyết định.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Tự duyệt theo cùng employeeId, thiếu thẩm quyền, stale version hoặc trả lại không lý do: từ chối.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-81; BR-85",
+      "output": "Người có thẩm quyền phê duyệt bảng lương chỉ được duyệt snapshot/revision đã xem và không được là người lập.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-66",
+      "ui": "UI-61",
+      "api": "API-21",
+      "ac": [
+        "Given người lập E003 gửi kỳ; When checker E006 duyệt đúng revision; Then chuyển Approved và lưu quyết định.",
+        "Given E003 đồng thời có quyền checker; When E003 tự duyệt; Then bị từ chối theo danh tính.",
+        "Given revision đã đổi sau khi checker mở; When gửi duyệt với If-Match cũ; Then trả412 và yêu cầu xem lại; nếu ETag còn hợp lệ nhưng reviewedRevision sai thì trả409."
+      ],
+      "implementation": "Có Submit/Approve/Return theo employeeId độc lập và kiểm snapshot local. Chưa là SSO/RBAC/transaction server."
+    },
+    {
+      "id": "FR-HRM-164",
+      "name": "Công bố phiếu lương",
+      "description": "C&B công bố từ kết quả đã duyệt; công bố xác lập bản hiện hành cho nhân viên và không phát sinh lệnh chuyển tiền.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-44",
+      "ur": "UR-PAY-003",
+      "uc": "UC-27",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Kỳ Approved, đúng revision và không thay đổi sau duyệt.",
+      "trigger": "Người dùng thực hiện thao tác công bố phiếu lương.",
+      "main_flow": "Xác nhận phạm vi; tạo publication manifest; phát hành phiếu; ghi audit; thông báo chỉ có liên kết xác thực.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Kỳ chưa duyệt hoặc kết quả khác bản đã duyệt: chặn. Gửi thông báo thất bại không phát hành lại phiếu trùng.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-82; BR-83",
+      "output": "C&B công bố từ kết quả đã duyệt; công bố xác lập bản hiện hành cho nhân viên và không phát sinh lệnh chuyển tiền.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-67",
+      "ui": "UI-61",
+      "api": "API-22",
+      "ac": [
+        "Given kỳ Approved; When công bố; Then tạo một phiếu hiện hành mỗi nhân viên và chuyển Published.",
+        "Given kỳ Submitted; When công bố bằng giao diện/API; Then bị từ chối.",
+        "Given công bố lặp cùng idempotency key; When xử lý; Then giữ cùng publication, không thêm phiếu trùng."
+      ],
+      "implementation": "Có công bố local và một bản hiện hành. Không gửi thông báo ngoài, không thanh toán."
+    },
+    {
+      "id": "FR-HRM-165",
+      "name": "Nhân viên xem phiếu nội bộ",
+      "description": "Nhân viên xem/tải phiếu đã công bố của mình, với giải thích gross, BH, PIT, khoản trừ, net và nguồn INTERNAL/EXTERNAL.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-44",
+      "ur": "UR-PAY-003",
+      "uc": "UC-27",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Đăng nhập hợp lệ và hoàn tất xác thực tăng cường theo chính sách; demo chỉ mô phỏng bước này.",
+      "trigger": "Người dùng thực hiện thao tác nhân viên xem phiếu nội bộ.",
+      "main_flow": "Chọn kỳ; kiểm tra ownership tại server; lấy bản hiện hành; hiển thị phiên bản và lịch sử được phép; ghi truy cập.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Chưa công bố, người khác, quản lý không có C&B hoặc MFA chưa đạt: không trả dữ liệu tiền.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-83",
+      "output": "Nhân viên xem/tải phiếu đã công bố của mình, với giải thích gross, BH, PIT, khoản trừ, net và nguồn INTERNAL/EXTERNAL.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-67",
+      "ui": "UI-63",
+      "api": "API-22",
+      "ac": [
+        "Given nhân viên có phiếu Published; When xem đúng kỳ; Then thấy đúng số tiền và phiên bản.",
+        "Given quản lý trực tiếp truy cập phiếu cấp dưới nhưng không có quyền lương; When gọiAPI; Then trả403 không chứa số tiền.",
+        "Given cùng kỳ có lịch sử đã thay thế; When xem; Then phân biệt bản hiện hành và bản cũ, không cộng cả hai vào lương."
+      ],
+      "implementation": "Có xem/tải TXT cá nhân, lịch sử và xác thực mô phỏng. Chưa MFA thật hoặc PDF ký số."
+    },
+    {
+      "id": "FR-HRM-166",
+      "name": "Điều chỉnh bằng revision mới",
+      "description": "Mọi sửa kỳ đã trình/duyệt/công bố phải tạo revision mới, nêu lý do và quan hệ thay thế; phê duyệt cũ không dùng cho revision mới.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-44",
+      "ur": "UR-PAY-004",
+      "uc": "UC-28",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có kỳ gốc và người có quyền điều chỉnh.",
+      "trigger": "Người dùng thực hiện thao tác điều chỉnh bằng revision mới.",
+      "main_flow": "Clone đầu vào thành nháp mới; ghi reason; sửa và tính; so sánh chênh lệch; trình và duyệt lại; chỉ supersede khi bản mới công bố.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Bản mới lỗi hoặc chưa công bố: bản cũ còn hiện hành. Đã thực trả thì cần xử lý bút toán bù/kỳ sau, không gửi lại toàn net.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-82; BR-84",
+      "output": "Mọi sửa kỳ đã trình/duyệt/công bố phải tạo revision mới, nêu lý do và quan hệ thay thế; phê duyệt cũ không dùng cho revision mới.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-68",
+      "ui": "UI-62",
+      "api": "API-23",
+      "ac": [
+        "Given v1 Published; When tạo v2; Then v1 vẫn hiện hành và v2 Draft chưa có phê duyệt.",
+        "Given v2 sai dữ liệu; When tính lỗi; Then không thay thế phiếu v1.",
+        "Given v2 được duyệt và công bố; When chuyển bản hiện hành; Then v1 Superseded, lịch sử và chênh lệch được giữ."
+      ],
+      "implementation": "Có revision, giữ bản cũ đến công bố mới, delta tổng/từng người. Chưa hạch toán hoặc thanh toán chênh lệch."
+    },
+    {
+      "id": "FR-HRM-167",
+      "name": "Giải quyết thắc mắc lương có truy vết",
+      "description": "Nhân viên gửi thắc mắc gắn phiếu/kỳ/phiên bản; C&B phản hồi và liên kết correction khi cần thay đổi tiền.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-44",
+      "ur": "UR-PAY-004",
+      "uc": "UC-28",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Phiếu thuộc nhân viên và đã công bố.",
+      "trigger": "Người dùng thực hiện thao tác giải quyết thắc mắc lương có truy vết.",
+      "main_flow": "Tạo ticket dùng cơ chế FR-HRM-141; phân C&B; phản hồi; liên kết revision nếu có; thông báo kết quả.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Không sửa trực tiếp số tiền trong ticket; không gửi nội dung lương cho quản lý mặc định.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-84",
+      "output": "Nhân viên gửi thắc mắc gắn phiếu/kỳ/phiên bản; C&B phản hồi và liên kết correction khi cần thay đổi tiền.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Should",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-68",
+      "ui": "UI-63",
+      "api": "API-23",
+      "ac": [
+        "Given nhân viên gửi thắc mắc phiếu của mình; When tiếp nhận; Then ticket gắn đúng publication/revision.",
+        "Given C&B xác nhận sai số tiền; When xử lý; Then tạo hoặc liên kết correction, không chỉnh phiếu hiện hành tại chỗ.",
+        "Given nhân viên cố gắn phiếu người khác; When gửi; Then bị từ chối trước khi lưu."
+      ],
+      "implementation": "Có ticket local gắn publication/revision/employee; HR phản hồi/tạo hoặc liên kết revision. Chưa SLA, queue, đính kèm hay thông báo ngoài."
+    },
+    {
+      "id": "FR-HRM-168",
+      "name": "Tái lập và nhật ký lương",
+      "description": "Hệ thống lưu đủ engine version, snapshot, policy, quyết định và publication để tái lập bảng lương có kiểm soát.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-44",
+      "ur": "UR-PAY-004",
+      "uc": "UC-28",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Các sự kiện kỳ lương đã xảy ra.",
+      "trigger": "Người dùng thực hiện thao tác tái lập và nhật ký lương.",
+      "main_flow": "Ghi sự kiện append-only; lưu checksum/hash chuẩn; hỗ trợ truy vấn theo kỳ; tái tính trong vùng đối soát không ghi đè bản công bố.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Không đưa full payload tiền/CCCD/tài khoản vào log ứng dụng; người không có quyền lương chỉ thấy metadata an ninh.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-82; BR-86",
+      "output": "Hệ thống lưu đủ engine version, snapshot, policy, quyết định và publication để tái lập bảng lương có kiểm soát.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Should",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-70",
+      "ui": "UI-64",
+      "api": "API-24",
+      "ac": [
+        "Given snapshot và policy lịch sử còn giữ; When tái lập bằng cùng engine version; Then số tiền khớp từng khoản.",
+        "Given người dùng sửa hoặc xóa event đã ghi; When thực hiện trên backend; Then bị từ chối và có sự kiện an ninh.",
+        "Given Security xem log; When không có quyền lương; Then chỉ thấy actor/action/time/object/hash, không thấy net."
+      ],
+      "implementation": "Có lưu input/policy/result và lịch sử local. Canonical JSON không phải hash/chữ ký; chưa append-only server hay bảo đảm lưu bền."
+    },
+    {
+      "id": "FR-HRM-169",
+      "name": "Xuất bảng lương có kiểm soát",
+      "description": "C&B xuất bảng đối soát theo quyền và mục đích; file gắn kỳ, revision, tổng kiểm soát và trạng thái công bố.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-45",
+      "ur": "UR-PAY-004",
+      "uc": "UC-28",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Có quyền xuất và phạm vi dữ liệu được duyệt.",
+      "trigger": "Người dùng thực hiện thao tác xuất bảng lương có kiểm soát.",
+      "main_flow": "Tạo export; mã hóa số tiền/định danh rõ; chống công thức CSV; ghi sự kiện tải; định dạng ngân hàng cần hợp đồng riêng.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Prototype chỉ CSV đối soát, không phải lệnh thanh toán. File chưa Published có nhãn nội bộ/dự thảo.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-83; BR-86",
+      "output": "C&B xuất bảng đối soát theo quyền và mục đích; file gắn kỳ, revision, tổng kiểm soát và trạng thái công bố.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-70",
+      "ui": "UI-64",
+      "api": "API-24",
+      "ac": [
+        "Given kết quả hợp lệ; When C&B xuấtCSV; Then số dòng và tổng net khớp revision chọn.",
+        "Given tên bắt đầu bằng =,+,-,@; When xuất; Then giá trị được vô hiệu hóa như công thức spreadsheet.",
+        "Given nhân viên thông thường yêu cầu xuất toàn nhóm; When thực hiện; Then bị từ chối."
+      ],
+      "implementation": "Có CSV mẫu kiểm quyền và chống formula injection; TXT riêng. Chưa file ngân hàng hoặc nhật ký tải bất biến."
+    },
+    {
+      "id": "FR-HRM-170",
+      "name": "Phân quyền lương theo phạm vi",
+      "description": "Backend phải tách quyền xem/sửa chính sách, chuẩn bị, duyệt, công bố, xuất và xem phiếu cá nhân theo pháp nhân/nhóm.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-45",
+      "ur": "UR-PAY-003",
+      "uc": "UC-27",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Danh tính từ SSO đã xác thực, quyền được cấp có căn cứ.",
+      "trigger": "Người dùng thực hiện thao tác phân quyền lương theo phạm vi.",
+      "main_flow": "Kiểm tra authorization mỗi request; lọc trường và dòng; yêu cầu xác thực tăng cường; ghi từ chối.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Không tin role/employeeId do client gửi; quản trị kỹ thuật không mặc định xem lương; UI ẩn nút không thay kiểm soát server.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-81; BR-83; BR-86",
+      "output": "Backend phải tách quyền xem/sửa chính sách, chuẩn bị, duyệt, công bố, xuất và xem phiếu cá nhân theo pháp nhân/nhóm.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-70",
+      "ui": "UI-61",
+      "api": "API-21",
+      "ac": [
+        "Given user chỉ có quyền nhómA; When đọc nhómB; Then trả403 và không rò số người/tổng lương.",
+        "Given employeeId khác bị gửi từ client; When lấy phiếu; Then server vẫn dùng subject đã xác thực.",
+        "Given người lập và người duyệt cùng danh tính với hai vai trò; When approve; Then vẫn bị chặn."
+      ],
+      "implementation": "Quyền theo persona và ownership được kiểm trong prototype. Backend RBAC, SSO/MFA và cross-tenant authorization chưa triển khai."
+    },
+    {
+      "id": "FR-HRM-171",
+      "name": "API tính lương có idempotency và concurrency",
+      "description": "API production nhận yêu cầu tính/duyệt/công bố có khóa idempotency, phiên bản kỳ và correlation ID; job lớn có trạng thái truy vấn.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-45",
+      "ur": "UR-PAY-002",
+      "uc": "UC-26",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "Đã có backend theo hợp đồng API-17→24; prototype chỉ reference local.",
+      "trigger": "Người dùng thực hiện thao tác api tính lương có idempotency và concurrency.",
+      "main_flow": "Xác thực; kiểm tra request hash; giữ khóa; tạo job; lưu kết quả nguyên tử; retry trả cùng kết quả; mutation dùng If-Match.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Cùng khóa idempotency khác payload trả409; If-Match/ETag cũ trả412; reviewedRevision hoặc reviewedHash sai khi ETag còn hợp lệ trả409; lỗi validation trả422. Không trả200 kèm trạng thái thành công giả.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-85",
+      "output": "API production nhận yêu cầu tính/duyệt/công bố có khóa idempotency, phiên bản kỳ và correlation ID; job lớn có trạng thái truy vấn.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Must",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-69",
+      "ui": "UI-60",
+      "api": "API-20",
+      "ac": [
+        "Given cùng khóa và cùngpayload gửi hai lần; When xử lý; Then chỉ một job/kết quả nghiệp vụ.",
+        "Given cùng khóa khácpayload; When gửi; Then trả409 với mã IDEMPOTENCY_CONFLICT.",
+        "Given worker lỗi sau commit nhưng trước response; When retry; Then đọc lại kết quả đãcommit, không tính/công bố hai lần."
+      ],
+      "implementation": "Chỉ hợp đồng API đề xuất. Chưa dịch vụ HTTP, idempotency giao dịch, worker/queue hoặc kiểm concurrency backend."
+    },
+    {
+      "id": "FR-HRM-172",
+      "name": "Chuyển đổi chế độ và chốt kết quả",
+      "description": "Chuyển nhóm lương giữa Payroll ngoài và nội bộ cần kỳ cutover xác định, đối soát và xác nhận chủ trả lương; một nguồn kết quả hiện hành mỗi phạm vi.",
+      "module": "M26 / SYS-26",
+      "brq": "BRQ-45",
+      "ur": "UR-PAY-004",
+      "uc": "UC-28",
+      "us": "Không đổi hoặc suy tạo US nguồn; yêu cầu mới do người dùng, Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019",
+      "actor": "C&B/HR lập; CFO hoặc người được ủy quyền độc lập duyệt; nhân viên xem phiếu cá nhân",
+      "preconditions": "CCB/CFO chấp thuận kế hoạch, mapping đầy đủ và kỳ chuyển đổi không còn lô dở dang.",
+      "trigger": "Người dùng thực hiện thao tác chuyển đổi chế độ và chốt kết quả.",
+      "main_flow": "Chạy song song ở môi trường đối soát; so từng khoản; ghi ngoại lệ; xác nhận một nguồn phát hành; khóa nguồn còn lại từ kỳ hiệu lực.",
+      "alternate": "Giữ dữ liệu nháp hoặc tạo revision mới có lý do; không thay đổi bản đã công bố.",
+      "exceptions": "Lô ngoài đã gửi hoặc phiếu đã công bố không được bỏ qua để bật chế độ khác. Rollback không xóa lịch sử đã duyệt/công bố.",
+      "input": "Kỳ, pháp nhân, nhóm lương, snapshot, hồ sơ/policy version, danh tính và quyền; trường cụ thể theo DATA-60→70.",
+      "rules": "BR-71; BR-85",
+      "output": "Chuyển nhóm lương giữa Payroll ngoài và nội bộ cần kỳ cutover xác định, đối soát và xác nhận chủ trả lương; một nguồn kết quả hiện hành mỗi phạm vi.",
+      "postconditions": "Thành công có mã đối tượng, trạng thái và lịch sử; thất bại giữ nguyên trạng thái nghiệp vụ và trả lỗi rõ ràng.",
+      "nfr": "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "priority": "Should",
+      "version": "PAY-1.0 Candidate",
+      "status": "In Review",
+      "decision": "DEC-71",
+      "ui": "UI-64",
+      "api": "API-24",
+      "ac": [
+        "Given kỳcutover được duyệt và không có lô dở; When kích hoạt INTERNAL; Then EXTERNAL cùng phạm vi không được tạo kết quả phát hành.",
+        "Given còn lô M25 chưa đối soát; When đổi chế độ; Then bị chặn và nêu lô cần xử lý.",
+        "Given đã công bố nội bộ; When rollback ứng dụng; Then giữ dữ liệu lịch sử và phải có quyết định chuyển đổi, không tự gửi lại toàn bộ net."
+      ],
+      "implementation": "Có guard xung đột local. Cutover, chạy song song, rollback dữ liệu và đối soát production là backlog có gate."
+    }
+  ],
+  "ac": [
+    {
+      "id": "AC-PAY-149-1",
+      "fr": "FR-HRM-149",
+      "text": "Given kỳ chưa có chủ xử lý; When tạo INTERNAL; Then lưu đúng một kỳ với pháp nhân, nhóm và tháng đã chọn.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-149-2",
+      "fr": "FR-HRM-149",
+      "text": "Given cùng phạm vi có lô EXTERNAL đang xử lý; When tạo INTERNAL; Then bị chặn, không tạo kỳ thứ hai.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-149-3",
+      "fr": "FR-HRM-149",
+      "text": "Given cùng yêu cầu được gửi lại; When dùng lại khóa idempotency; Then trả kết quả ban đầu, không nhân đôi kỳ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-150-1",
+      "fr": "FR-HRM-150",
+      "text": "Given hồ sơ hợp lệ có ngày hiệu lực; When lưu; Then có mã và phiên bản hồ sơ, giữ ngày hiệu lực.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-150-2",
+      "fr": "FR-HRM-150",
+      "text": "Given hai phiên bản cùng nhân viên chồng khoảng hiệu lực; When kích hoạt; Then hệ thống từ chối và nêu phiên bản xung đột.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-150-3",
+      "fr": "FR-HRM-150",
+      "text": "Given một hồ sơ đã dùng trong snapshot; When sửa lương; Then tạo phiên bản mới, kết quả kỳ cũ giữ nguyên.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-151-1",
+      "fr": "FR-HRM-151",
+      "text": "Given chính sách v1 đã được một kỳ dùng; When sửa tham số; Then tạo v2, không thay v1.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-151-2",
+      "fr": "FR-HRM-151",
+      "text": "Given PIT hết hiệu lực trước ngày chi trả; When tính; Then báo lỗi ngày hiệu lực, không trả số tiền net hợp lệ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-151-3",
+      "fr": "FR-HRM-151",
+      "text": "Given chính sách DRAFT_DEMO; When chạy môi trường demo; Then kết quả gắn dữ liệu thử; khi yêu cầu PRODUCTION phải bị chặn.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-152-1",
+      "fr": "FR-HRM-152",
+      "text": "Given kỳ công đã chốt và đầy đủ mapping; When chụp dữ liệu; Then giữ nguồn, phiên bản, phạm vi nhân viên và ngày chi trả.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-152-2",
+      "fr": "FR-HRM-152",
+      "text": "Given còn PendingSourceConfirmation; When chụp; Then bị chặn, không dùng dữ liệu tạm để trả lương.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-152-3",
+      "fr": "FR-HRM-152",
+      "text": "Given snapshot đã tạo; When dữ liệu nguồn thay đổi; Then snapshot cũ không đổi; muốn áp dụng phải tạo revision mới.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-153-1",
+      "fr": "FR-HRM-153",
+      "text": "Given tiền phụ cấp bằng 0 hợp lệ; When tính; Then giữ 0, không báo thiếu.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-153-2",
+      "fr": "FR-HRM-153",
+      "text": "Given thiếu lương hoặc căn cứ bảo hiểm; When tính; Then chỉ ra trường thiếu và không mặc định thành 0.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-153-3",
+      "fr": "FR-HRM-153",
+      "text": "Given một dòng có OT đêm hoặc payout sau nghỉ việc; When tính lô; Then lỗi có mã rõ ràng, tổng lô không được trình duyệt.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-154-1",
+      "fr": "FR-HRM-154",
+      "text": "Given lương 30000000, chuẩn 10560 phút, được trả 5280 phút; When tính; Then lương thường là 15000000 VND.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-154-2",
+      "fr": "FR-HRM-154",
+      "text": "Given lịch chuẩn bằng 0; When tính; Then trả lỗi và không chia cho 0.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-154-3",
+      "fr": "FR-HRM-154",
+      "text": "Given hai đoạn lương hợp lệ không chồng; When tính; Then tổng là tổng kết quả từng đoạn và giải thích đúng mức lương/ngày.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-155-1",
+      "fr": "FR-HRM-155",
+      "text": "Given thưởng chịu thuế 2000000; When tính; Then gross và thu nhập chịu thuế đều tăng 2000000.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-155-2",
+      "fr": "FR-HRM-155",
+      "text": "Given hoàn chi 500000 có tham chiếu chứng từ hợp lệ; When tính; Then net tăng 500000 và thu nhập chịu thuế không tăng.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-155-3",
+      "fr": "FR-HRM-155",
+      "text": "Given hoàn chi dương thiếu chứng từ; When tính; Then báo lỗi, không tự xem là miễn thuế.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-156-1",
+      "fr": "FR-HRM-156",
+      "text": "Given 120 phút OT ngày thường và cơ sở 30000000/176 giờ; When áp dụng hệ số 150%; Then OT là 511364 VND sau làm tròn.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-156-2",
+      "fr": "FR-HRM-156",
+      "text": "Given OT đêm lớn hơn 0; When tính bản MVP; Then báo chưa hỗ trợ và không dùng hệ số OT ban ngày thay thế.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-156-3",
+      "fr": "FR-HRM-156",
+      "text": "Given chính sách PIT 2026 exempt_all và OT hợp pháp; When tính; Then toàn khoản OT được tách khỏi thu nhập chịu thuế theo căn cứ đã ghi.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-157-1",
+      "fr": "FR-HRM-157",
+      "text": "Given cơ sở 30000000 và tham gia chuẩn; When dùng tỷ lệ 8%, 1,5%, 1%; Then phần NLĐ lần lượt là 2400000, 450000, 300000 VND.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-157-2",
+      "fr": "FR-HRM-157",
+      "text": "Given cơ sở vượt trần BHXH/BHYT; When tính; Then áp trần quỹ tương ứng, không dùng trần BHTN thay thế.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-157-3",
+      "fr": "FR-HRM-157",
+      "text": "Given nghỉ không lương dài ngày hoặc nhiều việc làm chưa được phân loại; When tính; Then yêu cầu kiểm tra hồ sơ, không tự miễn hoặc thu đủ mọi quỹ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-158-1",
+      "fr": "FR-HRM-158",
+      "text": "Given cơ sở đóng của từng quỹ là 30000000 VND, chưa vượt trần, và tỷ lệ DN 17%, 3%, 1%, 0,5%; When tính; Then tổng DN đóng 6450000 VND.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-158-2",
+      "fr": "FR-HRM-158",
+      "text": "Given phần DN tăng; When tính net; Then net nhân viên không bị trừ khoản DN đóng.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-158-3",
+      "fr": "FR-HRM-158",
+      "text": "Given dùng tỷ lệ TNLĐ-BNN thấp hơn chuẩn; When vận hành thật; Then phải có bằng chứng quyết định và chính sách duyệt; thiếu thì chặn.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-159-1",
+      "fr": "FR-HRM-159",
+      "text": "Given taxableIncome 10000000; When dùng biểu 2026; Then PIT là 500000 VND.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-159-2",
+      "fr": "FR-HRM-159",
+      "text": "Given taxableIncome 30000000; When tính; Then PIT là 2500000 VND.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-159-3",
+      "fr": "FR-HRM-159",
+      "text": "Given kỳ làm việc tháng12/2026 nhưng trả tháng01/2027 và chưa có policy2027; When tính; Then bị chặn, không áp chính sách2026 chỉ vì kỳ công cũ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-160-1",
+      "fr": "FR-HRM-160",
+      "text": "Given hoàn tạm ứng 1000000 có căn cứ; When tính; Then net giảm đúng 1000000.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-160-2",
+      "fr": "FR-HRM-160",
+      "text": "Given bồi thường vượt 30% tiền lương sau BH bắt buộc và PIT; When tính; Then chặn và nêu số tối đa, không tự cắt về trần.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-160-3",
+      "fr": "FR-HRM-160",
+      "text": "Given khấu trừ làm net âm; When tính; Then báo lỗi và không cho trình duyệt kỳ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-161-1",
+      "fr": "FR-HRM-161",
+      "text": "Given cùng snapshot và policy; When tính hai lần; Then tất cả khoản tiền và canonical input giống nhau.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-161-2",
+      "fr": "FR-HRM-161",
+      "text": "Given một nhân viên trùng trong lô; When tính; Then trả lỗi nhân viên trùng và không nhân đôi tiền.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-161-3",
+      "fr": "FR-HRM-161",
+      "text": "Given một dòng không hợp lệ; When xem tổng; Then tổng lô chưa khả dụng và số dòng lỗi hiển thị rõ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-162-1",
+      "fr": "FR-HRM-162",
+      "text": "Given kỳ có lỗi bắt buộc; When nhấn trình duyệt; Then bị chặn và dẫn tới danh sách lỗi.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-162-2",
+      "fr": "FR-HRM-162",
+      "text": "Given revision mới khác net; When mở đối soát; Then thấy cũ, mới, chênh lệch và nguồn thay đổi.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-162-3",
+      "fr": "FR-HRM-162",
+      "text": "Given chưa cấu hình ngưỡng biến động; When xem chênh lệch; Then không kết luận biến động đã đạt chính sách.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-163-1",
+      "fr": "FR-HRM-163",
+      "text": "Given người lập E003 gửi kỳ; When checker E006 duyệt đúng revision; Then chuyển Approved và lưu quyết định.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-163-2",
+      "fr": "FR-HRM-163",
+      "text": "Given E003 đồng thời có quyền checker; When E003 tự duyệt; Then bị từ chối theo danh tính.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-163-3",
+      "fr": "FR-HRM-163",
+      "text": "Given revision đã đổi sau khi checker mở; When gửi duyệt với If-Match cũ; Then trả412 và yêu cầu xem lại; nếu ETag còn hợp lệ nhưng reviewedRevision sai thì trả409.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-164-1",
+      "fr": "FR-HRM-164",
+      "text": "Given kỳ Approved; When công bố; Then tạo một phiếu hiện hành mỗi nhân viên và chuyển Published.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-164-2",
+      "fr": "FR-HRM-164",
+      "text": "Given kỳ Submitted; When công bố bằng giao diện/API; Then bị từ chối.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-164-3",
+      "fr": "FR-HRM-164",
+      "text": "Given công bố lặp cùng idempotency key; When xử lý; Then giữ cùng publication, không thêm phiếu trùng.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-165-1",
+      "fr": "FR-HRM-165",
+      "text": "Given nhân viên có phiếu Published; When xem đúng kỳ; Then thấy đúng số tiền và phiên bản.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-165-2",
+      "fr": "FR-HRM-165",
+      "text": "Given quản lý trực tiếp truy cập phiếu cấp dưới nhưng không có quyền lương; When gọiAPI; Then trả403 không chứa số tiền.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-165-3",
+      "fr": "FR-HRM-165",
+      "text": "Given cùng kỳ có lịch sử đã thay thế; When xem; Then phân biệt bản hiện hành và bản cũ, không cộng cả hai vào lương.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-166-1",
+      "fr": "FR-HRM-166",
+      "text": "Given v1 Published; When tạo v2; Then v1 vẫn hiện hành và v2 Draft chưa có phê duyệt.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-166-2",
+      "fr": "FR-HRM-166",
+      "text": "Given v2 sai dữ liệu; When tính lỗi; Then không thay thế phiếu v1.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-166-3",
+      "fr": "FR-HRM-166",
+      "text": "Given v2 được duyệt và công bố; When chuyển bản hiện hành; Then v1 Superseded, lịch sử và chênh lệch được giữ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-167-1",
+      "fr": "FR-HRM-167",
+      "text": "Given nhân viên gửi thắc mắc phiếu của mình; When tiếp nhận; Then ticket gắn đúng publication/revision.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-167-2",
+      "fr": "FR-HRM-167",
+      "text": "Given C&B xác nhận sai số tiền; When xử lý; Then tạo hoặc liên kết correction, không chỉnh phiếu hiện hành tại chỗ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-167-3",
+      "fr": "FR-HRM-167",
+      "text": "Given nhân viên cố gắn phiếu người khác; When gửi; Then bị từ chối trước khi lưu.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-168-1",
+      "fr": "FR-HRM-168",
+      "text": "Given snapshot và policy lịch sử còn giữ; When tái lập bằng cùng engine version; Then số tiền khớp từng khoản.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-168-2",
+      "fr": "FR-HRM-168",
+      "text": "Given người dùng sửa hoặc xóa event đã ghi; When thực hiện trên backend; Then bị từ chối và có sự kiện an ninh.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-168-3",
+      "fr": "FR-HRM-168",
+      "text": "Given Security xem log; When không có quyền lương; Then chỉ thấy actor/action/time/object/hash, không thấy net.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-169-1",
+      "fr": "FR-HRM-169",
+      "text": "Given kết quả hợp lệ; When C&B xuấtCSV; Then số dòng và tổng net khớp revision chọn.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-169-2",
+      "fr": "FR-HRM-169",
+      "text": "Given tên bắt đầu bằng =,+,-,@; When xuất; Then giá trị được vô hiệu hóa như công thức spreadsheet.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-169-3",
+      "fr": "FR-HRM-169",
+      "text": "Given nhân viên thông thường yêu cầu xuất toàn nhóm; When thực hiện; Then bị từ chối.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-170-1",
+      "fr": "FR-HRM-170",
+      "text": "Given user chỉ có quyền nhómA; When đọc nhómB; Then trả403 và không rò số người/tổng lương.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-170-2",
+      "fr": "FR-HRM-170",
+      "text": "Given employeeId khác bị gửi từ client; When lấy phiếu; Then server vẫn dùng subject đã xác thực.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-170-3",
+      "fr": "FR-HRM-170",
+      "text": "Given người lập và người duyệt cùng danh tính với hai vai trò; When approve; Then vẫn bị chặn.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-171-1",
+      "fr": "FR-HRM-171",
+      "text": "Given cùng khóa và cùngpayload gửi hai lần; When xử lý; Then chỉ một job/kết quả nghiệp vụ.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-171-2",
+      "fr": "FR-HRM-171",
+      "text": "Given cùng khóa khácpayload; When gửi; Then trả409 với mã IDEMPOTENCY_CONFLICT.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-171-3",
+      "fr": "FR-HRM-171",
+      "text": "Given worker lỗi sau commit nhưng trước response; When retry; Then đọc lại kết quả đãcommit, không tính/công bố hai lần.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-172-1",
+      "fr": "FR-HRM-172",
+      "text": "Given kỳcutover được duyệt và không có lô dở; When kích hoạt INTERNAL; Then EXTERNAL cùng phạm vi không được tạo kết quả phát hành.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-172-2",
+      "fr": "FR-HRM-172",
+      "text": "Given còn lô M25 chưa đối soát; When đổi chế độ; Then bị chặn và nêu lô cần xử lý.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    },
+    {
+      "id": "AC-PAY-172-3",
+      "fr": "FR-HRM-172",
+      "text": "Given đã công bố nội bộ; When rollback ứng dụng; Then giữ dữ liệu lịch sử và phải có quyết định chuyển đổi, không tự gửi lại toàn bộ net.",
+      "status": "Thiết kế kiểm thử; chưa UAT"
+    }
+  ],
+  "rtm": [
+    [
+      "TRS-149",
+      "OBJ-03; OBJ-06; OBJ-10; OBJ-07",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43; BRQ-45",
+      "BR-71",
+      "Không có US nguồn",
+      "UC-25",
+      "UR-PAY-001",
+      "FR-HRM-149",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-59",
+      "API-19",
+      "AC-PAY-149-1; AC-PAY-149-2; AC-PAY-149-3",
+      "In Review"
+    ],
+    [
+      "TRS-150",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-72; BR-74",
+      "Không có US nguồn",
+      "UC-25",
+      "UR-PAY-001",
+      "FR-HRM-150",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-58",
+      "API-18",
+      "AC-PAY-150-1; AC-PAY-150-2; AC-PAY-150-3",
+      "In Review"
+    ],
+    [
+      "TRS-151",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-73; BR-76; BR-77; BR-78",
+      "Không có US nguồn",
+      "UC-25",
+      "UR-PAY-001",
+      "FR-HRM-151",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-57",
+      "API-17",
+      "AC-PAY-151-1; AC-PAY-151-2; AC-PAY-151-3",
+      "In Review"
+    ],
+    [
+      "TRS-152",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-72",
+      "Không có US nguồn",
+      "UC-25",
+      "UR-PAY-001",
+      "FR-HRM-152",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-59",
+      "API-19",
+      "AC-PAY-152-1; AC-PAY-152-2; AC-PAY-152-3",
+      "In Review"
+    ],
+    [
+      "TRS-153",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-80",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-153",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-153-1; AC-PAY-153-2; AC-PAY-153-3",
+      "In Review"
+    ],
+    [
+      "TRS-154",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-73; BR-74",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-154",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-154-1; AC-PAY-154-2; AC-PAY-154-3",
+      "In Review"
+    ],
+    [
+      "TRS-155",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-75",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-155",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-155-1; AC-PAY-155-2; AC-PAY-155-3",
+      "In Review"
+    ],
+    [
+      "TRS-156",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-76",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-156",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-156-1; AC-PAY-156-2; AC-PAY-156-3",
+      "In Review"
+    ],
+    [
+      "TRS-157",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-77",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-157",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-157-1; AC-PAY-157-2; AC-PAY-157-3",
+      "In Review"
+    ],
+    [
+      "TRS-158",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-77",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-158",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-158-1; AC-PAY-158-2; AC-PAY-158-3",
+      "In Review"
+    ],
+    [
+      "TRS-159",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-78",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-159",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-159-1; AC-PAY-159-2; AC-PAY-159-3",
+      "In Review"
+    ],
+    [
+      "TRS-160",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-79; BR-80",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-160",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-160-1; AC-PAY-160-2; AC-PAY-160-3",
+      "In Review"
+    ],
+    [
+      "TRS-161",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-73; BR-80",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-161",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-161-1; AC-PAY-161-2; AC-PAY-161-3",
+      "In Review"
+    ],
+    [
+      "TRS-162",
+      "OBJ-03; OBJ-06; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-43",
+      "BR-80",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-162",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-64",
+      "API-24",
+      "AC-PAY-162-1; AC-PAY-162-2; AC-PAY-162-3",
+      "In Review"
+    ],
+    [
+      "TRS-163",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-44",
+      "BR-81; BR-85",
+      "Không có US nguồn",
+      "UC-27",
+      "UR-PAY-003",
+      "FR-HRM-163",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-61",
+      "API-21",
+      "AC-PAY-163-1; AC-PAY-163-2; AC-PAY-163-3",
+      "In Review"
+    ],
+    [
+      "TRS-164",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-44",
+      "BR-82; BR-83",
+      "Không có US nguồn",
+      "UC-27",
+      "UR-PAY-003",
+      "FR-HRM-164",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-61",
+      "API-22",
+      "AC-PAY-164-1; AC-PAY-164-2; AC-PAY-164-3",
+      "In Review"
+    ],
+    [
+      "TRS-165",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-44",
+      "BR-83",
+      "Không có US nguồn",
+      "UC-27",
+      "UR-PAY-003",
+      "FR-HRM-165",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-63",
+      "API-22",
+      "AC-PAY-165-1; AC-PAY-165-2; AC-PAY-165-3",
+      "In Review"
+    ],
+    [
+      "TRS-166",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-44",
+      "BR-82; BR-84",
+      "Không có US nguồn",
+      "UC-28",
+      "UR-PAY-004",
+      "FR-HRM-166",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-62",
+      "API-23",
+      "AC-PAY-166-1; AC-PAY-166-2; AC-PAY-166-3",
+      "In Review"
+    ],
+    [
+      "TRS-167",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-44",
+      "BR-84",
+      "Không có US nguồn",
+      "UC-28",
+      "UR-PAY-004",
+      "FR-HRM-167",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-63",
+      "API-23",
+      "AC-PAY-167-1; AC-PAY-167-2; AC-PAY-167-3",
+      "In Review"
+    ],
+    [
+      "TRS-168",
+      "OBJ-07; OBJ-08; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-44",
+      "BR-82; BR-86",
+      "Không có US nguồn",
+      "UC-28",
+      "UR-PAY-004",
+      "FR-HRM-168",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-64",
+      "API-24",
+      "AC-PAY-168-1; AC-PAY-168-2; AC-PAY-168-3",
+      "In Review"
+    ],
+    [
+      "TRS-169",
+      "OBJ-06; OBJ-07; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-45",
+      "BR-83; BR-86",
+      "Không có US nguồn",
+      "UC-28",
+      "UR-PAY-004",
+      "FR-HRM-169",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-64",
+      "API-24",
+      "AC-PAY-169-1; AC-PAY-169-2; AC-PAY-169-3",
+      "In Review"
+    ],
+    [
+      "TRS-170",
+      "OBJ-06; OBJ-07; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-45",
+      "BR-81; BR-83; BR-86",
+      "Không có US nguồn",
+      "UC-27",
+      "UR-PAY-003",
+      "FR-HRM-170",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-61",
+      "API-21",
+      "AC-PAY-170-1; AC-PAY-170-2; AC-PAY-170-3",
+      "In Review"
+    ],
+    [
+      "TRS-171",
+      "OBJ-06; OBJ-07; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-45",
+      "BR-85",
+      "Không có US nguồn",
+      "UC-26",
+      "UR-PAY-002",
+      "FR-HRM-171",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-60",
+      "API-20",
+      "AC-PAY-171-1; AC-PAY-171-2; AC-PAY-171-3",
+      "In Review"
+    ],
+    [
+      "TRS-172",
+      "OBJ-06; OBJ-07; OBJ-10",
+      "SOP mới cần CHRO/CFO ban hành; không gán mã SOP nguồn",
+      "BRQ-45",
+      "BR-71; BR-85",
+      "Không có US nguồn",
+      "UC-28",
+      "UR-PAY-004",
+      "FR-HRM-172",
+      "NFR-PAY-001; NFR-PAY-002; NFR-PAY-003; NFR-PAY-004; NFR-PAY-005; NFR-PAY-006; NFR-PAY-007; NFR-PAY-008",
+      "UI-64",
+      "API-24",
+      "AC-PAY-172-1; AC-PAY-172-2; AC-PAY-172-3",
+      "In Review"
+    ]
+  ],
+  "rules": [
+    [
+      "BR-71",
+      "Một chế độ Payroll",
+      "Mỗi pháp nhân + nhóm lương + kỳ có đúng một chế độ phát hành INTERNAL hoặc EXTERNAL. Lô/chủ xử lý đã tồn tại khóa chế độ; chuyển đổi cần CR và đối soát.",
+      "DEC-57"
+    ],
+    [
+      "BR-72",
+      "Snapshot đầu vào",
+      "Chỉ dùng công/nghỉ/OT đã chốt và hồ sơ được xác nhận. Snapshot lưu nguồn, phiên bản và phạm vi bất biến; thay đầu vào tạo revision.",
+      "DEC-58"
+    ],
+    [
+      "BR-73",
+      "Tiền và làm tròn",
+      "Tiền được quản lý bằng VND và làm tròn từng thành phần đến một đồng theo HALF_UP; tổng bằng tổng các thành phần đã làm tròn. Giới hạn bồi thường phải làm tròn xuống để không vượt trần được phép. Kết quả phải tái lập được từ cùng dữ liệu và chính sách.",
+      "DEC-65"
+    ],
+    [
+      "BR-74",
+      "Lương theo công",
+      "Lương thường bằng tổng lương tháng từng đoạn × phút được hưởng của đoạn / phút lịch chuẩn toàn kỳ. Ngày lễ/nghỉ hưởng lương thuộc paidMinutes theo nguồn đã duyệt; OT không nằm trong paidMinutes.",
+      "DEC-59"
+    ],
+    [
+      "BR-75",
+      "Khoản thu nhập",
+      "Phụ cấp/thưởng mặc định đầu vào phải có phân loại; MVP hỗ trợ khoản chịu thuế và hoàn chi có chứng từ. Không tự miễn thuế theo tên khoản hoặc tự cộng tiền từ kết quả công việc.",
+      "DEC-60"
+    ],
+    [
+      "BR-76",
+      "Làm thêm",
+      "Tiền OT dựa trên cơ sở lương OT được duyệt, thời lượng và hệ số theo loại ngày. Phần lương ngày lễ trong lương thường không cộng hai lần. OT đêm và OT nhiều đoạn lương bị chặn trong MVP.",
+      "DEC-61"
+    ],
+    [
+      "BR-77",
+      "Bảo hiểm",
+      "Cơ sở, điều kiện tham gia, vùng và ngoại lệ cần được C&B xác nhận trước tính. Áp trần/tỷ lệ riêng từng quỹ theo tháng hiệu lực. Phần doanh nghiệp tách khỏi net của người lao động.",
+      "DEC-62"
+    ],
+    [
+      "BR-78",
+      "Thuế tháng",
+      "PIT tháng của đối tượng trong phạm vi dựa trên khoản chịu thuế, BH NLĐ, giảm trừ đã duyệt và biểu lũy tiến hiệu lực tại ngày chi trả. Không thay quyết toán năm.",
+      "DEC-63"
+    ],
+    [
+      "BR-79",
+      "Khấu trừ hợp pháp",
+      "Chỉ trừ loại có căn cứ và ủy quyền. Bồi thường cần cơ sở tiền lương đủ điều kiện trước BH/PIT được xác nhận riêng, không tự lấy gross gồm thưởng/hoàn chi. Giới hạn30% của cơ sở sau BH/PIT làm tròn xuống. Tạm ứng xử lý riêng. Không tạo phạt tiền/cắt lương thay kỷ luật hoặc do trễ task.",
+      "DEC-64"
+    ],
+    [
+      "BR-80",
+      "Lỗi chặn",
+      "Thiếu đầu vào bắt buộc, ngoài phạm vi, net âm hoặc một dòng lỗi làm kỳ chưa đủ điều kiện trình. Không đổi thiếu thành0, không tổng hợp bỏ qua dòng lỗi.",
+      "DEC-56"
+    ],
+    [
+      "BR-81",
+      "Phân tách người lập/duyệt",
+      "Xác định người thao tác theo danh tính đã xác thực. Cùng một người giữ hai vai trò vẫn không được tự duyệt. Quyết định duyệt phải gắn đúng phiên bản bảng lương và căn cứ đã được người duyệt kiểm tra.",
+      "DEC-66"
+    ],
+    [
+      "BR-82",
+      "Bất biến sau duyệt",
+      "Bảng lương đã trình, đã duyệt hoặc đã công bố không được sửa trực tiếp. Mọi thay đổi tạo phiên bản mới và không được dùng phê duyệt cũ để phát hành bản mới.",
+      "DEC-68"
+    ],
+    [
+      "BR-83",
+      "Công bố và riêng tư",
+      "Chỉ phiếu đã công bố mới đến nhân viên; nhân viên chỉ xem mình. Quản lý thông thường không có quyền xem lương cấp dưới. Công bố không phải lệnh chi tiền.",
+      "DEC-67"
+    ],
+    [
+      "BR-84",
+      "Điều chỉnh có lịch sử",
+      "Bản cũ vẫn hiện hành đến khi bản mới được duyệt/công bố thành công. Nếu đã thanh toán, chỉ xử lý chênh lệch theo quy trình được duyệt, không trả lại toàn net.",
+      "DEC-68"
+    ],
+    [
+      "BR-85",
+      "Giao dịch lặp và đồng thời",
+      "Lặp lại cùng một yêu cầu với nội dung không đổi chỉ tạo một kết quả nghiệp vụ. Nội dung hoặc phiên bản đã thay đổi phải được đối soát trước xử lý. Công bố bản mới và thay bản hiện hành phải cùng thành công; không để hai phiếu cùng hiện hành trong một phạm vi.",
+      "DEC-69"
+    ],
+    [
+      "BR-86",
+      "Quyền, audit và lưu trữ",
+      "Quyền xem và xử lý lương tách khỏi quyền quản trị kỹ thuật; xuất dữ liệu phải có phạm vi và mục đích. Nhật ký xác định người, thao tác, thời điểm và đối tượng thay đổi, tránh sao chép toàn bộ dữ liệu lương nhạy cảm. Lịch lưu giữ do DPO và Pháp chế xác nhận; chưa tự đặt số năm.",
+      "DEC-70"
+    ]
+  ],
+  "decisions": [
+    [
+      56,
+      "Phạm vi MVP",
+      "Bổ sung M26 cho lương gross tháng bằng VND, công dân Việt Nam, cá nhân cư trú, HĐLĐ từ3 tháng. Ngoài phạm vi bị chặn; hỗ trợ thêm phải có CR.",
+      "Yêu cầu người dùng; giả định BA được phép dùng cho bản vá",
+      "CHRO; CFO",
+      "PAY-AS01"
+    ],
+    [
+      57,
+      "Hai chế độ Payroll",
+      "M25 giữ tích hợp ngoài; M26 tính nội bộ. Một pháp nhân/nhóm/kỳ chỉ dùng một chế độ phát hành.",
+      "Giả định BA cho kiểm soát trùng",
+      "CFO; CIO",
+      "PAY-AS02"
+    ],
+    [
+      58,
+      "Nguồn công và lịch kỳ",
+      "Dùng snapshot công đã chốt; kỳ theo tháng lịch, múi giờ Asia/Ho_Chi_Minh. Ngày chi trả là trường bắt buộc riêng, không suy từ kỳ. Demo ngày25 không phải cam kết trả lương.",
+      "Giả định BA; luật xác định thời điểm PIT",
+      "CHRO; C&B; CFO",
+      "PAY-AS03"
+    ],
+    [
+      59,
+      "Phân bổ lương tháng",
+      "Tính theo phút được hưởng / phút lịch chuẩn toàn kỳ, có phân đoạn lương; không cố định26 ngày. Mẫu22 ngày ×8 giờ chỉ dùng dữ liệu giả.",
+      "Giả định chính sách doanh nghiệp; cần đối chiếu HĐLĐ/thỏa ước",
+      "CHRO; CFO; Pháp chế",
+      "PAY-AS04"
+    ],
+    [
+      60,
+      "Khoản cộng và hoàn chi",
+      "MVP nhận phụ cấp/thưởng chịu thuế; hoàn chi phải có chứng từ và phân loại duyệt. Catalog miễn thuế khác sẽ triển khai sau xác nhận.",
+      "Giả định phạm vi; phân loại thuế cần chứng cứ",
+      "C&B; CFO; Pháp chế",
+      "PAY-AS05"
+    ],
+    [
+      61,
+      "OT",
+      "Hỗ trợ OT ban ngày với hệ số tối thiểu luật; dùng cơ sở lương OT đã phê duyệt. OT đêm và OT qua nhiều đoạn lương tạm chặn.",
+      "Bộ luật Lao động Điều98; NĐ145 Điều55; giới hạn MVP",
+      "CHRO; C&B; Pháp chế",
+      "PAY-AS06"
+    ],
+    [
+      62,
+      "Hồ sơ bảo hiểm",
+      "Mỗi hồ sơ có cơ sở, vùng, điều kiện tham gia và căn cứ ngoại lệ. Demo dùng tỷ lệ chuẩn; ưu đãi và trường hợp đặc biệt cần chính sách riêng.",
+      "Luật BHXH/BHYT/Việc làm và các nghị định tại Legal_Evidence",
+      "C&B; CFO; Pháp chế",
+      "PAY-AS07"
+    ],
+    [
+      63,
+      "Khấu trừ PIT",
+      "Áp biểu và giảm trừ theo ngày trả, OT theo phiên bản pháp lý. Người phụ thuộc cần hồ sơ xác nhận. Không quyết toán năm hoặc net-to-gross.",
+      "112/VBHN-VPQH Điều8→10,29; NĐ253 Điều26",
+      "CFO; Pháp chế",
+      "PAY-AS08"
+    ],
+    [
+      64,
+      "Tạm ứng và bồi thường",
+      "Hoàn tạm ứng có căn cứ. Bồi thường cần cơ sở tiền lương đủ điều kiện và xác nhận riêng, giới hạn30% sau BH/PIT làm tròn xuống. UI chưa có nhập bồi thường, engine kiểm soát có điều kiện. Khoản khấu trừ khác tắt mặc định. Không tạo phạt từ vi phạm nhiệm vụ.",
+      "BLLĐ Điều90,102,104,127 và giả định kiểm soát MVP",
+      "CHRO; CFO; Pháp chế",
+      "PAY-AS09"
+    ],
+    [
+      65,
+      "Làm tròn",
+      "Dùng HALF_UP đến 1 VND từng thành phần; cộng tổng sau làm tròn. Chính sách này cần CFO chấp nhận trước vận hành.",
+      "Giả định BA về kỹ thuật tính, không coi là tỷ lệ pháp luật",
+      "CFO",
+      "PAY-AS10"
+    ],
+    [
+      66,
+      "Người duyệt",
+      "C&B lập và trình; CFO hoặc người được ủy quyền hợp lệ độc lập duyệt; cùng danh tính không tự duyệt. Demo dùng persona Executive.",
+      "Giả định BA về thẩm quyền; không giả mạo ủy quyền",
+      "CFO; CHRO",
+      "PAY-AS11"
+    ],
+    [
+      67,
+      "Công bố",
+      "C&B công bố sau duyệt; nhân viên xem phiếu mình sau xác thực tăng cường. Công bố không ghi Paid và không gọi ngân hàng.",
+      "Giả định BA; quyền riêng tư và bảng kê lương",
+      "CFO; DPO; CISO",
+      "PAY-AS12"
+    ],
+    [
+      68,
+      "Điều chỉnh",
+      "Tạo revision mới với lý do, giữ bản cũ hiện hành đến khi công bố mới. Thanh toán chênh lệch sau thực trả nằm trong quy trình riêng.",
+      "Giả định BA về kiểm soát tài chính",
+      "CFO; C&B",
+      "PAY-AS13"
+    ],
+    [
+      69,
+      "Hợp đồng API",
+      "Server sở hữu xác thực, giao dịch và idempotency; engine là thư viện tính thuần. Prototype local không chứng minh backend.",
+      "Giả định thiết kế hệ thống cần CIO xác nhận",
+      "CIO; CISO",
+      "PAY-AS14"
+    ],
+    [
+      70,
+      "Quyền và lưu trữ",
+      "Tách C&B/checker/employee/admin; giữ audit có kiểm soát; lịch lưu trữ và hạn chế truy cập do DPO/Pháp chế xác nhận trước production.",
+      "Giả định triển khai bổ sung; kế thừa DEC-22 nhưng cần phân loại hồ sơ lương",
+      "DPO; CISO; Pháp chế",
+      "PAY-AS15"
+    ],
+    [
+      71,
+      "Thí điểm và chuyển đổi",
+      "Chạy song song tối thiểu2 kỳ liên tiếp là giả định đề xuất, đối soát từng khoản và mọi ngoại lệ trước chọn nguồn phát hành. Không đồng nghĩa trả tiền hai lần.",
+      "Giả định BA về nghiệm thu",
+      "CFO; CHRO; CIO; QA",
+      "PAY-AS16"
+    ]
+  ],
+  "nfr": [
+    [
+      "NFR-PAY-001",
+      "Tính đúng",
+      "Mọi bộ golden fixture đã duyệt phải khớp đến 1 VND cho từng thành phần và tổng; sai 1 VND là fail; fixture biên bậc thuế, trần BH, phân đoạn và làm tròn.",
+      "Chạy unit/integration độc lập với kết quả kế toán đã kiểm tra",
+      "CFO; QA",
+      "Must"
+    ],
+    [
+      "NFR-PAY-002",
+      "Tái lập",
+      "Cùng snapshot + policy + engine version phải cho cùng số tiền và canonical input; không phụ thuộc locale, timezone hệ điều hành hoặc thứ tự keyJSON.",
+      "Lặp trên 2 môi trường runtime và tái lập kỳ lịch sử",
+      "CIO; QA",
+      "Must"
+    ],
+    [
+      "NFR-PAY-003",
+      "Bảo mật",
+      "Mọi đọc/ghi/xuất kiểm tra quyền tại server; nhân viên chỉ xemphiếu mình; dữ liệu lương không xuất hiện trong log phổ thông hoặc thông báo ngoài.",
+      "Test API truy cập chéo, role/cross-tenant và kiểm log",
+      "CISO; DPO",
+      "Must"
+    ],
+    [
+      "NFR-PAY-004",
+      "Toàn vẹn giao dịch",
+      "100 request lặp đồng thời cùng khóa chỉ có1 kết quả nghiệp vụ; crash sau commit không tạo phiên bản phát hành thứhai.",
+      "Integration test có fault injection và concurrency",
+      "CIO; QA",
+      "Must"
+    ],
+    [
+      "NFR-PAY-005",
+      "Khả năng kiểm tra",
+      "Mỗi khoản tiền có nhãn, công thức, nguồn và phiên bản; phiếu hiển thị kỳ, nguồn và trạng thái. Không kết luận thành công khi có dòng lỗi.",
+      "QA so với fixture và walkthrough C&B",
+      "CFO; QA",
+      "Must"
+    ],
+    [
+      "NFR-PAY-006",
+      "Hiệu năng đề xuất",
+      "Batch5000 người mục tiêu hoàn tất<=120giây,1job/mỗi phạm vi;API tạojob p95<=2giây trên môi trường/cấu hình đượcCIO chốt. Chưabenchmark; ngưỡng là giả định, không ghi đạt.",
+      "Loadtest sau thiết kếDB/queue trên bộ dữ liệu đại diện",
+      "CIO; QA",
+      "Should"
+    ],
+    [
+      "NFR-PAY-007",
+      "Web responsive",
+      "Nghiệp vụ chính dùng được ở chiều rộng360,768,1440CSSpx; bảng lớn cuộn trong vùng, nút quan trọng có tên truy cập; điều hướng bàn phím không mắc kẹt.",
+      "KiểmChrome/Edge desktop vàSafari/Chrome mobile trên thiết bị thật",
+      "Product Owner; QA",
+      "Must"
+    ],
+    [
+      "NFR-PAY-008",
+      "Khôi phục và audit",
+      "Khôi phục phải giữ snapshot/chính sách/phê duyệt và một bản hiện hành; RPO/RTO cùng lịch lưu giữ kế thừa NFR đã duyệt hoặc cần chủhệ thống xác nhận, không suy từlocalStorage.",
+      "Restoretest, đối soátmanifest và diễn tập rollback trước production",
+      "CIO; DPO; QA",
+      "Must"
+    ]
+  ],
+  "ui": [
+    [
+      "UI-57",
+      "Chính sách tính lương",
+      "payroll-policy",
+      "HR/C&B",
+      "Phiên bản, hiệu lực, biểu thuế, tỷ lệ/quỹ, nguồn, trạng thái pháp lý",
+      "FR-HRM-151"
+    ],
+    [
+      "UI-58",
+      "Hồ sơ lương",
+      "salary-profiles",
+      "HR/C&B",
+      "Lương tháng, cơ sở OT/BH, vùng, phụ thuộc, hiệu lực, căn cứ",
+      "FR-HRM-150"
+    ],
+    [
+      "UI-59",
+      "Khởi tạo kỳ lương",
+      "payroll-internal",
+      "HR/C&B",
+      "Pháp nhân, nhóm, tháng, ngàytrả, chế độ, snapshot",
+      "FR-HRM-149; FR-HRM-152"
+    ],
+    [
+      "UI-60",
+      "Kết quả và giải thích",
+      "payroll-internal",
+      "HR/C&B; checker",
+      "Dòng nhân viên, tổng gross/net, lỗi, BH, bậcthuế, công thức",
+      "FR-HRM-153→161; FR-HRM-171 (hợp đồng backend, Design only)"
+    ],
+    [
+      "UI-61",
+      "Trình, duyệt và công bố",
+      "payroll-internal",
+      "HR/C&B; Executive demo",
+      "Revision, người lập, quyếtđịnh, lýdo, côngbố",
+      "FR-HRM-163; FR-HRM-164; FR-HRM-170"
+    ],
+    [
+      "UI-62",
+      "Điều chỉnh kỳ",
+      "payroll-internal",
+      "HR/C&B",
+      "Lýdo, bảncũ/bảnmới, chênhlệch, lịch sử",
+      "FR-HRM-166"
+    ],
+    [
+      "UI-63",
+      "Phiếu lương nội bộ",
+      "payslip",
+      "Nhân viên",
+      "Mởrộng UI-49, chọnkỳ, bảnhiệnhành, breakdown, lịch sử đượcphép",
+      "FR-HRM-165; FR-HRM-167"
+    ],
+    [
+      "UI-64",
+      "Đối soát và xuất",
+      "payroll-internal",
+      "HR/C&B",
+      "Tổngkiểmsoát, lỗi, revision, CSV, nguồn",
+      "FR-HRM-162; FR-HRM-168; FR-HRM-169; FR-HRM-172"
+    ]
+  ],
+  "api": [
+    [
+      "API-17",
+      "Chính sách",
+      "GET/POST /v1/payroll/policies; GET /v1/payroll/policies/{policyId}/versions/{version}",
+      "payroll.policy.read/write/approve",
+      "PolicyVersion",
+      "FR-HRM-151"
+    ],
+    [
+      "API-18",
+      "Hồ sơ lương",
+      "GET/POST /v1/payroll/salary-profiles; GET /v1/payroll/salary-profiles/{profileId}",
+      "payroll.profile.read/write",
+      "SalaryProfile",
+      "FR-HRM-150"
+    ],
+    [
+      "API-19",
+      "Kỳ và snapshot",
+      "POST /v1/payroll/runs; GET /v1/payroll/runs/{runId}; POST /v1/payroll/runs/{runId}/snapshots",
+      "payroll.run.prepare",
+      "PayrollRun; Snapshot",
+      "FR-HRM-149; FR-HRM-152"
+    ],
+    [
+      "API-20",
+      "Tính và truy vấnjob",
+      "POST /v1/payroll/runs/{runId}/calculations; GET /v1/payroll/jobs/{jobId}",
+      "payroll.run.calculate",
+      "Job; CalculationResult",
+      "FR-HRM-153→161; FR-HRM-171"
+    ],
+    [
+      "API-21",
+      "Quyết định",
+      "POST /v1/payroll/runs/{runId}/decisions",
+      "payroll.run.submit/approve/return",
+      "DecisionRequest; Approval",
+      "FR-HRM-163; FR-HRM-170"
+    ],
+    [
+      "API-22",
+      "Công bố và phiếu",
+      "POST /v1/payroll/runs/{runId}/publications; GET /v1/me/payslips; GET /v1/me/payslips/{publicationId}",
+      "payroll.run.publish; payslip.self.read",
+      "Publication; Payslip",
+      "FR-HRM-164; FR-HRM-165"
+    ],
+    [
+      "API-23",
+      "Điều chỉnh và thắc mắc",
+      "POST /v1/payroll/runs/{runId}/revisions; POST /v1/me/payslips/{publicationId}/queries",
+      "payroll.run.adjust; payslip.self.query",
+      "Revision; Query",
+      "FR-HRM-166; FR-HRM-167"
+    ],
+    [
+      "API-24",
+      "Đối soát và xuất",
+      "GET /v1/payroll/runs/{runId}/reconciliation; POST /v1/payroll/runs/{runId}/exports",
+      "payroll.run.reconcile/export",
+      "Reconciliation; ExportManifest",
+      "FR-HRM-162; FR-HRM-168; FR-HRM-169; FR-HRM-172"
+    ]
+  ],
+  "entities": [
+    [
+      "DATA-60",
+      "payroll_scope",
+      "Pháp nhân, nhóm lương, tháng, chế độ, current_run_id, version",
+      "UNIQUE(legal_entity_id,pay_group_id,period); INTERNAL/EXTERNAL",
+      "BR-71"
+    ],
+    [
+      "DATA-61",
+      "salary_profile",
+      "employee_id, version, effective_from/to, monthly_salary, insurance/OT bases, region, references",
+      "Không chồng hiệu lực; bảnđã snapshot bất biến",
+      "BR-72; BR-74"
+    ],
+    [
+      "DATA-62",
+      "payroll_policy_version",
+      "policy_id, version, effective dates, paramsJSON, sources, approval_status, checksum",
+      "UNIQUE(policy_id,version); append-only sau dùng",
+      "BR-73; BR-76→78"
+    ],
+    [
+      "DATA-63",
+      "payroll_run",
+      "run_id, scope_id, revision, state, policy_id/version, insurance_month, payment_date, maker_id, row_version",
+      "UNIQUE(scope_id,revision); period thuộc scope, insurance_month và payment_date được khai báo riêng; phải khớp snapshot và chính sách hiệu lực",
+      "BR-71; BR-81"
+    ],
+    [
+      "DATA-64",
+      "payroll_snapshot",
+      "run_id, source_snapshot_ref, source_version, canonical_inputs, input_hash, created_at",
+      "Một snapshot đã chốt/revision; chỉ nguồn đãduyệt",
+      "BR-72"
+    ],
+    [
+      "DATA-65",
+      "payroll_employee_result",
+      "run_id, employee_id, amountsJSON, input_hash, engine_version, errors",
+      "UNIQUE(run_id,employee_id); integerVND; không lỗi vẫn giữversion",
+      "BR-73; BR-80"
+    ],
+    [
+      "DATA-66",
+      "payroll_component",
+      "result_id, component_code, amount, formula, source_ref, tax_treatment",
+      "Khoảncộng/trừ cóphânloại; amountnumeric(20,0)",
+      "BR-75→79"
+    ],
+    [
+      "DATA-67",
+      "payroll_decision",
+      "run_id, revision, action, actor_id, reviewed_hash, reason, decided_at",
+      "Actor khácmaker khiApprove; hashkhớp",
+      "BR-81"
+    ],
+    [
+      "DATA-68",
+      "payslip_publication",
+      "run_id, employee_id, publication_version, published_at, supersedes_id, current",
+      "Một bảnhiệnhành/phạmvi+nhânviên; kiểmownership",
+      "BR-82; BR-83"
+    ],
+    [
+      "DATA-69",
+      "payroll_revision_link",
+      "old_run_id, new_run_id, reason, deltaJSON, payment_handling_ref",
+      "Không sửa oldrun; delta không tự chuyển tiền",
+      "BR-84"
+    ],
+    [
+      "DATA-70",
+      "payroll_operation_record",
+      "actor, action, object_id, payload_hash, idempotency_key, status, export_manifest",
+      "Khóa idempotency gắn actor/scope/operation; không logfullsalary",
+      "BR-85; BR-86"
+    ]
+  ],
+  "gates": [
+    [
+      "PAY-G01",
+      "CHRO; CFO",
+      "Xác nhận phạm vi, lịch công, cách phân bổ lương, danh mục thu nhập và thẩm quyền",
+      "Trước thiết kếchi tiết/tíchhợp dữ liệu thật",
+      "DEC-56→60; DEC-64→68",
+      "Chưa xác nhận"
+    ],
+    [
+      "PAY-G02",
+      "Pháp chế; CFO; C&B",
+      "Ký xác nhận bộ chính sách pháp lý theo ngày chi trả/thángBH và hồ sơ đối tượng thực tế",
+      "Trước tínhlương thật",
+      "DEC-61→64; L01→L14",
+      "Chưa xác nhận"
+    ],
+    [
+      "PAY-G03",
+      "CIO; CISO; DPO",
+      "API, DB, SSO/MFA, quyền, mã hóa, audit, backup, lưu giữ và xử lý yêu cầu dữ liệu",
+      "Trước pilot có dữliệu thật",
+      "API-17→24; NFR-PAY-003/004/008",
+      "Chưa triển khai backend"
+    ],
+    [
+      "PAY-G04",
+      "C&B; QA",
+      "Golden fixtures được kế toán kiểm tra; testbiên và sai dữliệu; E2E trênbackend",
+      "Trước UAT",
+      "AC-PAY-*; TC-PAY-*",
+      "Unit/prototype không thay UAT"
+    ],
+    [
+      "PAY-G05",
+      "CFO; C&B",
+      "Đối soát song song2kỳ đềxuất; mọi sai lệch có giải trình; một nguồn phát hành",
+      "Trước go-live",
+      "DEC-71; FR-HRM-172",
+      "Cần quyết định sốkỳ/chênhlệch chấpnhận"
+    ],
+    [
+      "PAY-G06",
+      "QA; Product Owner",
+      "Dùng thật trên Chrome/Edge/Safari và điệnthoại; kiểm bànphím, download, bộnhớ, quyền",
+      "Trước nghiệmthu UX",
+      "NFR-PAY-007",
+      "Cần kiểm thiếtbị/trìnhduyệt"
+    ],
+    [
+      "PAY-G07",
+      "CFO; Treasury",
+      "Quy trình lệnhchi, file ngân hàng, đối soát thực trả, chênhlệch sau điều chỉnh",
+      "Trước sửdụng để chi tiền",
+      "FR-HRM-166/169",
+      "Ngoài MVP; chưa có lệnhchi"
+    ],
+    [
+      "PAY-G08",
+      "CCB; QA Lead",
+      "SOP Payroll mới, gánUR/US khi cónguồn, cậpnhậtRTM/baseline và lưu bằngchứng ký",
+      "Trước baseline mới",
+      "CR-016→019; OI-16/OI-25 kếthừa",
+      "Chưa phê duyệt baseline"
+    ]
+  ],
+  "cr": [
+    [
+      "CR-016",
+      "High",
+      "Mở rộng phạm vi M26 và hai chế độ Payroll",
+      "BRD§3; DEC-44/51; BRQ-43→45; M26; BR-71→86",
+      "BRD: mục tiêu/phạm vi/owner/quy tắc. SRS: chức năng/UC. Test: xung đột INTERNAL/EXTERNAL.",
+      "CHRO; CFO; CCB",
+      "In Review"
+    ],
+    [
+      "CR-017",
+      "Critical",
+      "Engine tính tiền, thuế và bảo hiểm có phiên bản",
+      "FR-HRM-150→162; DEC-58→65; API-17→20; DATA-61→66",
+      "BRD: chính sách giả định. SRS: công thức/điều kiện/lỗi. Test: golden, biên, hiệu lực, đối tượng ngoài phạm vi.",
+      "CFO; Pháp chế; C&B; QA",
+      "In Review"
+    ],
+    [
+      "CR-018",
+      "High",
+      "Phê duyệt, công bố, điều chỉnh và bảo mật lương",
+      "FR-HRM-163→170; UI-49/61→64; API-21→24; DATA-67→70",
+      "BRD: thẩmquyền/quyềnriêngtư. SRS: state/RBAC/audit. Test: tựduyệt,truycậpchéo,revision,CSV.",
+      "CFO; DPO; CISO; CIO",
+      "In Review"
+    ],
+    [
+      "CR-019",
+      "High",
+      "Tích hợp, chuyển đổi, kiểm thử và hướng dẫn khách hàng",
+      "FR-HRM-171/172; NFR-PAY-*; RTM; SOP; OI-16/OI-25",
+      "BRD: lộtrình. SRS: API/DB/queue/idempotency. Test: backend,E2E,load,restore,UAT.",
+      "CIO; QA; CHRO; CCB",
+      "In Review"
+    ]
+  ],
+  "changes": [
+    [
+      "PATCH-01",
+      "HRM_Requirements_Register_V1.3_InReview.xlsx",
+      "Decision_Log; DEC-44; Quyết định",
+      "Trong phạm vi bản ứng viên mở rộng: M20 chấm công và ca; M21 nghỉ và yêu cầu thời gian; M22 công việc và bàn giao; M23 dự án và nguồn lực; M24 phân bổ thời gian; M25 đối soát công và phiếu lương tích hợp. Tiếp tục ngoài phạm vi: engine tính lương, tính thuế/BHXH, quy trình kỷ luật lao động, quản lý vòng đời tài sản, HĐLĐ điện tử/chữ ký số bên ngoài, native mobile, GPS/sinh trắc/thiết bị chưa được duyệt, ERP tài chính dự án và phân tích dự báo đến hết V3.0. Checklist bàn giao tài sản và hiển thị phiếu lương không mở rộng sang quản lý tài sản hoặc tính lương. Giữ các loại trừ forced ranking và AI ra quyết định nhân sự tự động. CR-012→014 thay thế phần loại trừ chấm công/nghỉ trong quyết định lịch sử; không coi là xác nhận ngân sách hoặc phê duyệt chuyên môn.",
+      "Trong phạm vi bản ứng viên mở rộng có M20→M25 và bổ sung M26 tính lương nội bộ theo CR-016→019. M26 hỗ trợ gross tháng VND cho công dân Việt Nam, cá nhân cư trú, HĐLĐ từ3 tháng, sử dụng công đã chốt và chính sách có hiệu lực. M25 tiếp tục tích hợp Payroll ngoài; một pháp nhân/nhóm/kỳ chỉ có một nguồn phát hành. Tiếp tục ngoài MVP: net-to-gross, quyết toán năm, đối tượng ngoài phạm vi, OT đêm, thanh toán ngân hàng, xử lý lương sau nghỉ việc chưa có chính sách, native mobile, GPS/sinh trắc chưa duyệt, ERP tài chính dự án, quản lý tài sản đầy đủ, HĐLĐ điện tử và chữ ký số ngoài. Giữ loại trừ forced ranking và AI quyết định nhân sự tự động. Mọi mở rộng là In Review; chưa là phê duyệt chuyên môn hoặc ngân sách.",
+      "BRD1.4 chương3 phạm vi; SRS1.3§2.8 loại trừ; phần Decision Log",
+      "CR-016",
+      "Thay trong bản candidate mới; giữ nguyên lịch sử bản cũ"
+    ],
+    [
+      "PATCH-02",
+      "HRM_Requirements_Register_V1.3_InReview.xlsx",
+      "Decision_Log; DEC-51; Quyết định",
+      "Đưa M25 vào phạm vi bản ứng viên. HRM gửi công đã chốt và thông tin đã được duyệt; Payroll thực hiện tính lương. HRM tiếp nhận kết quả đối soát và phiếu lương đã phát hành để C&B công bố, nhân viên tra cứu/phản hồi. Giữ INT-03/API-03 cho hồ sơ/quyết định HR sang Payroll; bổ sung INT-15/API-15 cho công đã chốt và ACK đối soát, INT-16/API-16 cho phiếu lương trả về. Không có chức năng tính thuế, BHXH hoặc tự động trừ tiền phạt trong HRM.",
+      "M25 phục vụ chế độ EXTERNAL: gửi công đã chốt, nhận ACK và phiếu lương do Payroll ngoài duyệt. INT-03/API-03, INT-15/API-15 và INT-16/API-16 tiếp tục theo hợp đồng đã thống nhất. M26 phục vụ chế độ INTERNAL và là nơi tính lương/thuế/bảo hiểm trong phạm vi DEC-56→71. Quy tắc không sửa kết quả từ Payroll ngoài áp dụng cho M25. M26 điều chỉnh bằng revision và duyệt lại. Hai chế độ dùng khóa pháp nhân/nhóm/kỳ để tránh phát hành trùng. Không có tiền phạt tự động hoặc lệnh chuyển tiền trong prototype.",
+      "BRD phần tích hợp Payroll; SRS M25/UC-22; DEC-51",
+      "CR-016",
+      "Thay trong bản candidate mới; giữ nguyên lịch sử bản cũ"
+    ],
+    [
+      "PATCH-03",
+      "HRM_Requirements_Register_V1.3_InReview.xlsx",
+      "BRQ_Register; BRQ-39; Business Requirement Description",
+      "HR/C&B cần chuyển dữ liệu công đã kiểm tra và chốt sang Payroll, theo dõi kết quả đối soát; nhân viên cần tra cứu phiếu lương đã công bố từ Payroll và gửi phản hồi về sai lệch.",
+      "Ở chế độ EXTERNAL, HR/C&B chuyển công đã chốt sang Payroll ngoài và đối soát phản hồi; nhân viên tra cứu phiếu lương đã công bố từ nguồn đó. Ở chế độ INTERNAL, BRQ-43→45 và M26 chịu trách nhiệm tính và phát hành. Cả hai chế độ dùng cơ chế xem phiếu và thắc mắc chung, hiển thị nguồn/phiên bản, không trùng nguồn phát hành cho cùng phạm vi.",
+      "BRD BRQ-39; SRS M25/UC-22",
+      "CR-016",
+      "Thay trong bản candidate mới; giữ nguyên lịch sử bản cũ"
+    ],
+    [
+      "PATCH-04",
+      "HRM_Requirements_Register_V1.3_InReview.xlsx",
+      "BRQ_Register; BRQ-39; Business Rationale",
+      "Khép vòng dữ liệu công đến thông tin lương nhân viên, giảm sao chép thủ công mà vẫn giữ Payroll là hệ thống thực hiện tính lương.",
+      "Khép vòng công đến thông tin lương; giữ Payroll ngoài là chủ tính cho chế độ EXTERNAL. Nội bộ do M26 theo BRQ-43→45; mọi chế độ đều có kiểm soát nguồn, duyệt và lịch sử.",
+      "BRD BRQ-39 lý do nghiệp vụ",
+      "CR-016",
+      "Thay trong bản candidate mới; giữ nguyên lịch sử bản cũ"
+    ],
+    [
+      "PATCH-05",
+      "HRM_Requirements_Register_V1.3_InReview.xlsx",
+      "FR_Register; FR-HRM-141; Mô tả",
+      "Hệ thống phải cho nhân viên gửi thắc mắc theo phiếu/khoản mục đến C&B, theo dõi xử lý và liên kết phiếu thay thế từ nguồn Payroll nếu có.",
+      "Hệ thống tiếp nhận thắc mắc gắn nhân viên, nguồn, kỳ và phiên bản phiếu. Nếu nguồn EXTERNAL, C&B gửi xử lý về Payroll ngoài và chờ phiếu mới được duyệt. Nếu INTERNAL, liên kết FR-HRM-166/167 để tạo revision, tính và duyệt lại. Không sửa số tiền phiếu đã công bố trực tiếp.",
+      "SRS§5 FR-HRM-141; UC-22; UC-28",
+      "CR-018",
+      "Thay trong bản candidate mới; giữ nguyên lịch sử bản cũ"
+    ],
+    [
+      "PATCH-06",
+      "HRM_Requirements_Register_V1.3_InReview.xlsx",
+      "UI_Inventory; UI-49; Thành phần chính theo nguồn",
+      "Chọn kỳ; bản phát hành; xem/tải sau MFA; gửi thắc mắc",
+      "Chọn kỳ và nguồn INTERNAL/EXTERNAL; hiển thị bản hiện hành và lịch sử; xem/tải sau xác thực theo chính sách; gửi thắc mắc gắn đúng publication/revision. UI-63 là phần mở rộng nội bộ của route này.",
+      "SRS§9 UI-49; ma trậnRBAC/AC FR-HRM-140",
+      "CR-018",
+      "Thay trong bản candidate mới; giữ nguyên lịch sử bản cũ"
+    ],
+    [
+      "PATCH-07",
+      "BRD_HRM_System_V1.4_InReview.docx; SRS_HRM_System_V1.3_InReview.docx",
+      "Mọi mô tả phạm vi có câu HRM không tính lương/thuế/BHXH",
+      "Quy tắc toàn cục loại trừ engine trong bản1.4/1.3",
+      "M25 không tính lương ở chế độ EXTERNAL. M26 tính lương nội bộ trong phạm vi và điều kiện DEC-56→71; không tự phạt hoặc chuyển tiền. Các khoản từ Payroll ngoài vẫn chỉ được thay bằng phiên bản được nguồn duyệt.",
+      "Áp vào phần phạmvi, bối cảnh, M25, UC-22, ma trậnquyền, bảngtíchhợp và PC-14 của tài liệu prototype; ràsoát từng vịtrí trước merge",
+      "CR-016",
+      "Không thay bằng tìm/replace mù; chỉ điều chỉnh phát biểu phạmvi hiệnhành, giữ lịch sử"
+    ]
+  ],
+  "legal": {
+    "review_date": "2026-12-03",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "purpose": "Nghiên cứu pháp lý để thiết kế bản vá payroll; không phải phê duyệt vận hành",
+    "source_policy": "Chỉ căn cứ nguyên văn/metadata chính thức chính phủ; các bài tin chỉ dùng tìm nguồn gốc",
+    "sources": [
+      {
+        "id": "L01",
+        "document": "Luật Thuế thu nhập cá nhân 109/2025/QH15, hợp nhất tại 112/VBHN-VPQH (2026)",
+        "url": "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/6/23/112-vbhn-vpqh-1782181883642194244110.pdf",
+        "web_refs": [
+          "turn651481953view1",
+          "turn564057691view2",
+          "turn564057691view3",
+          "turn564057691view4",
+          "turn564057691view5",
+          "turn554734788view0",
+          "turn203927007view0",
+          "turn203927007view1",
+          "turn203927007view3"
+        ],
+        "read_status": "Đã đọc nguyên văn PDF hợp nhất gốc và kiểm tra ảnh trang6,7,15; URL CDN chính phủ truy cập thành công",
+        "effective": "Luật 109 hiệu lực 01/07/2026; nội dung lương/công của cá nhân cư trú áp dụng từ kỳ tính thuế 2026 theo Điều 29(2). VBHN không có hiệu lực độc lập."
+      },
+      {
+        "id": "L02",
+        "document": "Nghị quyết 110/2025/UBTVQH15",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/11/nq110cuaubtvqh.pdf",
+        "web_refs": [
+          "turn564057691view0",
+          "turn402431438view3"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 1",
+        "effective": "01/01/2026; áp dụng kỳ tính thuế 2026, Điều 2."
+      },
+      {
+        "id": "L03",
+        "document": "Nghị định 253/2026/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/253m-ndcp.signed.pdf",
+        "web_refs": [
+          "turn402431438view0",
+          "turn406893089view3",
+          "turn398801818view3",
+          "turn398801818view4",
+          "turn784160983view1",
+          "turn784160983view2",
+          "turn784160983view3"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh các trang 21, 35–40, 58–59 liên quan",
+        "effective": "01/07/2026; Điều 68 có quy tắc áp dụng từ kỳ tính thuế năm 2026 đối với lương/công của cá nhân cư trú."
+      },
+      {
+        "id": "L04",
+        "document": "Luật Bảo hiểm xã hội 41/2024/QH15",
+        "url": "https://congbao.chinhphu.vn/tai-ve-van-ban-so-41-2024-qh15-42576-51466?format=pdf#page=1",
+        "web_refs": [
+          "turn772488054view5",
+          "turn741430955view3",
+          "turn741430955view4",
+          "turn244426757view3"
+        ],
+        "read_status": "Đã đọc nguyên văn PDF Công báo",
+        "effective": "01/07/2025."
+      },
+      {
+        "id": "L05",
+        "document": "Nghị định 158/2025/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/158-ndcp.signed.pdf",
+        "web_refs": [
+          "turn867081710view5",
+          "turn528815115view5"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 6, Điều 7",
+        "effective": "01/07/2025."
+      },
+      {
+        "id": "L06",
+        "document": "Nghị định 161/2026/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/161-ndcp.signed.pdf",
+        "web_refs": [
+          "turn738636032view1",
+          "turn741430955view8"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 2",
+        "effective": "01/07/2026."
+      },
+      {
+        "id": "L07",
+        "document": "Luật Bảo hiểm y tế, hợp nhất tại 40/VBHN-VPQH ngày 16/03/2026",
+        "url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/31/minh-gui-mergecong-bao-so-172-ngay-31-03-47087signed-1774926218786452481435.pdf#page=27",
+        "web_refs": [
+          "turn391418724view0",
+          "turn803413793view0",
+          "turn719553146view0"
+        ],
+        "read_status": "Đã đọc nguyên văn PDF Công báo 172, Điều 14 ở trang 42–43; chuyển tiếp mức tham chiếu ở cuối luật",
+        "effective": "Các sửa đổi mức tham chiếu/căn cứ đóng theo Luật 51/2024/QH15 từ 01/07/2025; VBHN có cả sửa đổi Luật Phòng bệnh 114/2025 từ 01/07/2026. VBHN không có hiệu lực độc lập."
+      },
+      {
+        "id": "L08",
+        "document": "Nghị định 188/2025/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/188-ndcp.signed.pdf",
+        "web_refs": [
+          "turn741430955view2",
+          "turn528815115view3"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 7, Điều 6(1)",
+        "effective": "15/08/2025."
+      },
+      {
+        "id": "L09",
+        "document": "Luật Việc làm 74/2025/QH15",
+        "url": "https://congbao.chinhphu.vn/tai-ve-van-ban-so-74-2025-qh15-45562-57700?format=pdf#page=1",
+        "web_refs": [
+          "turn398801818view1",
+          "turn398801818view2"
+        ],
+        "read_status": "Đã đọc nguyên văn Công báo 967+968, Điều 33–34 trang 44–45",
+        "effective": "01/01/2026, Điều 54."
+      },
+      {
+        "id": "L10",
+        "document": "Nghị định 374/2025/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/374-1.signed.pdf",
+        "web_refs": [
+          "turn741430955view0",
+          "turn560947821view2"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 2, Điều 3",
+        "effective": "01/01/2026."
+      },
+      {
+        "id": "L11",
+        "document": "Nghị định 293/2025/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/11/293-cp.signed.pdf",
+        "web_refs": [
+          "turn741430955view1",
+          "turn560947821view0"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 2, Điều 3",
+        "effective": "01/01/2026; bộ tham số này chỉ dùng trong năm 2026."
+      },
+      {
+        "id": "L12",
+        "document": "Nghị định 58/2020/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/05/58.signed.pdf",
+        "web_refs": [
+          "turn528815115view0",
+          "turn410467409view4"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 2, Điều 4",
+        "effective": "15/07/2020; mức thông thường dùng cho mốc 03/12/2026. NĐ 424/2026 chưa có hiệu lực tại mốc này."
+      },
+      {
+        "id": "L13",
+        "document": "Bộ luật Lao động 45/2019/QH14, hợp nhất tại 18/VBHN-VPQH (2026)",
+        "url": "https://congbao.cdnchinhphu.vn/180507251028987904/2026/3/5/cong-bao-so-131-ngay-28-02-47030_1772690728_signed.pdf#page=22",
+        "web_refs": [
+          "turn244426757view0",
+          "turn803413793view1",
+          "turn803413793view3",
+          "turn803413793view4",
+          "turn803413793view5",
+          "turn719553146view1",
+          "turn719553146view2"
+        ],
+        "read_status": "Đã đọc nguyên văn Công báo 131; đồng thời đã xem bản luật ký gốc 2019",
+        "effective": "Bộ luật 2019 từ 01/01/2021. VBHN 18/2026 là bản đọc hợp nhất; không có hiệu lực độc lập."
+      },
+      {
+        "id": "L14",
+        "document": "Nghị định 145/2020/NĐ-CP",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/12/145.signed.pdf",
+        "web_refs": [
+          "turn528815115view1",
+          "turn391418724view1",
+          "turn784160983view4",
+          "turn784160983view5",
+          "turn784160983view6",
+          "turn391418724view2"
+        ],
+        "read_status": "Đã đọc bản ký gốc bằng ảnh trang 33–37, Điều 54–57",
+        "effective": "01/02/2021; cần Pháp chế kiểm tra lịch sử sửa đổi khi phê duyệt cấu hình production."
+      },
+      {
+        "id": "L15",
+        "document": "Nghị định 399/2026/NĐ-CP — cảnh báo phiên bản tương lai",
+        "url": "https://chinhphu.vn/?classid=1&docid=220166&pageid=27160&typegroupid=4",
+        "web_refs": [
+          "turn150698182view1"
+        ],
+        "read_status": "Đã đọc metadata chính thức: ban hành 02/11/2026, hiệu lực 01/01/2027. Chưa đọc/không đưa số liệu mới vào engine.",
+        "effective": "01/01/2027, chưa áp tại ngày review."
+      },
+      {
+        "id": "L16",
+        "document": "Nghị định 424/2026/NĐ-CP — cảnh báo phiên bản tương lai",
+        "url": "https://vanban.chinhphu.vn/?classid=1&docid=220428&orggroupid=2&pageid=27160",
+        "web_refs": [
+          "turn402431438view1"
+        ],
+        "read_status": "Đã đọc metadata chính thức: ban hành 27/11/2026, hiệu lực 01/02/2027. Chưa đọc/không đưa nội dung mới vào engine.",
+        "effective": "01/02/2027, chưa áp tại ngày review."
+      }
+    ],
+    "claims": [
+      {
+        "id": "PAY-LEG-001",
+        "title": "PIT: biểu lũy tiến 5 bậc",
+        "source_ids": [
+          "L01"
+        ],
+        "article": "Điều 9(2), Điều 29(2)",
+        "locator": "PDF112 trang7 (pageno6): Điều9; trang15 (pageno14): Điều29",
+        "statement": "Biểu tháng: đến 10 triệu: 5%; trên 10–30 triệu: 10%; trên 30–60 triệu: 20%; trên 60–100 triệu: 30%; trên 100 triệu: 35%.",
+        "values": {
+          "monthly_brackets_vnd": [
+            10000000,
+            30000000,
+            60000000,
+            100000000,
+            null
+          ],
+          "rates": [
+            0.05,
+            0.1,
+            0.2,
+            0.3,
+            0.35
+          ]
+        },
+        "effective": "Kỳ thuế năm 2026",
+        "scope_or_uncertainty": "Chỉ cá nhân cư trú. Không áp thuế suất cao nhất lên toàn bộ thu nhập.",
+        "implementation_recommendation": "Cộng thuế từng phần; lưu taxableIncome, mỗi phần và taxParameterVersion.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-002",
+        "title": "PIT: giảm trừ gia cảnh",
+        "source_ids": [
+          "L01",
+          "L02"
+        ],
+        "article": "Luật Điều 10; NQ Điều 1–2",
+        "locator": "NQ110 trang1; PDF112 trang7 (pageno6): Điều10",
+        "statement": "Bản thân 15,5 triệu/tháng; mỗi người phụ thuộc đủ điều kiện 6,2 triệu/tháng. Một người phụ thuộc chỉ được tính một lần cho một người nộp thuế.",
+        "values": {
+          "personal_monthly_vnd": 15500000,
+          "dependent_monthly_vnd": 6200000
+        },
+        "effective": "Từ kỳ thuế 2026",
+        "scope_or_uncertainty": "Phải có eligibility, đăng ký và khoảng thời gian áp dụng; đây không phải quyền giảm trừ dựa trên số người nhà tự khai chưa kiểm tra.",
+        "implementation_recommendation": "MVP dùng dependentCount đã HR/Tax xác minh; lưu chứng cứ/hiệu lực trong bản production.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-003",
+        "title": "PIT: nhận diện thời điểm thu nhập",
+        "source_ids": [
+          "L01",
+          "L03"
+        ],
+        "article": "Luật Điều 8(3); NĐ Điều 46",
+        "locator": "PDF112 trang6–7 (pageno5–6): Điều8; NĐ253 trang35–36",
+        "statement": "Thu nhập lương/công được xác định theo lúc chi trả hoặc nhận thu nhập; không suy ra từ tháng công.",
+        "values": {
+          "basis": "incomePaymentDate"
+        },
+        "effective": "Kỳ thuế 2026",
+        "scope_or_uncertainty": "Chi nhiều đợt hoặc nhiều kỳ công trong cùng tháng chi trả phải xét tổng thu nhập tháng. Payout sau chấm dứt HĐLĐ có cách khấu trừ riêng.",
+        "implementation_recommendation": "Tách workPeriod, insuranceMonth, incomePaymentDate. Nếu MVP chưa cộng dồn pay-month: chặn nhiều run cho cùng employer/employee/pay-month; không giảm trừ lặp.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-004",
+        "title": "PIT: cơ sở tính và khấu trừ",
+        "source_ids": [
+          "L01",
+          "L03"
+        ],
+        "article": "Luật Điều 8(1),(2); NĐ Điều 46 và Điều 50(1)",
+        "locator": "NĐ trang 35–36, 40",
+        "statement": "PIT lương cư trú tính trên thu nhập chịu thuế sau các khoản giảm trừ hợp lệ; khấu trừ theo thu nhập tính thuế tháng và biểu lũy tiến.",
+        "values": {
+          "formula": "max(0, taxableSalary - eligibleEmployeeInsurance - eligibleFamilyDeduction - otherLegallyEligibleDeductions)"
+        },
+        "effective": "2026",
+        "scope_or_uncertainty": "MVP HĐLĐ từ đủ 3 tháng đang còn quan hệ lao động tại thời điểm chi trả. Không mặc nhiên trừ phần bảo hiểm NSDLĐ.",
+        "implementation_recommendation": "Chỉ hỗ trợ khấu trừ BHXH/BHYT/BHTN NLĐ và gia cảnh trong MVP; hỗ trợ y tế/giáo dục/pension/charity phải tách rule đã thẩm định.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-005",
+        "title": "PIT: miễn thuế tiền OT và làm đêm",
+        "source_ids": [
+          "L01",
+          "L03"
+        ],
+        "article": "Luật Điều 4(8); NĐ Điều 26",
+        "locator": "NĐ253 trang 21",
+        "statement": "Tiền lương/công làm đêm, làm thêm giờ phù hợp pháp luật lao động được miễn; NSDLĐ lập bảng kê thời gian và tiền trả.",
+        "values": {
+          "tax_exemption_for_qualifying_ot": "full_qualifying_overtime_pay"
+        },
+        "effective": "Kỳ thuế lương/công cư trú 2026",
+        "scope_or_uncertainty": "Không sử dụng mặc định cơ chế cũ chỉ miễn phần chênh lệch OT. Điều kiện pháp lý phải được chứng minh; night OT chưa hỗ trợ phải chặn.",
+        "implementation_recommendation": "Mỗi OT line cần ngày, loại ngày, giờ, approval/time evidence, lawful flag. Thiếu chứng cứ: REVIEW_REQUIRED, không ngầm miễn thuế.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-006",
+        "title": "PIT: HĐLĐ ngắn hạn, kết thúc HĐLĐ ngoài MVP",
+        "source_ids": [
+          "L03"
+        ],
+        "article": "Điều 50(2)",
+        "locator": "Trang 40",
+        "statement": "Nhánh không HĐLĐ hoặc HĐLĐ dưới 3 tháng, gồm khoản trả cho người đã chấm dứt HĐLĐ, có cơ chế 10% khi mức chi trả đạt ngưỡng quy định.",
+        "values": {
+          "threshold_per_payment_vnd": 5000000,
+          "rate": 0.1
+        },
+        "effective": "NĐ từ 01/07/2026, quy tắc áp dụng xem Điều 68",
+        "scope_or_uncertainty": "Không triển khai nhánh này trong MVP; cần Tax owner đối chiếu trường hợp cụ thể và thời điểm chuyển tiếp.",
+        "implementation_recommendation": "Block SHORT_CONTRACT, POST_TERMINATION_PAYMENT và NON_RESIDENT; không ép vào công thức cư trú dài hạn.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-007",
+        "title": "BHXH: tỷ lệ và thành phần lương đóng",
+        "source_ids": [
+          "L04"
+        ],
+        "article": "Điều 31(1)(b),(đ), 33(1), 34(1)",
+        "locator": "Công báo trang 25–28",
+        "statement": "NLĐ 8%; NSDLĐ 3% quỹ ốm đau/thai sản và 14% hưu trí/tử tuất. Căn cứ gồm lương, phụ cấp và khoản bổ sung trả ổn định, thường xuyên theo thỏa thuận.",
+        "values": {
+          "employee": 0.08,
+          "employer_sickness_maternity": 0.03,
+          "employer_retirement_survivor": 0.14,
+          "maximum_reference_multiple": 20
+        },
+        "effective": "01/07/2025",
+        "scope_or_uncertainty": "Mức này chưa gồm TNLĐ/BNN. Căn cứ đóng không mặc nhiên bằng gross thực trả đã giảm theo công.",
+        "implementation_recommendation": "Lưu insuranceSalary riêng, salary-component classification, hợp đồng hiệu lực và proof. Không cho admin tự đặt base tùy ý ngoài quy tắc.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-008",
+        "title": "Mức tham chiếu và trần BHXH/BHYT H2 2026",
+        "source_ids": [
+          "L04",
+          "L05",
+          "L06",
+          "L07"
+        ],
+        "article": "BHXH Điều 31(1)(đ); NĐ158 Điều7; NĐ161 Điều3(2); BHYT Điều14(5) và chuyển tiếp Luật51/2024",
+        "locator": "NĐ161 trang 2; NĐ158 trang 6; BHYT Công báo trang 43",
+        "statement": "Từ 01/07/2026, mức cơ sở/tham chiếu 2.530.000 đồng; 20 lần là 50.600.000 đồng.",
+        "values": {
+          "reference_vnd": 2530000,
+          "si_cap_vnd": 50600000,
+          "hi_cap_vnd": 50600000
+        },
+        "effective": "01/07/2026",
+        "scope_or_uncertainty": "Không dùng 2,34 triệu/46,8 triệu cho kỳ bảo hiểm tháng12/2026. Không xử lý truy đóng kỳ cũ bằng tham số mới mà chưa có rule.",
+        "implementation_recommendation": "Demo chỉ hỗ trợ insuranceMonth 2026-07 đến 2026-12; kỳ khác trả UNSUPPORTED_LEGAL_PERIOD.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-009",
+        "title": "BHYT: tỷ lệ và căn cứ",
+        "source_ids": [
+          "L07",
+          "L08"
+        ],
+        "article": "Luật Điều14(2),(5); NĐ188 Điều6(1)",
+        "locator": "NĐ188 trang 7; VBHN40 Công báo trang 42–43",
+        "statement": "Mức đóng tổng 4,5%, NSDLĐ chịu 2/3 và NLĐ 1/3; căn cứ lương HĐLĐ, trần 20 lần mức tham chiếu.",
+        "values": {
+          "employee": 0.015,
+          "employer": 0.03
+        },
+        "effective": "NĐ188 từ15/08/2025; trần mới từ01/07/2026",
+        "scope_or_uncertainty": "Nghỉ ốm, thai sản, nhiều hợp đồng và đối tượng đặc thù cần xét riêng.",
+        "implementation_recommendation": "Không dùng một cờ miễn cả SI/HI/UI cho mọi loại nghỉ.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-010",
+        "title": "BHTN: tỷ lệ và trần độc lập",
+        "source_ids": [
+          "L09",
+          "L10"
+        ],
+        "article": "Luật Điều33,34; NĐ374 Điều3",
+        "locator": "Luật Công báo trang44–45; NĐ374 trang2",
+        "statement": "NLĐ và NSDLĐ mỗi bên 1%; trần lương đóng bằng 20 lần lương tối thiểu tháng theo vùng tại thời điểm đóng.",
+        "values": {
+          "employee": 0.01,
+          "employer": 0.01,
+          "maximum_region_multiple": 20
+        },
+        "effective": "01/01/2026",
+        "scope_or_uncertainty": "Không dùng trần BHXH/BHYT cho BHTN. Có trường hợp giảm phần NSDLĐ cho tuyển mới người khuyết tật; ngoài MVP.",
+        "implementation_recommendation": "Lưu region và regionEffectiveDate; mức trần phải có source/version riêng.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-011",
+        "title": "Lương tối thiểu vùng 2026",
+        "source_ids": [
+          "L11"
+        ],
+        "article": "Điều3,4 và Phụ lục địa bàn",
+        "locator": "Trang2",
+        "statement": "Lương tháng I/II/III/IV: 5.310.000; 4.730.000; 4.140.000; 3.700.000 đồng.",
+        "values": {
+          "monthly_vnd": {
+            "I": 5310000,
+            "II": 4730000,
+            "III": 4140000,
+            "IV": 3700000
+          },
+          "hourly_vnd": {
+            "I": 25500,
+            "II": 22700,
+            "III": 20000,
+            "IV": 17800
+          },
+          "ui_caps_vnd": {
+            "I": 106200000,
+            "II": 94600000,
+            "III": 82800000,
+            "IV": 74000000
+          }
+        },
+        "effective": "01/01/2026",
+        "scope_or_uncertainty": "Địa bàn phải theo nơi hoạt động/Phụ lục; có quy định chuyển tiếp bảo toàn mức có lợi. Chưa kiểm tra một địa điểm cụ thể của khách hàng.",
+        "implementation_recommendation": "HR/Legal duyệt region; kiểm tra lương công việc/chức danh cho thời giờ bình thường, không so gross thực trả tháng thiếu công một cách máy móc.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-012",
+        "title": "TNLĐ/BNN phần NSDLĐ",
+        "source_ids": [
+          "L12"
+        ],
+        "article": "Điều4(1)(a),(b)",
+        "locator": "Trang2",
+        "statement": "Tỷ lệ thông thường 0,5% quỹ lương làm căn cứ đóng BHXH; 0,3% chỉ dành đối tượng đủ điều kiện, có phê duyệt giảm.",
+        "values": {
+          "employer_standard": 0.005,
+          "employer_reduced": 0.003,
+          "employee": 0
+        },
+        "effective": "Mốc03/12/2026",
+        "scope_or_uncertainty": "MVP mặc định doanh nghiệp thường, không được mặc nhiên chọn giảm. NĐ424/2026 hiệu lực01/02/2027 không dùng trước hạn.",
+        "implementation_recommendation": "Tách dòng TNLĐ/BNN khỏi17% SI và khỏi phần trừ NLĐ; approvedReducedRateDecision bắt buộc nếu hỗ trợ0,3%.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-013",
+        "title": "Tháng không hưởng lương và ngoại lệ bảo hiểm",
+        "source_ids": [
+          "L04",
+          "L09"
+        ],
+        "article": "BHXH Điều33(5),(6),34(3); Việc làm Điều33(4)",
+        "locator": "BHXH Công báo trang27–28; Việc làm trang44",
+        "statement": "Nghỉ không hưởng lương từ14 ngày làm việc phát sinh quy tắc đóng khác; BHXH có ngoại lệ thỏa thuận và tháng đầu/nghỉốm.",
+        "values": {
+          "threshold_working_days": 14
+        },
+        "effective": "BHXH01/07/2025; BHTN01/01/2026",
+        "scope_or_uncertainty": "Không phải14 ngày lịch; thai sản/ốm/BHYT không xử lý bằng cùng một cờ.",
+        "implementation_recommendation": "MVP chặn unpaidWorkingDays>=14, maternity/long sickness, multiple employment, pension recipient; cho HR xử lý riêng.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-014",
+        "title": "OT ban ngày và base giờ",
+        "source_ids": [
+          "L13",
+          "L14"
+        ],
+        "article": "BLLĐ Điều98(1); NĐ145 Điều55(1)",
+        "locator": "BLLĐ Công báo trang61; NĐ145 trang33–34",
+        "statement": "Hệ số tối thiểu OT ngày thường150%, nghỉ tuần200%, lễ/ngày hưởng lương300%; lương ngày lễ được bảo toàn theo quy định.",
+        "values": {
+          "weekday": 1.5,
+          "weekly_rest": 2.0,
+          "holiday": 3.0
+        },
+        "effective": "BLLĐ01/01/2021; NĐ14501/02/2021",
+        "scope_or_uncertainty": "OT rate dùng tiền lương giờ thực trả đủ thành phần theo Điều55, không mặc nhiên chỉ basic, không luôn chia26.",
+        "implementation_recommendation": "Trong demo, otEligibleMonthlySalary và standardHours có nguồn hợp đồng/lịch; tách lương ngày lễ đã nằm trong lương tháng, tránh cộng trùng100%.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-015",
+        "title": "Làm đêm và OT đêm",
+        "source_ids": [
+          "L13",
+          "L14"
+        ],
+        "article": "BLLĐ Điều98(2),(3),106; NĐ145 Điều56–57",
+        "locator": "BLLĐ trang61,63; NĐ145 trang35–37",
+        "statement": "Ban đêm22:00–06:00; lương đêm thêm tối thiểu30%; OT đêm thêm20% theo cơ sở tiền lương ban ngày tương ứng.",
+        "values": {
+          "night_start": "22:00",
+          "night_end": "06:00",
+          "night_extra": 0.3,
+          "night_ot_extra": 0.2
+        },
+        "effective": "BLLĐ01/01/2021; NĐ14501/02/2021",
+        "scope_or_uncertainty": "Công thức phụ thuộc loại ngày và đã OT ban ngày hay chưa; không coi20% là cộng cố định lên basic cho mọi trường hợp.",
+        "implementation_recommendation": "MVP chưa triển khai: UI không nhập; API/parser reject NIGHT_SHIFT hoặc NIGHT_OT; docs đánh dấu chưa hỗ trợ, không silently zero.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-016",
+        "title": "Bảng kê và thời điểm trả lương",
+        "source_ids": [
+          "L13"
+        ],
+        "article": "Điều94(1),95(2),(3),97(2)",
+        "locator": "Công báo trang59–60",
+        "statement": "Lương phải trả đầy đủ, đúng hạn; mỗi lần có bảng kê lương/OT/đêm/khấu trừ. Lương tháng trả tháng hoặc nửa tháng theo mốc định kỳ thỏa thuận.",
+        "values": {
+          "currency": "VND"
+        },
+        "effective": "01/01/2021",
+        "scope_or_uncertainty": "Payroll approved/locked không đồng nghĩa đã chuyển tiền.",
+        "implementation_recommendation": "Payslip phải có version, payDate, line items; trạng thái Paid chỉ qua reconciliation chứng từ, không qua nút tính.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-017",
+        "title": "Khấu trừ bồi thường và tạm ứng",
+        "source_ids": [
+          "L13"
+        ],
+        "article": "Điều101(1),102(1)–(3),127(2)",
+        "locator": "Công báo trang62,71",
+        "statement": "Bồi thường tài sản theo luật chịu giới hạn30% lương sau BH bắt buộc/PIT. Cấm phạt tiền/cắt lương thay kỷ luật; tạm ứng theo thỏa thuận là loại riêng.",
+        "values": {
+          "damage_deduction_max_ratio": 0.3
+        },
+        "effective": "01/01/2021",
+        "scope_or_uncertainty": "Không suy rộng30% cho mọi khoản trừ hoặc coi đó là quyền trừ tự do. Thu hồi advance cần chứng cứ và đối chiếu chính sách.",
+        "implementation_recommendation": "Tạm ứng cần chứng từ/đồng ý riêng; không field genericPenalty. Theo quyết định thiết kế bổ sung của root, engine có thể hỗ trợ damage>0 chỉ khi có damageDeductionEligibleWageBasis trướcBH/PIT đã phân loại/duyệt và evidenceRef riêng; không lấygross bao gồm mọi thưởng/hoànchi. TínhFLOOR trần30% sauBH/PIT, vượt thìreject, không tự cắt. UI chưa hỗ trợ nhập căn cứ bồi thường đầy đủ; production cần Pháp chế/CFO xác nhận.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-018",
+        "title": "OT: điều kiện trước khi tính",
+        "source_ids": [
+          "L13"
+        ],
+        "article": "Điều107(2),(3)",
+        "locator": "Công báo trang63–64",
+        "statement": "OT cần điều kiện đồng ý và giới hạn giờ; ngoại lệ, ngành nghề được tổ chức đến300 giờ/năm có điều kiện riêng.",
+        "values": {},
+        "effective": "01/01/2021",
+        "scope_or_uncertainty": "Không khẳng định bảng công hợp pháp chỉ vì có Manager approval.",
+        "implementation_recommendation": "HR/Payroll cần nhận ngày giờ, loại ngày, employee consent và compliance status từ nguồn. Module lương không tự hợp pháp hóa OT quá giới hạn.",
+        "status": "Đã xác minh văn bản gốc"
+      },
+      {
+        "id": "PAY-LEG-019",
+        "title": "Thay đổi năm2027 đã được ban hành",
+        "source_ids": [
+          "L15",
+          "L16"
+        ],
+        "article": "Metadata chính thức về ngày hiệu lực",
+        "locator": "Trang thuộc tính chính thức",
+        "statement": "Có NĐ399/2026 về minimum effective01/01/2027; NĐ424/2026 về TNLĐ effective01/02/2027.",
+        "values": {
+          "regional_minimum_new_effective": "2027-01-01",
+          "occupational_accident_new_effective": "2027-02-01"
+        },
+        "effective": "Chưa có hiệu lực tại03/12/2026",
+        "scope_or_uncertainty": "Chưa đọc nội dung số liệu mới; Cần Pháp chế đối chiếu trước dùng2027.",
+        "implementation_recommendation": "Đặt supportedUntil cho demo; không coi bộ2026 có hiệu lực vĩnh viễn.",
+        "status": "Đã xác minh metadata; nội dung mới Cần Pháp chế đối chiếu"
+      }
+    ],
+    "demo_parameter_proposal": {
+      "status": "DEMO_DRAFT_LEGAL_VALIDATION_REQUIRED",
+      "jurisdiction": "VN",
+      "currency": "VND",
+      "taxYear": 2026,
+      "insuranceMonthFrom": "2026-07",
+      "insuranceMonthThrough": "2026-12",
+      "scope": [
+        "Vietnamese citizen",
+        "verified tax resident",
+        "active employment contract >= 3 months at payment",
+        "monthly gross salary",
+        "standard compulsory insurance employee",
+        "single employer handling deductions",
+        "no night shift/night OT"
+      ],
+      "pit": {
+        "basis": "incomePaymentDate",
+        "personalDeduction": 15500000,
+        "dependentDeduction": 6200000,
+        "brackets": [
+          {
+            "upTo": 10000000,
+            "rate": 0.05
+          },
+          {
+            "upTo": 30000000,
+            "rate": 0.1
+          },
+          {
+            "upTo": 60000000,
+            "rate": 0.2
+          },
+          {
+            "upTo": 100000000,
+            "rate": 0.3
+          },
+          {
+            "upTo": null,
+            "rate": 0.35
+          }
+        ],
+        "qualifyingOvertimeExemption": "FULL",
+        "otherExemptions": "DISABLED_UNTIL_REVIEW"
+      },
+      "insurance": {
+        "basis": "insuranceMonth",
+        "referenceAmount": 2530000,
+        "siCap": 50600000,
+        "hiCap": 50600000,
+        "employee": {
+          "si": 0.08,
+          "hi": 0.015,
+          "ui": 0.01
+        },
+        "employer": {
+          "siSicknessMaternity": 0.03,
+          "siRetirementSurvivor": 0.14,
+          "occupationalAccident": 0.005,
+          "hi": 0.03,
+          "ui": 0.01
+        },
+        "uiCapByRegion": {
+          "I": 106200000,
+          "II": 94600000,
+          "III": 82800000,
+          "IV": 74000000
+        }
+      },
+      "minimumMonthlyByRegion": {
+        "I": 5310000,
+        "II": 4730000,
+        "III": 4140000,
+        "IV": 3700000
+      },
+      "overtimeDayMultipliers": {
+        "WEEKDAY": 1.5,
+        "WEEKLY_REST": 2.0,
+        "HOLIDAY": 3.0
+      },
+      "engineeringAssumptionsNotLaw": {
+        "rounding": "TBD / BA assumption: VND half-up per separately rounded payroll component, then sum; CFO must approve and reconcile with statutory declarations.",
+        "workdayProration": "Actual configured contractual work schedule, no legally asserted universal26days.",
+        "productionEnabled": false
+      }
+    },
+    "open_items": [
+      {
+        "item": "Rounding và phương pháp quy đổi lương tháng thiếu công",
+        "status": "Cần Stakeholder quyết định",
+        "owner": "CFO + CHRO + Payroll Lead",
+        "note": "Không có kết luận pháp luật rằng mọi doanh nghiệp luôn chia26 hoặc dùng một quy tắc làm tròn duy nhất. Đây là quy chế/hợp đồng và quyết định kế toán cần phê duyệt."
+      },
+      {
+        "item": "Danh mục khoản phụ cấp, phúc lợi, thưởng cụ thể của khách hàng",
+        "status": "Cần Pháp chế đối chiếu",
+        "owner": "Pháp chế/Tax + CFO",
+        "note": "Phải phân loại riêng taxable, SI/HI/UI-base và OT-base; không gắn một cờ chung. Khoản chưa phân loại chặn chốt."
+      },
+      {
+        "item": "Áp dụng địa bàn vùng và tình trạng bảo hiểm của từng người",
+        "status": "Cần xác minh dữ liệu",
+        "owner": "HR C&B",
+        "note": "Không suy từ tên tỉnh/thành cũ; kiểm Phụ lục và nơi làm việc thực tế, giữ bảo toàn chuyển tiếp nếu áp dụng."
+      },
+      {
+        "item": "Quyết toán năm, gross-up, nonresident, short-contract, payout sau termination, nhiều employer, truy thu kỳ cũ",
+        "status": "Ngoài MVP",
+        "owner": "CFO/Tax",
+        "note": "Reject với mã cụ thể; không tự chuyển sang công thức gần giống."
+      },
+      {
+        "item": "Nghỉ ốm, thai sản, unpaid>=14 ngày làm việc, nghỉ hưu, giảm TNLĐ/BHTN",
+        "status": "Ngoài MVP",
+        "owner": "HR C&B + BHXH specialist",
+        "note": "Cần điều kiện/ngoại lệ riêng; không prorate cả3insurance theo actual workdays."
+      },
+      {
+        "item": "Tờ khai thuế, chứng từ khấu trừ điện tử, nộp BHXH, xuất lệnh ngân hàng thực tế",
+        "status": "Ngoài MVP",
+        "owner": "CFO + Tax + CIO",
+        "note": "Payslip nội bộ không tự trở thành chứng từ thuế hợp lệ. Chỉ phát hành payroll preview/demo."
+      },
+      {
+        "item": "Night shift/night OT",
+        "status": "Ngoài MVP dù quy tắc đã tìm được",
+        "owner": "CHRO + Payroll Lead",
+        "note": "Cần engine rule và test riêng; UI/API phải chặn nhập đến khi triển khai."
+      },
+      {
+        "item": "Các thay đổi có hiệu lực năm2027",
+        "status": "Cần Pháp chế đối chiếu",
+        "owner": "Pháp chế/Tax + HR C&B",
+        "note": "NĐ399 và424 đã ban hành nhưng chưa có hiệu lực03/12/2026. Không lấy giá trị từ metadata. Không tự dùng cấu hình2026 cho2027."
+      }
+    ],
+    "production_gates": [
+      "G1 — CFO/Tax và Pháp chế ký xác nhận bộ tham số nguồn, ngày hiệu lực, phạm vi người lao động, các rule chuyển tiếp; không dùng chữ Approved chỉ do BA đặt.",
+      "G2 — CHRO/Payroll duyệt work schedule, pay date, OT base, phụ cấp, ngày nghỉ có hưởng lương, cơ chế tạm ứng; mỗi assumption có owner và decision evidence.",
+      "G3 — Backend kiểm RBAC/SoD, scope, tham số, concurrency và khóa snapshot; browser prototype không đủ kiểm soát production.",
+      "G4 — So sánh ít nhất bộ golden cases đại diện bậc thuế, insurance caps, paymentDate khác workPeriod, part month, dependency changes, import duplicates, correction/rollback với bảng lương đã được CFO xác nhận.",
+      "G5 — Không duplicate family deduction và insurance khi trả nhiều lần/tháng; chưa có aggregation thì chặn trước tính/chốt.",
+      "G6 — Source data có approvals/evidence, legal effective bundle tồn tại cho cả pay-date và insuranceMonth; unsupported hoặc unclassified thì REVIEW_REQUIRED/BLOCKED.",
+      "G7 — Chạy song song với payroll hiện tại và ký kết quả sai lệch trước production; tạo payslip/khóa run không tự gửi lệnh chi tiền."
+    ],
+    "review_limitations": [
+      "Đã đọc các mục liên quan payroll trong văn bản gốc; không tuyên bố đã rà toàn bộ mọi sửa đổi, án lệ/công văn hoặc mọi chế độ của khách hàng.",
+      "URL datafiles cũ của PDF112/VBHN-VPQH có lỗi tạm thời; đã đọc lại thành công bản hợp nhất trên CDN chính phủ, gồm ảnh trang6,7,15. Luật109 bản ký riêng không truy cập được; sử dụng bản hợp nhất chính thức.",
+      "Tệp PDF có ảnh đã đọc bằng screenshot từng trang cần thiết; không kết luận nội dung các trang không đọc.",
+      "Metadata399/424 chỉ dùng xác nhận thời điểm tương lai; chưa đưa số liệu mới vào config.",
+      "Đã kiểm tra tìm kiếm official cho sửa đổi liên quan tại03/12/2026; dự thảo sửa NĐ253 công bố01/12/2026 không được coi là luật đã có hiệu lực."
+    ]
+  },
+  "urs": [
+    [
+      "UR-PAY-001",
+      "C&B cần chuẩn bị hồ sơ, chính sách và snapshot kỳ theo nguồn Payroll được chọn.",
+      "UC-25",
+      "FR-HRM-149→152",
+      "In Review",
+      "Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019"
+    ],
+    [
+      "UR-PAY-002",
+      "C&B cần tính, giải thích và đối soát lương; dòng lỗi phải được chỉ rõ trước trình duyệt.",
+      "UC-26",
+      "FR-HRM-153→162; FR-HRM-171",
+      "In Review",
+      "Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019"
+    ],
+    [
+      "UR-PAY-003",
+      "Người duyệt cần quyết định đúng phiên bản, độc lập với người lập; nhân viên chỉ nhận phiếu đã công bố của mình.",
+      "UC-27",
+      "FR-HRM-163→165; FR-HRM-170",
+      "In Review",
+      "Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019"
+    ],
+    [
+      "UR-PAY-004",
+      "C&B và nhân viên cần xử lý thắc mắc, điều chỉnh có lịch sử, đối soát và xuất dữ liệu theo quyền.",
+      "UC-28",
+      "FR-HRM-166→169; FR-HRM-172",
+      "In Review",
+      "Yêu cầu người dùng bổ sung module tự tính lương và dùng giả định, ngày 03/12/2026; CR-016→019"
+    ]
+  ],
+  "payment_date_rule": "Trong nháp, paymentDate là ngày chi trả làm căn cứ tính đã được chủ trả lương xác nhận, có thể còn là dự kiến. Kết quả chỉ có giá trị cho ngày này. Trước dùng để chi tiền phải xác nhận ngày nhận tiền áp dụng; thay đổi ngày phải kiểm lại hiệu lực policy và lịch sử tháng nhận tiền, tạo revision, tính và duyệt lại khi ảnh hưởng kết quả. Không chỉ sửa ngày trên chứng từ.",
+  "counts": {
+    "BRQ_new": 3,
+    "FR_new": 24,
+    "AC_new": 72,
+    "BR_new": 16,
+    "DEC_new": 16,
+    "NFR_new": 8,
+    "UI_new": 8,
+    "API_new": 8,
+    "DATA_new": 11,
+    "UC_new": 4,
+    "CR_new": 4,
+    "BRQ_candidate": 45,
+    "FR_candidate": 172,
+    "FR_AC_candidate": 384,
+    "NFR_candidate": 68,
+    "rules_candidate": 115,
+    "DEC_candidate": 71,
+    "UI_candidate": 64,
+    "API_candidate": 24,
+    "DATA_candidate": 70,
+    "UC_candidate": 28,
+    "modules_candidate": 26,
+    "CR_candidate": 19,
+    "TRS_candidate": 172,
+    "BRD_TR_candidate": 60,
+    "UR_candidate": 44
+  },
+  "limitations": [
+    "Chưa là baseline mới được duyệt; gói này là addendum và bản vá áp vào BRD1.4/SRS1.3.",
+    "Engine và giao diện chạy với dữ liệu demo trong trình duyệt; API/DB/auth thật cần dev triển khai.",
+    "Không chuyển tiền, khai thuế hoặc nộp bảo hiểm; phiếu Published không đồng nghĩa Paid.",
+    "Chưa kiểm thử thiết bị/trình duyệt và UAT; unit/prototype test không thay các gate này."
+  ]
+}

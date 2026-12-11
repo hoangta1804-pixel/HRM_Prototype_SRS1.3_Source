@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "payroll-engine-contract/1.0",
+  "global": "HRM_PAYROLL_ENGINE",
+  "functions": [
+    "calculateEmployee(employee, policy)",
+    "calculateBatch(run, policy)",
+    "validateEmployee(employee, policy)",
+    "validatePolicy(policy)",
+    "canonicalize(value)",
+    "createSamplePolicy()",
+    "createSampleRun()"
+  ],
+  "employee": {
+    "employeeId": "E001",
+    "employeeName": "Nguyễn Minh Anh",
+    "legalEntityId": "DEMO-VN",
+    "payGroupId": "MONTHLY-DEMO",
+    "period": "2026-12",
+    "insuranceMonth": "2026-12",
+    "paymentDate": "2026-12-25",
+    "currency": "VND",
+    "nationality": "VN",
+    "taxResidency": "RESIDENT",
+    "contractType": "LABOR",
+    "contractMonths": 12,
+    "salaryBasis": "MONTHLY_GROSS",
+    "regularSalary": "30000000",
+    "scheduledMinutes": 10560,
+    "paidMinutes": 10560,
+    "salarySegments": null,
+    "overtimeSalaryBasis": "30000000",
+    "overtimeBasisApproved": true,
+    "overtimeBasisRef": "DEMO-OT-01",
+    "overtimeComplianceConfirmed": true,
+    "overtimeComplianceRef": "DEMO-OT-COMPLIANCE-01",
+    "overtimeClassificationRef": "ATT-DEMO-OT-DATES-01",
+    "normalNightMinutes": 0,
+    "overtimeMinutes": {
+      "WEEKDAY": 120,
+      "WEEKLY_REST": 0,
+      "PUBLIC_HOLIDAY": 0,
+      "NIGHT": 0
+    },
+    "taxableAllowance": "1000000",
+    "taxableBonus": "2000000",
+    "reimbursement": "500000",
+    "reimbursementEvidenceRef": "DEMO-EXP-01",
+    "reimbursableBusinessExpenseConfirmed": true,
+    "dependentCount": 1,
+    "dependentsApproved": true,
+    "insuranceBase": "30000000",
+    "insuranceBases": null,
+    "insuranceRegion": "I",
+    "insuranceEligibilityConfirmed": true,
+    "insuranceParticipation": {
+      "SI": true,
+      "HI": true,
+      "UI": true,
+      "OAC": true
+    },
+    "insuranceExemptionRef": "",
+    "insuranceProfileRef": "DEMO-INS-01",
+    "advanceRepayment": "1000000",
+    "advanceAuthorizationRef": "DEMO-ADV-01",
+    "damageDeduction": "0",
+    "damageAuthorizationRef": "",
+    "damageDeductionEligibleWageBasis": "0",
+    "damageDeductionBasisApproved": false,
+    "damageDeductionBasisRef": "",
+    "otherDeduction": "0",
+    "otherDeductionAuthorizationRef": "",
+    "sourceSnapshotRef": "ATT-DEMO-202612-V1",
+    "sourceApproved": true,
+    "postTerminationPayment": false,
+    "unpaidWorkingDays": 0,
+    "extendedSickLeave": false,
+    "maternityLeave": false,
+    "retired": false,
+    "multipleEmployments": false,
+    "specialInsuranceProfile": false,
+    "paymentMonthHistoryConfirmed": true,
+    "paymentMonthHistoryRef": "DEMO-PAYMENT-HISTORY-202612",
+    "priorPayMonthRunExists": false
+  },
+  "salarySegments": [
+    {
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-15",
+      "monthlySalary": "30000000",
+      "paidMinutes": 4800
+    },
+    {
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-31",
+      "monthlySalary": "33000000",
+      "paidMinutes": 5760
+    }
+  ],
+  "run": {
+    "runId": "PAY-DEMO-202612-V1",
+    "revision": 1,
+    "mode": "INTERNAL",
+    "legalEntityId": "DEMO-VN",
+    "payGroupId": "MONTHLY-DEMO",
+    "period": "2026-12",
+    "insuranceMonth": "2026-12",
+    "paymentDate": "2026-12-25",
+    "policyId": "PAY-POL-VN-DEMO-2026.12",
+    "policyVersion": 1,
+    "purpose": "DEMO",
+    "sourceApproved": true,
+    "sourceSnapshotRef": "ATT-DEMO-202612-V1",
+    "externalRunExists": false,
+    "employees": "array of employee objects with matching legalEntityId, payGroupId, period, insuranceMonth, paymentDate and sourceSnapshotRef"
+  },
+  "policy": {
+    "id": "PAY-POL-VN-DEMO-2026.12",
+    "version": 1,
+    "status": "DRAFT_DEMO",
+    "currency": "VND",
+    "rounding": "HALF_UP_VND_COMPONENT",
+    "legalApprovalStatus": "PENDING_REVIEW",
+    "verifiedAsOf": "2026-12-03",
+    "pit": {
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "personalDeduction": "15500000",
+      "dependentDeduction": "6200000",
+      "overtimeTaxTreatment": "exempt_all",
+      "bands": [
+        {
+          "upTo": "10000000",
+          "rateBps": 500
+        },
+        {
+          "upTo": "30000000",
+          "rateBps": 1000
+        },
+        {
+          "upTo": "60000000",
+          "rateBps": 2000
+        },
+        {
+          "upTo": "100000000",
+          "rateBps": 3000
+        },
+        {
+          "upTo": null,
+          "rateBps": 3500
+        }
+      ]
+    },
+    "minimumSalary": {
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "monthlyByRegion": {
+        "I": "5310000",
+        "II": "4730000",
+        "III": "4140000",
+        "IV": "3700000"
+      }
+    },
+    "insurance": {
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2026-12-31",
+      "minBase": "2530000",
+      "socialHealthCap": "50600000",
+      "unemploymentCaps": {
+        "I": "106200000",
+        "II": "94600000",
+        "III": "82800000",
+        "IV": "74000000"
+      },
+      "rates": {
+        "SI": {
+          "employeeBps": 800,
+          "employerBps": 1700
+        },
+        "HI": {
+          "employeeBps": 150,
+          "employerBps": 300
+        },
+        "UI": {
+          "employeeBps": 100,
+          "employerBps": 100
+        },
+        "OAC": {
+          "employeeBps": 0,
+          "employerBps": 50
+        }
+      }
+    },
+    "overtime": {
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "dayRatesBps": {
+        "WEEKDAY": 15000,
+        "WEEKLY_REST": 20000,
+        "PUBLIC_HOLIDAY": 30000
+      },
+      "nightSupported": false
+    },
+    "damageDeductionCapBps": 3000,
+    "otherDeductionsEnabled": false,
+    "businessAssumptions": [
+      "PAY-AS04: Lương hưởng theo phút đủ điều kiện / phút chuẩn cả kỳ, không mặc định 26 ngày",
+      "PAY-AS10: Làm tròn half-up VND từng thành phần; riêng giới hạn bồi thường làm tròn xuống để không vượt trần",
+      "PAY-AS06: Cơ sở OT phải được xác nhận, không lấy tất cả gross",
+      "PAY-AS05: Chỉ hoàn chi phí có chứng từ được xác nhận, không suy tất cả phụ cấp là miễn thuế"
+    ],
+    "sourceRefs": [
+      "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/6/23/112-vbhn-vpqh-1782181883642194244110.pdf",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/11/nq110cuaubtvqh.pdf",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/253m-ndcp.signed.pdf",
+      "https://congbao.chinhphu.vn/tai-ve-van-ban-so-41-2024-qh15-42576-51466?format=pdf#page=1",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/158-ndcp.signed.pdf",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/161-ndcp.signed.pdf",
+      "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/31/minh-gui-mergecong-bao-so-172-ngay-31-03-47087signed-1774926218786452481435.pdf#page=27",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/188-ndcp.signed.pdf",
+      "https://congbao.chinhphu.vn/tai-ve-van-ban-so-74-2025-qh15-45562-57700?format=pdf#page=1",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/374-1.signed.pdf",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/11/293-cp.signed.pdf",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/05/58.signed.pdf",
+      "https://congbao.cdnchinhphu.vn/180507251028987904/2026/3/5/cong-bao-so-131-ngay-28-02-47030_1772690728_signed.pdf#page=22",
+      "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/12/145.signed.pdf"
+    ]
+  },
+  "result": {
+    "ok": true,
+    "employeeId": "E001",
+    "employeeName": "...",
+    "policyId": "...",
+    "policyVersion": 1,
+    "demo": true,
+    "productionReady": false,
+    "errors": [],
+    "warnings": [],
+    "amounts": {
+      "regularPay": "...",
+      "overtimePay": "...",
+      "taxableAllowance": "...",
+      "taxableBonus": "...",
+      "grossEarnings": "...",
+      "reimbursement": "...",
+      "taxableEarnings": "...",
+      "employeeInsurance": "...",
+      "employerInsurance": "...",
+      "taxableIncome": "...",
+      "personalDeduction": "...",
+      "dependentDeduction": "...",
+      "pit": "...",
+      "advanceRepayment": "...",
+      "damageDeduction": "...",
+      "otherDeduction": "...",
+      "netPay": "...",
+      "employerCost": "..."
+    },
+    "insuranceBreakdown": [
+      {
+        "code": "SI",
+        "declaredBase": "30000000",
+        "cap": "50600000",
+        "base": "30000000",
+        "employeeBps": 800,
+        "employerBps": 1700,
+        "employee": "2400000",
+        "employer": "5100000"
+      }
+    ],
+    "taxBands": [
+      {
+        "lower": "...",
+        "upper": "...",
+        "taxablePortion": "...",
+        "rateBps": 500,
+        "tax": "..."
+      }
+    ],
+    "components": [
+      {
+        "code": "REGULAR",
+        "label": "Lương theo công",
+        "amount": "...",
+        "formula": "..."
+      }
+    ],
+    "inputCanonical": "deterministic JSON",
+    "insuranceMonth": "2026-12",
+    "period": "2026-12",
+    "paymentDate": "2026-12-25",
+    "damageDeductionBasis": "...",
+    "damageDeductionCap": "...",
+    "damageDeductionEligibleWageBasis": "..."
+  },
+  "batchResult": {
+    "ok": true,
+    "runId": "...",
+    "revision": 1,
+    "policyId": "...",
+    "policyVersion": 1,
+    "demo": true,
+    "productionReady": false,
+    "errors": [],
+    "warnings": [],
+    "results": "per employee results",
+    "totals": "same amount keys summed only when all employees valid, otherwise null",
+    "inputCanonical": "deterministic JSON"
+  },
+  "errorShape": {
+    "code": "ERROR_CODE",
+    "field": "path",
+    "message": "Vietnamese description",
+    "employeeId": "optional"
+  },
+  "limitations": [
+    "Demonstration reference engine only; every result productionReady=false",
+    "No server authority, persistent audit, bank payment, statutory filing or transaction security",
+    "Vietnamese resident employees with labor contracts at least 3 months, monthly gross VND only",
+    "No net-to-gross, annual tax finalization, nonresident/foreign special regime, post-termination payout",
+    "No night work (normal or overtime), no multiple-salary-segment OT",
+    "No unpaid leave from 14 working days, maternity, extended sickness, retirees, multiple employment or special insurance profiles",
+    "No cumulative PIT for multiple actual payouts to one employee in a payment month; blocked unless a single original run is replaced before payment",
+    "Only approved taxable allowances and bona fide approved business expense reimbursement; no general exemption engine",
+    "December demo policy covers PIT payments in calendar 2026 and insurance months July–December 2026. 2027 is intentionally blocked; new legal version required",
+    "Component half-up VND rounding and approved full-period-minute denominator are configurable business assumptions pending customer confirmation"
+  ],
+  "requiredEmployeeFields": [
+    "employeeId",
+    "employeeName",
+    "legalEntityId",
+    "payGroupId",
+    "period",
+    "insuranceMonth",
+    "paymentDate",
+    "currency",
+    "nationality",
+    "taxResidency",
+    "contractType",
+    "contractMonths",
+    "salaryBasis",
+    "regularSalary",
+    "scheduledMinutes",
+    "paidMinutes",
+    "overtimeSalaryBasis",
+    "normalNightMinutes",
+    "overtimeMinutes",
+    "taxableAllowance",
+    "taxableBonus",
+    "reimbursement",
+    "dependentCount",
+    "insuranceBase",
+    "insuranceRegion",
+    "insuranceEligibilityConfirmed",
+    "insuranceParticipation",
+    "insuranceProfileRef",
+    "advanceRepayment",
+    "damageDeduction",
+    "otherDeduction",
+    "sourceSnapshotRef",
+    "sourceApproved",
+    "postTerminationPayment",
+    "unpaidWorkingDays",
+    "extendedSickLeave",
+    "maternityLeave",
+    "retired",
+    "multipleEmployments",
+    "specialInsuranceProfile",
+    "paymentMonthHistoryConfirmed",
+    "paymentMonthHistoryRef",
+    "priorPayMonthRunExists"
+  ],
+  "optionalEmployeeFields": [
+    "salarySegments",
+    "insuranceBases"
+  ],
+  "fieldSemantics": {
+    "money": "All amounts use canonical nonnegative integer VND strings 0..1000000000000000. No numeric JSON money, separators, decimals or negative input. Computed negative net may be returned only with ok=false.",
+    "rates": "Integer basis points, 10000=100%. OT multiplier 15000=150%. No binary float monetary arithmetic.",
+    "period": "Work month YYYY-MM; overtime and regional-minimum rules must cover all work-month dates.",
+    "insuranceMonth": "Explicit insurance month YYYY-MM; insurance rules must cover the whole month; never inferred from paymentDate.",
+    "paymentDate": "Actual date income is received YYYY-MM-DD; chooses PIT rules, not work month.",
+    "regularSalary": "Contractual monthly job salary before paid-minute proration; excludes separately supplied taxableAllowance/taxableBonus. Checked against regional contractual minimum, not actual prorated pay.",
+    "scheduledMinutes": "Approved scheduled normal minutes of the whole work month, including days before hire/after termination for denominator. Not automatically 26 days.",
+    "paidMinutes": "Approved normal paid minutes, including eligible paid leave, excluding overtime. Must not exceed scheduledMinutes.",
+    "salarySegments": "Optional sorted, non-overlapping dated salary segments inside period; sum paidMinutes equals employee paidMinutes. Each segment uses full-period scheduledMinutes denominator and component-level rounding. Multiple segments plus OT are blocked.",
+    "overtimeSalaryBasis": "Explicit approved eligible monthly wage used for OT divided by approved full-period scheduledMinutes. Do not infer from gross.",
+    "overtimeMinutes": "Daytime approved minutes by actual-date category WEEKDAY, WEEKLY_REST, PUBLIC_HOLIDAY. NIGHT must be zero. normalNightMinutes must also explicitly equal zero.",
+    "overtimeComplianceConfirmed": "Required true for positive OT, with overtimeComplianceRef and overtimeClassificationRef. Input attests lawful OT and source-date classification; browser engine does not independently verify consent, hour limits or public-holiday calendar.",
+    "taxableAllowance": "Explicitly taxable total allowances. No inference of exempt allowances.",
+    "taxableBonus": "Explicitly taxable bonuses paid on paymentDate.",
+    "reimbursement": "Separate cash reimbursement outside earnings only when business expense classification and supporting evidence are approved. All other amounts need an explicit tax treatment and cannot be hidden here.",
+    "insuranceBase": "Approved contractual stable remuneration for insurance, independent of prorated gross. Explicit common base when insuranceBases is null/absent.",
+    "insuranceBases": "Optional complete object SI/HI/UI/OAC with separate approved bases. Each fund applies its own policy cap and participation flag.",
+    "insuranceRegion": "I, II, III or IV. Used for regional minimum and BHTN cap; location classification must be independently approved.",
+    "insuranceParticipation": "Explicit boolean per SI/HI/UI/OAC. Any false requires insuranceExemptionRef; special insurance cases are separately blocked even with a reference.",
+    "insuranceProfile": "unpaidWorkingDays must be 0..13; extendedSickLeave, maternityLeave, retired, multipleEmployments, specialInsuranceProfile all explicitly false.",
+    "paymentHistory": "paymentMonthHistoryConfirmed=true, paymentMonthHistoryRef nonempty, priorPayMonthRunExists=false. Additional payment runs in same employee/legalEntity/paymentMonth are unsupported until cumulative PIT/deduction handling exists. References are demo claims, not trusted server proofs.",
+    "deductions": "PAY-AS09: Positive advance, damage and optional other deductions require separate authorization refs. Damage also requires an approved classified eligible wage basis. FLOOR(30% × max(0, eligible wage basis − employee insurance − PIT)) is the upper bound. Advances are not subject to this damage cap. Negative net blocks the batch.",
+    "sourceSnapshotRef": "Locked approved attendance/earnings snapshot reference; approval flags and reference strings must be resolved server-side in production.",
+    "otherDeductionsEnabled": "Disabled in shipped fixture. Enabling requires an approved business/legal definition outside the demo.",
+    "purpose": "Batch purpose must be DEMO; production calculations are explicitly blocked even if a caller edits policy.status.",
+    "inputCanonical": "Stable sorted-key JSON for reproducibility, not a cryptographic signature or anti-tampering control. Contains sensitive salary snapshots; protect and avoid general logs.",
+    "rounding": "PAY-AS10: HALF_UP for each earned pay component, each fund contribution and each PIT band, then sum. FLOOR for legal damage-deduction upper bound only.",
+    "damageDeductionEligibleWageBasis": "Required only when damageDeduction>0: approved Article90 wage amount BEFORE employee insurance/PIT, excluding Article104 bonus and expense reimbursements. damageDeductionBasisApproved=true plus damageDeductionBasisRef are mandatory. Must not exceed regularPay+overtimePay+taxableAllowance; this technical bound does not prove each allowance legally qualifies as wages. Production server must resolve C&B/legal classification, valid authority, and invalidate basis approval after affected inputs change. UI does not yet expose damage input; this is an engine/API capability."
+  },
+  "conditionalEmployeeFields": [
+    "overtimeBasisApproved",
+    "overtimeBasisRef",
+    "overtimeComplianceConfirmed",
+    "overtimeComplianceRef",
+    "overtimeClassificationRef",
+    "reimbursementEvidenceRef",
+    "reimbursableBusinessExpenseConfirmed",
+    "dependentsApproved",
+    "insuranceExemptionRef",
+    "advanceAuthorizationRef",
+    "damageAuthorizationRef",
+    "otherDeductionAuthorizationRef",
+    "damageDeductionEligibleWageBasis",
+    "damageDeductionBasisApproved",
+    "damageDeductionBasisRef"
+  ]
+}

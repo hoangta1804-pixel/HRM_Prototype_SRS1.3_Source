@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#5b50d6">
+  <meta name="theme-color" content="#123B43">
   <meta name="description" content="Prototype tương tác HRM Workspace theo SRS 1.3, kết nối vận hành hằng ngày với năng lực, hiệu suất và phát triển nhân sự.">
-  <title>HRM Workspace — UX 2.0 + Payroll PAY-1.0</title>
+  <title>HRM Workspace — Không gian làm việc</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiM1YjUwZDYiLz48cGF0aCBkPSJNMjAgMTV2MzRoOFYzNWMwLTYgMTItNyAxMiAwdjE0aDhWMzNjMC0xNS0xMy0xNi0yMC05di05eiIgZmlsbD0id2hpdGUiLz48L3N2Zz4K" type="image/svg+xml">
   <style data-source="styles.css">
 :root{--bg:#f5f7fb;--surface:#fff;--text:#172539;--muted:#66748a;--line:#e7ebf2;--primary:#5b50d6;--primary-dark:#493fba;--tint:#efedff;--green:#147a63;--green-tint:#e7f6ef;--warning:#a36b15;--warning-tint:#fff5df;--red:#bf4457;--red-tint:#fff0f2;--blue:#316ab4;--shadow:0 10px 34px #253b5c0c;--radius:16px;font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:16px;color-scheme:light}
@@ -155,6 +155,25 @@ body{font-size:16px;line-height:1.6}h1{letter-spacing:-.035em;font-size:1.85rem}
 
 /* Columns grow with their own content; short cards do not stretch into empty panels. */
 .dashboard-grid{align-items:start}.stack{align-content:start}.quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-link{min-height:82px}.page-heading>div:first-child{flex:1;min-width:0}.ux-role-metrics{align-items:stretch}
+
+</style>
+  <style data-source="redesign.css">
+/* PeopleOS V3 - IA-first, progressive disclosure, 8px spacing scale. */
+:root{--brand:#156c70;--primary:#156c70;--primary-dark:#0b444c;--background:#f7f9f9;--line:#e3e9e8;--sidebar-width:258px;--radius:12px;--muted:#63777a;--ink:#16333a}
+body{background:var(--background)!important;color:var(--ink)!important;font-family:Inter,'Be Vietnam Pro',system-ui,-apple-system,sans-serif}
+.sidebar{background:#fff!important;border-right:1px solid #e9eeee!important;box-shadow:none!important}.ux-brand-row{border-bottom:0!important;padding-top:14px}.brand-mark{background:#155e63!important;color:#fff!important;border-radius:12px!important}.brand-title{font-size:1.05rem!important;color:#16383d!important;font-weight:800!important;letter-spacing:-.04em}.brand-subtitle{font-size:.72rem!important;color:#799093!important}.ux-workspace-label{background:#eff5f4!important;color:#527477!important;font-size:.64rem!important;letter-spacing:.12em!important;margin-top:0!important;border:none!important}.nav-scroll{padding-top:9px!important}.nav-link{border-radius:9px!important;margin:3px 8px!important;min-height:41px!important;font-size:.85rem!important;color:#486368!important}.nav-link.active{background:#e8f4f1!important;color:#14665e!important;font-weight:700!important;border:0!important}.nav-link .icon{width:17px;height:17px}.ux-nav-group{margin:8px 0 2px!important;border:0!important}.ux-nav-group>summary{font-size:.74rem!important;font-weight:750!important;letter-spacing:.01em!important;color:#688083!important;min-height:37px!important}.ux-nav-items{padding-left:0!important}.sidebar-bottom{background:#fff!important;border-top:1px solid #ecf1f0!important}.topbar{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e6eceb!important;box-shadow:none!important;min-height:68px!important}.search-trigger{background:#f6f9f9!important;border:1px solid #e7eeee!important;border-radius:9px!important}.page-content{max-width:1510px!important;margin:0 auto;width:100%;padding-top:26px!important}.ux-context-bar{color:#849496!important}.demo-label{background:#e8f4f2!important;color:#176c66!important;border:0!important}.v3-related{margin:0 0 19px;border:1px solid #e3ebe9;background:#fff;border-radius:10px}.v3-related summary{cursor:pointer;padding:9px 15px;font-size:.78rem;font-weight:650;color:#49666c;display:flex;gap:9px;align-items:center}.v3-related summary span{color:#92a5a5;font-weight:400}.v3-related nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid #eef1f1}.v3-mini-link{background:#f2f6f6;color:#37646a;padding:8px 12px;border:0;border-radius:8px;cursor:pointer;font-size:.78rem}.v3-mini-link:hover{background:#dfefec}.v3-home{display:flex;flex-direction:column;gap:27px}.v3-hero{background:#123e45;color:#fff;display:flex;justify-content:space-between;align-items:center;min-height:236px;border-radius:20px;padding:31px 37px;overflow:hidden;position:relative}.v3-hero-copy{position:relative;z-index:2;max-width:640px}.v3-eyebrow{color:#72d3bf;font-size:.7rem;font-weight:750;letter-spacing:.15em}.v3-eyebrow.muted{color:#719093!important}.v3-hero h1{font-size:clamp(1.7rem,2.9vw,2.55rem);font-weight:760;letter-spacing:-.045em;line-height:1.12;max-width:570px;margin:12px 0 12px;color:#fff}.v3-hero p{color:#bdd4d4;line-height:1.55;font-size:.92rem;max-width:555px}.v3-hero-actions{display:flex;gap:10px;margin-top:23px;flex-wrap:wrap}.v3-link{display:inline-flex;gap:9px;align-items:center;justify-content:center;border:0;background:transparent;color:#156d6a;font-weight:700;padding:9px 10px;cursor:pointer;font-size:.82rem;white-space:nowrap;border-radius:9px}.v3-link:hover{background:#eef5f4}.v3-hero-primary{background:#e8fcf7!important;color:#135a59!important;padding:12px 16px}.v3-hero-secondary{background:#ffffff16!important;border:1px solid #ffffff35!important;color:#fff!important;padding:12px 16px}.v3-hero-art{position:absolute;width:300px;height:300px;right:24px;top:-48px;opacity:.9}.v3-orbit{position:absolute;border:1px solid #7fd9ce55;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}.v3-orbit.one{width:125px;height:125px;background:#ffffff09}.v3-orbit.two{width:210px;height:210px}.v3-orbit.three{width:290px;height:290px}.v3-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:76px;color:#8ad7c4}.v3-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.v3-section-head h2{margin:5px 0 0;font-size:1.25rem;line-height:1.3;letter-spacing:-.035em;color:#193b41}.v3-caption{color:#87989b;font-size:.76rem}.v3-pulse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.v3-pulse{border:1px solid #e8eded;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:20px 22px;text-align:left;cursor:pointer;box-shadow:0 1px 2px #153f4105;min-height:160px;transition:transform .15s,border-color .15s}.v3-pulse:hover,.v3-shortcut:hover{transform:translateY(-2px);border-color:#83b9ad}.v3-pulse-icon{display:grid;place-items:center;border-radius:10px;color:#287d70;background:#eaf5f2;width:36px;height:36px}.v3-pulse-label{color:#607c80;font-size:.78rem}.v3-pulse strong{font-size:1.35rem;line-height:1.2;letter-spacing:-.025em;color:#173e42}.v3-pulse small{font-size:.75rem;color:#82979a}.v3-columns{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}.v3-panel{background:#fff;border:1px solid #e7eeee;border-radius:15px;padding:20px 22px;min-height:268px}.v3-task,.v3-alert{display:flex;gap:14px;align-items:center;background:none;border:0;border-top:1px solid #f0f3f3;width:100%;padding:16px 2px;text-align:left;cursor:pointer;color:inherit}.v3-task-title{flex:1;font-weight:600;font-size:.88rem}.v3-task-title small{display:block;font-weight:400;color:#86999c;font-size:.72rem;margin-top:4px}.v3-task-dot{width:10px;height:10px;border:2px solid #abc7c2;border-radius:50%;flex-shrink:0}.v3-task svg,.v3-alert>svg{color:#91a6a7}.v3-alert{border:1px solid #f1e5c5;border-radius:11px;background:#fffbf0;padding:13px;margin:9px 0}.v3-alert>span:first-child{color:#af7e2d}.v3-alert>span:nth-child(2){flex:1}.v3-alert strong{display:block;font-size:.84rem}.v3-alert small{display:block;font-size:.75rem;color:#8f8060;margin-top:5px}.v3-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v3-shortcut{background:#f8fbfa;border:1px solid #eaf0ef;display:flex;align-items:center;gap:8px;border-radius:10px;text-align:left;padding:15px 11px;min-height:63px;cursor:pointer;color:#16474a;transition:transform .15s}.v3-shortcut>span{display:grid;place-items:center;background:#e9f5f1;color:#246f67;width:32px;height:32px;border-radius:8px;flex-shrink:0}.v3-shortcut strong{font-size:.8rem;font-weight:650;flex:1}.v3-shortcut>svg{color:#9db3b1}.v3-footnote{color:#8c9da0;font-size:.72rem;border-top:1px solid #eef2f1;padding-top:15px;margin-top:16px;line-height:1.5}.v3-quiet{color:#677e80;background:#f8fbfa;border-radius:10px;padding:26px 16px;text-align:center;font-size:.85rem}.v3-quiet small{color:#97a5a7}.card,.stat-card{box-shadow:none!important;border:1px solid #e5eae9!important;border-radius:13px!important}.stat-card{background:#fff!important}.page-heading h1{color:#1a3940!important;letter-spacing:-.03em}.page-subtitle,.muted{color:#70888a!important}.btn-primary{background:#156d6b!important;border-color:#156d6b!important}.btn-primary:hover{background:#0d5254!important}.btn-secondary{color:#146966!important;background:#eff7f5!important;border-color:#dcece8!important}.input:focus,.field input:focus,.field select:focus,select:focus{outline:2px solid #479f92!important;outline-offset:2px}.table th{background:#f8faf9!important;color:#687f82!important;font-size:.76rem!important}.table td{font-size:.83rem}.table tbody tr:hover{background:#f8fbfa}.tabs:not(.subnav){max-width:100%;overflow:auto}.modal{border-radius:16px!important}.modal-header{border-bottom:1px solid #e8eeee}.nav-count{background:#ad5326!important}.app-footer{opacity:.8}.ux-nav-group>summary:focus-visible,.nav-link:focus-visible,.btn:focus-visible,.v3-task:focus-visible,.v3-shortcut:focus-visible,.v3-pulse:focus-visible{outline:3px solid #45a795!important;outline-offset:2px}.v3-pulse:active,.v3-shortcut:active{transform:translateY(0)}
+@media(max-width:1040px){.v3-columns{grid-template-columns:1fr}.v3-hero-art{right:-70px;opacity:.5}.v3-hero-copy{max-width:610px}}
+@media(max-width:680px){.v3-hero{padding:26px 21px;min-height:245px;border-radius:15px}.v3-hero-art{right:-160px;opacity:.2}.v3-hero h1{font-size:1.75rem}.v3-hero p{font-size:.87rem}.v3-hero-actions{margin-top:18px}.v3-hero-actions .v3-link{width:100%}.v3-pulse-grid{grid-template-columns:1fr 1fr;gap:10px}.v3-pulse{padding:14px;min-height:130px}.v3-pulse:last-child:nth-child(odd){grid-column:span 2;min-height:115px}.v3-pulse strong{font-size:1.12rem}.v3-section-head h2{font-size:1.12rem}.v3-caption{display:none}.v3-panel{padding:16px}.v3-shortcuts{gap:7px}.v3-shortcut{padding:11px 8px}.v3-shortcut strong{font-size:.73rem}.v3-related summary{font-size:.75rem}.v3-related nav{gap:5px}}
+@media(max-width:340px){.v3-pulse-grid{grid-template-columns:1fr}.v3-pulse:last-child:nth-child(odd){grid-column:span 1}.v3-shortcuts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.v3-pulse,.v3-shortcut{transition:none}}
+
+/* A secondary KPI collection may be opened without leaving the workflow. */
+.v3-more-metrics{border:1px solid #e4ecea;border-radius:11px;background:#fff;margin:3px 0 20px}.v3-more-metrics summary{padding:12px 16px;cursor:pointer;color:#315b60;font-size:.84rem;font-weight:650;display:flex;justify-content:space-between;gap:14px}.v3-more-metrics summary span{color:#789094;font-weight:400;font-size:.75rem}.v3-more-metrics .stats-grid{margin:0!important;padding:0 15px 15px}.v3-profile-header{background:#fff!important}.v3-payroll-workspace{min-width:0}
+
+.v3-mobile-nav{display:none}
+@media(max-width:680px){.v3-mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;box-shadow:0 -3px 24px #153d4514;border-top:1px solid #e6efed;padding:7px 7px max(7px,env(safe-area-inset-bottom));gap:3px}.v3-mobile-nav-item{display:flex;min-height:51px;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;color:#799396;border-radius:9px;font-size:.64rem;font-weight:650;cursor:pointer}.v3-mobile-nav-item.active{color:#116c64;background:#e6f5f0}.v3-mobile-nav-item:focus-visible{outline:3px solid #479f92;outline-offset:-3px}.page-content{padding-bottom:115px!important}.toast-stack{bottom:81px!important}}
+
+.v3-advanced-filters{border:1px solid #e5eeec;border-radius:10px;margin-bottom:17px}.v3-advanced-filters summary{cursor:pointer;padding:11px 14px;color:#1c625e;font-size:.83rem;font-weight:700}.v3-advanced-filters summary span{font-size:.73rem;color:#84999c;margin-left:10px;font-weight:400}.v3-advanced-filters .ux-filter-bar{padding:12px 14px;border-top:1px solid #eef4f2}
 
 </style>
 </head>
@@ -1647,6 +1666,68 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
 })();
 
 </script>
+  <script data-source="redesign.js">
+/* HRM Information Architecture V3 — only visual presentation, never business-state mutation. */
+(() => {
+ 'use strict';
+ const cohorts={
+  employee:{eyebrow:'KHÔNG GIAN CỦA BẠN',title:'Một ngày làm việc thật rõ ràng.',subtitle:'Việc cần làm, thời gian làm việc và những yêu cầu đang theo dõi — ở cùng một nơi.',primary:['Vào ca / xem giờ công','attendance'],links:[['Nghỉ phép','leave','calendar'],['Việc của tôi','tasks','tasks'],['Phiếu lương','payslip','money'],['Mục tiêu','goals','target']]},
+  manager:{eyebrow:'QUẢN LÝ ĐỘI NGŨ',title:'Tập trung vào điều cần quyết định.',subtitle:'Yêu cầu của nhóm, kết quả công việc và hiệu suất được đưa lên trước báo cáo.',primary:['Xử lý yêu cầu','approvals'],links:[['Công việc nhóm','tasks','tasks'],['Lịch đội','shifts','calendar'],['Hồ sơ nhân sự','employees','people'],['Tiến độ','goals','target']]},
+  hr:{eyebrow:'VẬN HÀNH NHÂN SỰ',title:'Mọi nghiệp vụ, một dòng công việc.',subtitle:'Quản lý hồ sơ, yêu cầu, kỳ công và lương theo các bước kiểm soát minh bạch.',primary:['Tra cứu nhân sự','employees'],links:[['Đơn chờ xử lý','approvals','inbox'],['Tính lương','payroll-internal','money'],['Công và kỳ lương','payroll','calendar'],['Báo cáo','analytics','chart']]},
+  executive:{eyebrow:'ĐIỀU HÀNH',title:'Thấy đúng việc cần phê duyệt.',subtitle:'Theo dõi quyết định quan trọng, quản trị nhân sự và kết quả toàn tổ chức.',primary:['Hộp phê duyệt','approvals'],links:[['Kỳ lương','payroll-internal','money'],['Báo cáo','analytics','chart'],['Đãi ngộ','rewards','award'],['Hiệu chuẩn','calibration','layers']]},
+  dpo:{eyebrow:'QUYỀN RIÊNG TƯ',title:'Quyết định với đầy đủ căn cứ.',subtitle:'Đơn dữ liệu, kiểm soát quyền và nhật ký cần giám sát được tổ chức riêng.',primary:['Quyền riêng tư','privacy'],links:[['Yêu cầu','approvals','inbox'],['Sự cố','incidents','alert'],['Nhật ký','audit','list'],['AI','ai','sparkles']]},
+  security:{eyebrow:'KIỂM SOÁT AN TOÀN',title:'Bảo mật là luồng công việc.',subtitle:'Phân quyền, nhật ký và tín hiệu sự cố theo đúng phạm vi chức trách.',primary:['Kiểm tra phân quyền','security'],links:[['Nhật ký','audit','list'],['Sự cố','incidents','alert'],['Hộp yêu cầu','approvals','inbox'],['Hồ sơ','profile','user']]}
+ };
+ function dashboard(C){
+  const role=C.user().role,d=cohorts[role]||cohorts.employee,can=(r)=>C.canView(r),nav=(label,route,cls='')=>can(route)?`<button class="v3-link ${cls}" data-action="app-go" data-route="${route}">${C.h(label)} ${C.icon('arrow',16)}</button>`:'';
+  const tasks=(C.state.tasks||[]).filter(t=>t.ownerId===C.user().id||t.reviewerId===C.user().id||(role==='hr'&&t.status==='waiting_review'));
+  const pending=C.actionableRequests().length;const owned=(C.state.requests||[]).filter(r=>r.requesterId===C.user().id&&r.status==='pending').length;
+  const time=C.state.attendance||{},running=time.inTime&&!time.outTime;
+  const cues=role==='employee'?[
+    {k:'Thời gian làm việc',v:running?'Đang trong ca':time.outTime?'Đã kết thúc':'Chưa vào ca',s:running?`Bắt đầu ${time.inTime}`:'Kiểm tra công của hôm nay',r:'attendance',i:'clock'},
+    {k:'Yêu cầu đang chờ',v:String(owned).padStart(2,'0'),s:'Xem trạng thái và phản hồi',r:'approvals',i:'inbox'},
+    {k:'Công việc liên quan',v:String(tasks.length).padStart(2,'0'),s:'Theo dõi kết quả thực hiện',r:'tasks',i:'tasks'}]:[
+    {k:'Yêu cầu cần xử lý',v:String(pending).padStart(2,'0'),s:'Đúng thẩm quyền của bạn',r:'approvals',i:'inbox'},
+    {k:'Công việc liên quan',v:String(tasks.length).padStart(2,'0'),s:'Dữ liệu mẫu theo vai trò',r:'tasks',i:'tasks'},
+    {k:'Phạm vi demo',v:'Theo vai trò',s:'Quyền thật cần xác thực server',r:'coverage',i:'shield'}];
+  const relevant=d.links.filter(([_,r])=>can(r));
+  const taskBlock=tasks.length?tasks.slice(0,3).map(t=>`<button type="button" class="v3-task" data-action="app-go" data-route="tasks"><span class="v3-task-dot"></span><span class="v3-task-title">${C.h(t.title||t.name||'Công việc chưa đặt tên')}<small>${C.h(t.id||'')} · ${C.h(t.status||'Chờ cập nhật')}</small></span>${C.icon('arrow',18)}</button>`).join(''):`<div class="v3-quiet">Không có công việc mới trong phạm vi đang xem.<br><small>Khi có nhiệm vụ được phân công, hệ thống sẽ hiển thị tại đây.</small></div>`;
+  return `<div class="v3-home">
+    <section class="v3-hero"><div class="v3-hero-copy"><span class="v3-eyebrow">${d.eyebrow}</span><h1>${d.title}</h1><p>${d.subtitle}</p><div class="v3-hero-actions">${nav(d.primary[0],d.primary[1],'v3-hero-primary')}${nav('Xem việc cần xử lý','approvals','v3-hero-secondary')}</div></div><div class="v3-hero-art" aria-hidden="true"><span class="v3-orbit one"></span><span class="v3-orbit two"></span><span class="v3-orbit three"></span><span class="v3-center">✳</span></div></section>
+    <div class="v3-section-head"><div><span class="v3-eyebrow muted">TỔNG QUAN NHANH</span><h2>Những điều cần biết</h2></div><span class="v3-caption">Dữ liệu mẫu · chỉ trong vai trò hiện tại</span></div>
+    <div class="v3-pulse-grid">${cues.map(c=>`<button class="v3-pulse" type="button" data-action="app-go" data-route="${c.r}"><span class="v3-pulse-icon">${C.icon(c.i,20)}</span><span class="v3-pulse-label">${c.k}</span><strong>${C.h(c.v)}</strong><small>${C.h(c.s)}</small></button>`).join('')}</div>
+    <div class="v3-columns"><section class="v3-panel"><div class="v3-section-head"><div><span class="v3-eyebrow muted">ƯU TIÊN HÔM NAY</span><h2>Cần quan tâm</h2></div>${nav('Mở công việc','tasks')}</div>${pending&&role!=='employee'?`<button type="button" class="v3-alert" data-action="app-go" data-route="approvals"><span>${C.icon('alert',18)}</span><span><strong>${pending} yêu cầu đang chờ bạn</strong><small>Chọn để xem căn cứ và quyết định trong phạm vi quyền.</small></span>${C.icon('arrow',18)}</button>`:''}${taskBlock}</section>
+    <section class="v3-panel"><div class="v3-section-head"><div><span class="v3-eyebrow muted">TRUY CẬP NHANH</span><h2>Không gian của bạn</h2></div></div><div class="v3-shortcuts">${relevant.map(([label,route,ico])=>`<button type="button" class="v3-shortcut" data-action="app-go" data-route="${route}"><span>${C.icon(ico,21)}</span><strong>${C.h(label)}</strong>${C.icon('arrow',16)}</button>`).join('')}</div><div class="v3-footnote">Không tìm thấy chức năng? Sử dụng tìm kiếm ở thanh trên (⌘ K / Ctrl K). Chức năng chỉ xuất hiện nếu vai trò được phép xem.</div></section></div></div>`;
+ }
+ function enhanceRoute(id,C){
+   const root=document.querySelector('#main');if(!root)return;
+   root.classList.add('v3-current-'+id.replace(/[^a-z-]/g,''));
+   // Keep every metric available, but defer secondary summaries on search/queue pages.
+   if(['employees','approvals'].includes(id)){
+     const stats=root.querySelector('.stats-grid');
+     if(stats&&!stats.closest('details')){
+       const details=document.createElement('details');details.className='v3-more-metrics';
+       const summary=document.createElement('summary');
+       const count=id==='approvals'?C.actionableRequests().length:null;
+       summary.innerHTML=id==='approvals'?`Thống kê hàng đợi · ${count} cần bạn xử lý <span>Mở các chỉ số khác</span>`:'Thống kê nhân sự <span>Mở các chỉ số tổng hợp</span>';
+       details.append(summary);stats.parentNode.insertBefore(details,stats);details.append(stats);
+     }
+   }
+   if(id==='approvals'){
+     const filters=root.querySelector('.ux-filter-bar');
+     if(filters&&!filters.closest('.v3-advanced-filters')){
+       const details=document.createElement('details');details.className='v3-advanced-filters';
+       details.innerHTML='<summary>Bộ lọc nâng cao <span>Loại, trạng thái và từ khóa</span></summary>';
+       filters.parentNode.insertBefore(details,filters);details.append(filters);
+     }
+   }
+   if(id==='profile')root.querySelector('.profile-summary')?.classList.add('v3-profile-header');
+   if(id==='payroll-internal')root.querySelector('.pay-module')?.classList.add('v3-payroll-workspace');
+ }
+ window.HRMRedesign={dashboard,cohorts,enhanceRoute};
+})();
+
+</script>
   <script data-source="app.js">
 /* HRM Workspace — interactive SRS 1.3 prototype. Synthetic data only. */
 (() => {
@@ -1661,14 +1742,15 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   ];
   const routes=Object.fromEntries(routeList.map(([id,label,icon,module,roles])=>[id,{id,label,icon,module,roles}]));
   // Navigation describes jobs to be done. Every existing route remains available.
+  // IA 3.0: mental model / user jobs, preserve every original route.
   const navGroups=[
-    ['work','Công việc & thời gian',['tasks','projects','attendance','shifts','leave','timesheet']],
-    ['people','Hồ sơ & tuyển dụng',['profile','employees','recruitment','probation','offboarding']],
-    ['performance','Hiệu suất & năng lực',['goals','checkins','reviews','feedback360','results','appeals','competencies','rolemaps','calibration']],
-    ['development','Phát triển & gắn kết',['idp','learning','career','succession','recognition','surveys']],
-    ['pay','Lương & đãi ngộ',['payslip','payroll-internal','salary-profiles','payroll-policy','payroll','rewards']],
-    ['support','Thông tin & hỗ trợ',['handbook','helpdesk']],
-    ['management','Báo cáo & quản trị',['analytics','import','workflows','privacy','security','audit','incidents','ai']]
+    ['work','Làm việc mỗi ngày',['attendance','tasks','projects','approvals','shifts','leave','timesheet']],
+    ['people','Con người & hồ sơ',['employees','profile','offboarding','recruitment','probation']],
+    ['pay','Lương & chế độ',['payslip','payroll-internal','salary-profiles','payroll-policy','payroll','rewards']],
+    ['talent','Hiệu suất & phát triển',['goals','checkins','reviews','feedback360','calibration','results','appeals','competencies','rolemaps','idp','learning','career','succession']],
+    ['culture','Gắn kết & tri thức',['recognition','surveys','handbook','helpdesk']],
+    ['insights','Phân tích & báo cáo',['analytics']],
+    ['admin','Quản trị & kiểm soát',['import','workflows','privacy','security','audit','incidents','ai','coverage']]
   ];
   const subnavs=[['attendance','shifts','leave','timesheet'],['employees','profile','offboarding'],['competencies','rolemaps'],['recruitment','probation'],['goals','checkins'],['reviews','feedback360','results','appeals','calibration'],['idp','learning','career'],['payroll-internal','salary-profiles','payroll-policy','payroll','payslip'],['security','workflows','audit','incidents']];
   const modules=[window.HRMPayrollInternal,window.HRMOps,window.HRMTalent,window.HRMGov,window.HRMCore].filter(Boolean), KEY='hrm-srs13-prototype-v1';
@@ -1771,18 +1853,22 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     const active=allowed.includes(currentRoute()),open=openGroups.has(key)||active;
     return `<details class="ux-nav-group" data-nav-group="${key}" ${open?'open':''}><summary><span>${h(label)}</span>${icon('down',15)}</summary><div class="ux-nav-items">${allowed.map(navItem).join('')}</div></details>`;
   }
+  function mobileLinks(){
+    const role=C.user().role,options={employee:['dashboard','attendance','leave','payslip'],manager:['dashboard','approvals','tasks','shifts'],hr:['dashboard','employees','approvals','payroll-internal'],executive:['dashboard','approvals','analytics','payroll-internal'],dpo:['dashboard','privacy','incidents','audit'],security:['dashboard','security','incidents','audit']};
+    return (options[role]||options.employee).filter(canView).map(route=>`<button type="button" class="v3-mobile-nav-item ${currentRoute()===route?'active':''}" data-action="app-go" data-route="${route}" ${currentRoute()===route?'aria-current="page"':''}>${icon(routes[route].icon,19)}<span>${h(({'dashboard':'Hôm nay','attendance':'Công','leave':'Nghỉ phép','payslip':'Phiếu lương','approvals':'Duyệt','tasks':'Công việc','shifts':'Ca làm','employees':'Nhân sự','payroll-internal':'Lương','analytics':'Báo cáo','privacy':'Quyền','incidents':'Sự cố','audit':'Nhật ký','security':'Bảo mật'})[route]||routes[route].label)}</span></button>`).join('');
+  }
   function render(){
     const id=currentRoute(),r=routes[id]||{label:'Không tìm thấy màn hình'},u=C.user();document.title=r.label+' · HRM Workspace';let content='';
     try{
       if(!routes[id])content=emptyState({title:'Không tìm thấy màn hình này',message:'Đường dẫn không còn hợp lệ. Mở Tổng quan hoặc tìm chức năng ở thanh tìm kiếm.',action:button('Về tổng quan','app-go',{route:'dashboard'})});
       else if(!canView(id))content=`<section class="lock-panel">${icon('lock')}<h1>Màn hình dành cho vai trò khác</h1><p class="muted">${h(r.label)} dành cho ${h((r.roles||[]).map(x=>roleLabels[x]).join(', '))}. Chọn vai trò phù hợp ở thanh trên khi trải nghiệm prototype.</p>${button('Về tổng quan','app-go',{route:'dashboard'})}</section>`;
-      else{const m=modules.find(m=>typeof m.views?.[id]==='function');content=m?m.views[id](C):emptyState({title:'Màn hình chưa được nối',message:'Chức năng này cần được nhóm phát triển kiểm tra.',action:button('Về tổng quan','app-go',{route:'dashboard'})});}
+      else if(id==='dashboard'&&window.HRMRedesign)content=window.HRMRedesign.dashboard(C);else{const m=modules.find(m=>typeof m.views?.[id]==='function');content=m?m.views[id](C):emptyState({title:'Màn hình chưa được nối',message:'Chức năng này cần được nhóm phát triển kiểm tra.',action:button('Về tổng quan','app-go',{route:'dashboard'})});}
     }catch(e){console.error(e);content=emptyState({title:'Không thể mở màn hình',message:'Dữ liệu vẫn được giữ lại. Thử mở lại màn hình hoặc quay về Tổng quan.',action:button('Thử mở lại','app-retry')+button('Về tổng quan','app-go',{route:'dashboard'},'secondary')});}
     const related=(subnavs.find(group=>group.includes(id))||[]).filter(canView),group=navGroups.find(x=>x[2].includes(id)),actionable=actionableRequests().length;
     document.getElementById('app').innerHTML=`<div class="app-shell"><div class="mobile-backdrop ${mobileOpen?'open':''}" data-action="app-menu-close"></div>
       <aside class="sidebar ${mobileOpen?'mobile-open':''}" id="main-navigation" aria-label="Điều hướng chính">
-        <div class="ux-brand-row"><a class="brand" href="#/dashboard"><span class="brand-mark">h</span><span><span class="brand-title">HRM Workspace</span><br><span class="brand-subtitle">Công việc rõ ràng. Cùng phát triển.</span></span></a><button type="button" class="icon-button mobile-nav-close" data-action="app-menu-close" aria-label="Đóng điều hướng">${icon('close')}</button></div>
-        <div class="ux-workspace-label">${icon('building',17)}<span>Không gian trải nghiệm</span><span class="ux-demo-dot" aria-hidden="true"></span></div>
+        <div class="ux-brand-row"><a class="brand" href="#/dashboard"><span class="brand-mark">h</span><span><span class="brand-title">PeopleOS</span><br><span class="brand-subtitle">Workplace & HCM</span></span></a><button type="button" class="icon-button mobile-nav-close" data-action="app-menu-close" aria-label="Đóng điều hướng">${icon('close')}</button></div>
+        <div class="ux-workspace-label">${icon('building',17)}<span>DEMO WORKSPACE</span><span class="ux-demo-dot" aria-hidden="true"></span></div>
         <nav class="nav-scroll" aria-label="Chức năng HRM"><div class="ux-nav-primary">${navItem('dashboard')}${navItem('approvals')}</div>${navGroups.map(renderGroup).join('')}</nav>
         <div class="sidebar-bottom"><button type="button" class="nav-link" data-action="app-guide">${icon('help')}<span>Hướng dẫn sử dụng</span></button><button type="button" class="sidebar-user text-link full" data-action="app-go" data-route="profile"><span class="avatar">${h(u.initials)}</span><span class="grow"><strong>${h(u.name)}</strong><small>${h(u.title)}</small></span></button></div>
       </aside>
@@ -1793,8 +1879,9 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
         <div class="ux-role-control"><label for="role-switch">Vai trò trải nghiệm</label><select class="role-picker" id="role-switch" data-change="app-role">${Object.entries(roleLabels).map(([key,label])=>`<option value="${key}" ${state.currentRole===key?'selected':''}>${h(label)}</option>`).join('')}</select></div>
         <button type="button" class="icon-button" data-action="app-notifications" aria-label="Việc cần chú ý${actionable?' · '+actionable+' yêu cầu cần xử lý':''}">${icon('bell')}${actionable?'<span class="notification-dot"></span>':''}</button></div>
       </header><main class="page-content" id="main" tabindex="-1"><div class="ux-context-bar"><span class="demo-label">Prototype · Dữ liệu mẫu</span><span>Thứ Năm, 03/12/2026</span></div>
-      ${related.length>1?`<nav class="tabs subnav" aria-label="Màn hình liên quan">${related.map(link=>`<button type="button" class="tab ${id===link?'active':''}" data-action="app-go" data-route="${link}" ${id===link?'aria-current="page"':''}>${h(routes[link].label)}</button>`).join('')}</nav>`:''}${content}
-      <footer class="app-footer"><span>HRM Workspace · Mọi thao tác trong bản này dùng dữ liệu mẫu</span><div><button type="button" class="text-link" data-action="app-go" data-route="coverage">Phạm vi prototype</button><button type="button" class="text-link" data-action="app-reset">Khôi phục dữ liệu mẫu</button></div></footer></main></div></div>`;
+      ${related.length>1?`<details class="v3-related"><summary>Màn hình liên quan <span>${related.length-1} mục khác</span></summary><nav aria-label="Màn hình liên quan">${related.filter(link=>link!==id).map(link=>`<button class="v3-mini-link" type="button" data-action="app-go" data-route="${link}">${h(routes[link].label)}</button>`).join('')}</nav></details>`:''}${content}
+      <footer class="app-footer"><span>HRM Workspace · Mọi thao tác trong bản này dùng dữ liệu mẫu</span><div><button type="button" class="text-link" data-action="app-go" data-route="coverage">Phạm vi prototype</button><button type="button" class="text-link" data-action="app-reset">Khôi phục dữ liệu mẫu</button></div></footer><nav class="v3-mobile-nav" aria-label="Lối tắt trên điện thoại">${mobileLinks()}</nav></main></div></div>`;
+    window.HRMRedesign?.enhanceRoute?.(id,C);
     enhance();
   }
   function searchResults(q){

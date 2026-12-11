@@ -1,0 +1,33 @@
+{
+  "release": "UX-2.0 + PAY-1.0",
+  "date": "2026-12-03",
+  "status": "In Review",
+  "productionReady": false,
+  "deployed": false,
+  "baseCommit": "c03aa46",
+  "runtimeRoutes": 45,
+  "roles": 6,
+  "auditRecords": 48,
+  "independentIssues": 47,
+  "severity": {
+    "Critical": 0,
+    "High": 15,
+    "Medium": 31,
+    "Low": 2
+  },
+  "automatedTests": {
+    "passed": 203,
+    "total": 203,
+    "skipped": 0
+  },
+  "structuralChecks": 632,
+  "responsiveCases": 180,
+  "manualFlows": 13,
+  "manualPassed": 13,
+  "limits": [
+    "Dữ liệu mẫu localStorage; không phải giao dịch nhân sự hoặc tiền lương thật.",
+    "13 kịch bản trọng điểm, không phải bấm thủ công mọi biến thể của mọi nút.",
+    "180 lượt kiểm responsive là 45 route × 4 chiều rộng với vai trò được phép đại diện; không phải 45 × 4 × 6 vai trò.",
+    "Responsive kiểm trên Chrome bằng khung hiển thị; chưa kiểm thiết bị thật, Safari hoặc native app."
+  ]
+}
