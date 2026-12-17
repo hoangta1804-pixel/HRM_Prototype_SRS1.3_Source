@@ -4,6 +4,9 @@ Bản prototype HRM tương tác, đã tái thiết kế trên source SRS 1.3 v�
 
 Bản này giữ **45 route**, sáu vai trò trải nghiệm, dữ liệu mẫu và các handler nghiệp vụ đang tồn tại. Engine tính lương giữ nguyên nội dung so với commit `c03aa46`; thay đổi tập trung vào điều hướng, phân cấp thông tin, bước tiếp theo, biểu mẫu và phản hồi khi thao tác. M25 Payroll ngoài và M26 tính lương nội bộ tiếp tục tồn tại riêng theo phạm vi đã đặc tả.
 
+
+> **Nâng cấp SRS-POS-UPG 1.1 (PeopleOS):** điều hướng 6 nhóm + cổng nghiệp vụ theo quyền, đường dẫn tiếng Việt, Hộp yêu cầu hợp nhất với mã `RQ-YYYY-NNNNN`, IDP có phiên bản, Theo dõi cam kết, Ủy quyền, HR Admin tách khỏi C&B, thanh công cụ demo riêng. Build bằng `node scripts/build-upgrade.cjs`; chi tiết và phần chưa làm ở `docs/upgrade-v1.1-status.md`.
+
 ## Chạy source
 
 Cần Node.js >=22. Không có dependency npm hoặc bước build frontend.
@@ -62,7 +65,7 @@ Các test Node sử dụng module/dispatcher thật với DOM giả lập. Respo
 
 ## Dữ liệu và giới hạn
 
-Ứng dụng giữ key `hrm-srs13-prototype-v1` để các vai trò chia sẻ cùng dữ liệu demo trong một trình duyệt. Dữ liệu không đồng bộ giữa các thiết bị, trình duyệt hoặc origin. Mỗi lần review nên dùng một tab; bản demo không hòa giải các thay đổi đồng thời từ nhiều tab. Khôi phục dữ liệu mẫu đặt lại trạng thái demo sau bước xác nhận.
+Ứng dụng lưu dưới key `peopleos-upg11-v1` (từ bản nâng cấp SRS-POS-UPG 1.1) để các vai trò chia sẻ cùng dữ liệu demo trong một trình duyệt. Dữ liệu không đồng bộ giữa các thiết bị, trình duyệt hoặc origin. Mỗi lần review nên dùng một tab; bản demo không hòa giải các thay đổi đồng thời từ nhiều tab. Khôi phục dữ liệu mẫu đặt lại trạng thái demo sau bước xác nhận.
 
 Mọi nội dung nhập thử phải là dữ liệu giả. Không có backend/API phục vụ thật, DB dùng chung, SSO Microsoft Entra ID, MFA thật, email bên ngoài, chuyển tiền, khai thuế hoặc nộp bảo hiểm. OpenAPI/SQL là hợp đồng và thiết kế đề xuất cho dev; chưa phải HTTP service/migration đã triển khai. Công bố phiếu chỉ thay đổi dữ liệu demo, không thực hiện trả lương.
 

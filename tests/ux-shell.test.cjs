@@ -33,13 +33,13 @@ function boot() {
     document, location: { hash: '#/dashboard' },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     console: { log() {}, warn() {}, error: (...args) => errors.push(args.map(String).join(' ')) },
-    structuredClone, Date, Intl, URL, Blob, crypto: webcrypto,
+    structuredClone, URLSearchParams, Date, Intl, URL, Blob, crypto: webcrypto,
     setTimeout() { return 1; }, clearTimeout() {},
     FormData: class { constructor(form) { this.values = form.values; } get(key) { return this.values[key] ?? null; } },
     addEventListener() {}, scrollTo() {}
   });
   context.window = context;
-  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'payroll-engine.js', 'payroll-internal.js', 'ux.js', 'app.js']) {
+  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'payroll-engine.js', 'payroll-internal.js', 'ux.js', 'upgrade.js', 'app.js']) {
     vm.runInContext(require('../scripts/inline-sources.cjs').script(file), context, { filename: file });
   }
   const C = context.HRM;
@@ -66,39 +66,49 @@ function boot() {
 }
 
 
-test('UX-S01: every accessible existing route is discoverable in navigation; denied routes are not offered',()=>{
-  const app=boot(),{C}=app;
-  assert.equal(Object.keys(C.routeInfo).length,45);
-  for(const role of ['employee','manager','hr','executive','dpo','security']){
-    app.role(role);C.render();
+test('UX-S01: navigation has at most 6 product groups; every accessible route is reachable from the sidebar or its tabs; denied routes are not offered',()=>{
+  const app=boot(),{C,ctx}=app;
+  const byPath=Object.fromEntries(Object.keys(C.routeInfo).map(id=>[C.pathOf(id),id]));
+  const details=['employee-detail','commitment-detail','request-detail','idp-detail','coverage'];
+  for(const role of ['employee','manager','hr','cb','executive','dpo','security']){
+    app.role(role);ctx.location.hash='#/tong-quan';C.render();
     const sidebar=app.nodes.get('app').innerHTML.split('<aside')[1].split('</aside>')[0];
-    for(const route of Object.keys(C.routeInfo).filter(x=>x!=='coverage')){
-      const present=sidebar.includes('data-route="'+route+'"');
-      assert.equal(present,C.canView(route),role+': '+route);
-    }
+    const product=sidebar.split('upg-portals')[0];
+    assert.ok((product.match(/data-nav-group=/g)||[]).length<=6,role+': product groups');
+    const linked=[...sidebar.matchAll(/data-route="([^"]+)"/g)].map(m=>m[1]);
+    for(const r of linked)assert.equal(C.canView(r),true,role+': sidebar offers denied '+r);
+    const reach=new Set(linked);
+    for(const r of linked){ctx.location.hash='#/'+C.pathOf(r);C.render();for(const m of app.nodes.get('app').innerHTML.matchAll(/class="upg-tab[^"]*" href="#\/([^"]+)"/g)){const id=byPath[m[1]];assert.ok(id,'tab path '+m[1]);assert.equal(C.canView(id),true,role+': tab offers denied '+id);reach.add(id);}}
+    for(const r of Object.keys(C.routeInfo).filter(x=>!details.includes(x)&&C.canView(x)))assert.ok(reach.has(r),role+': '+r+' is not reachable');
     assert.doesNotMatch(sidebar,/class="nav-link [^"]*locked/);
   }
 });
 
-test('UX-S02: switching from HR-only route returns employee to an accessible page without losing records',()=>{
-  const app=boot();app.role('hr');app.ctx.location.hash='#/payroll-internal';
+test('UX-S02: switching from a payroll route returns employee to an accessible page without losing records',()=>{
+  const app=boot();app.role('cb');app.ctx.location.hash='#/tinh-luong';
   const before=plain(app.C.state.leaves);
   for(const fn of app.listeners.change)fn({target:{dataset:{change:'app-role'},value:'employee'}});
-  assert.equal(app.C.user().role,'employee');assert.equal(app.ctx.location.hash,'/dashboard');
+  assert.equal(app.C.user().role,'employee');assert.equal(app.ctx.location.hash,'/tong-quan');
   assert.deepEqual(plain(app.C.state.leaves),before);
 });
 
-test('UX-S03: unknown URLs have a clear recovery view and are never presented as successful dashboard',()=>{
+test('UX-S03: unknown URLs open Tổng quan with a "path changed" notice; denied URLs show 403 without revealing the page',()=>{
   const app=boot();app.ctx.location.hash='#/missing-page';app.C.render();
-  assert.match(app.nodes.get('app').innerHTML,/Không tìm thấy màn hình này/);
-  assert.doesNotMatch(app.nodes.get('app').innerHTML,/Chào Minh Anh/);
+  assert.equal(app.ctx.location.hash,'/tong-quan');
+  assert.match(app.nodes.get('app').innerHTML,/Đường dẫn đã thay đổi/);
   assert.equal(app.C.canView('missing-page'),false);
+  app.ctx.location.hash='#/tinh-luong/ho-so-luong';app.C.render();
+  const html=app.nodes.get('app').innerHTML;
+  assert.match(html,/Bạn không có quyền truy cập trang này/);assert.doesNotMatch(html,/Hồ sơ lương/);
 });
 
 test('UX-S04: global search is accent insensitive and opens the selected task directly',()=>{
-  const app=boot();app.role('hr');app.click('app-search');
+  const app=boot();app.role('cb');app.click('app-search');
   for(const fn of app.listeners.input)fn({target:{dataset:{input:'app-search'},value:'dai ngo'}});
   assert.match(app.nodes.get('search-results').innerHTML,/Đãi ngộ/);
+  app.role('hr');app.click('app-search');
+  for(const fn of app.listeners.input)fn({target:{dataset:{input:'app-search'},value:'ho so luong'}});
+  assert.doesNotMatch(app.nodes.get('search-results').innerHTML,/Hồ sơ lương/);
   app.role('employee');app.click('app-search');
   for(const fn of app.listeners.input)fn({target:{dataset:{input:'app-search'},value:'onboarding'}});
   assert.match(app.nodes.get('search-results').innerHTML,/app-search-task/);
@@ -118,13 +128,15 @@ test('UX-S05: search and direct search action do not show unrelated tasks to emp
   }
 });
 
-test('UX-S06: pending badge and notifications use actionable queue and suppress stale task decisions',()=>{
+test('UX-S06: pending badge and notifications use the unified inbox and suppress stale task decisions',()=>{
   const app=boot();app.role('manager');
   const initial=app.C.actionableRequests().length;assert.equal(initial,2);
+  const inbox=app.C.inboxCount();
   const t=app.C.state.tasks.find(x=>x.id==='TK003');t.reviewerId='E006';
   assert.equal(app.C.actionableRequests().length,initial-1);
-  app.C.render();assert.match(app.nodes.get('app').innerHTML,/1 yêu cầu có thể xử lý/);
-  app.click('app-notifications');assert.match(app.nodes.get('modal-root').innerHTML,/1 yêu cầu chờ bạn quyết định/);
+  assert.equal(app.C.inboxCount(),inbox-1);
+  app.C.render();assert.match(app.nodes.get('app').innerHTML,new RegExp('aria-label="'+(inbox-1)+' việc chờ xử lý"'));
+  app.click('app-notifications');assert.match(app.nodes.get('modal-root').innerHTML,new RegExp('Cần xử lý \\('+(inbox-1)+'\\)'));
   app.role('executive');t.status='accepted';
   assert.equal(app.C.actionableRequests().some(r=>r.relatedId===t.id),false);
 });
@@ -134,10 +146,10 @@ test('UX-S07: button helper emits native accessibility attributes and all render
   assert.match(C.button('Lọc','app-search',{'aria-pressed':true,role:'button'}),/aria-pressed="true" role="button"/);
   assert.doesNotMatch(C.button('Lọc','app-search',{'aria-pressed':true}),/data-aria/);
   const appNames=new Set([...require('../scripts/inline-sources.cjs').script('app.js').matchAll(/'(app-[a-z-]+)'\s*:/g)].map(x=>x[1]));appNames.add('modal-close');
-  const mods=[ctx.HRMOps,ctx.HRMTalent,ctx.HRMGov,ctx.HRMCore,ctx.HRMPayrollInternal];
+  const mods=[ctx.HRMUpgrade,ctx.HRMOps,ctx.HRMTalent,ctx.HRMGov,ctx.HRMCore,ctx.HRMPayrollInternal];
   const acts=new Set([...appNames,...mods.flatMap(m=>Object.keys(m.actions||{}))]);
   const forms=new Set(mods.flatMap(m=>Object.keys(m.forms||{})));
-  for(const role of ['employee','manager','hr','executive','dpo','security']){
+  for(const role of ['employee','manager','hr','cb','executive','dpo','security']){
     app.role(role);
     for(const route of Object.keys(C.routeInfo)){
       ctx.location.hash='#/'+route;C.render();const html=app.nodes.get('app').innerHTML;

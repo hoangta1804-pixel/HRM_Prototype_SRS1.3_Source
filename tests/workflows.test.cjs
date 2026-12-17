@@ -34,7 +34,7 @@ function boot() {
     document, location: { hash: '#/dashboard' },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     console: { log() {}, warn() {}, error: (...args) => errors.push(args.map(String).join(' ')) },
-    structuredClone, Date, Intl, URL, Blob, crypto: webcrypto,
+    structuredClone, URLSearchParams, Date, Intl, URL, Blob, crypto: webcrypto,
     setTimeout() { return 1; }, clearTimeout() {},
     FormData: class { constructor(form) { this.values = form.values; } get(key) { return this.values[key] ?? null; } },
     addEventListener() {}, scrollTo() {}
@@ -72,7 +72,7 @@ test('1. Full app boots; all route/role combinations render and real modal close
   assert.equal(C.state.goals.length, 3);
   assert.ok(C.state.tasks.length >= 5);
   assert.ok(C.state.gov.dsrs.length > 0);
-  assert.match(app.nodes.get('app').innerHTML, /Prototype · Dữ liệu mẫu/);
+  assert.match(app.nodes.get('app').innerHTML, /Môi trường demo · dữ liệu giả/);
   const payslipGate = ctx.HRMOps.views.payslip(C);
   assert.match(payslipGate, /Mô phỏng xác thực thành công/);
   assert.match(payslipGate, /Không yêu cầu mật khẩu hoặc mã OTP thật/);
@@ -92,7 +92,7 @@ test('1. Full app boots; all route/role combinations render and real modal close
   app.click('app-close');
   assert.equal(app.nodes.get('modal-root').innerHTML, '');
   C.save();
-  const stored = JSON.parse(app.storage.get('hrm-srs13-prototype-v1'));
+  const stored = JSON.parse(app.storage.get('peopleos-upg11-v1'));
   assert.equal(stored.currentRole, 'employee');
   assert.deepEqual(app.errors, []);
 });
@@ -221,7 +221,7 @@ test('7. Timesheets reject overlap/zero duration, lock submitted rows, and never
 
 test('8. Payroll source exceptions block locking; independent approval and retry preserve one immutable batch', () => {
   const app = boot(), { C } = app;
-  app.role('hr');
+  app.role('cb');
   assert.match(app.ctx.HRMOps.views.payroll(C), /“Điều hành”/);
   app.click('ops-payroll-lock');
   assert.equal(C.state.payroll.status, 'open');
@@ -248,7 +248,7 @@ test('9. Future offboarding does not deactivate early, and scheduled IAM revocat
   const offboard = C.state.offboarding;
   assert.equal(offboard.iamStatus, 'not_scheduled');
   assert.equal(C.state.profile.status, 'Active');
-  app.role('hr');
+  app.role('cb');
   app.form('core-offboard-schedule', { lastWorkingDate: '2026-12-31', effectiveDate: '2027-01-04', basis: 'Quyết định mẫu đã xác minh căn cứ.' });
   assert.equal(offboard.lastWorkingDate, '2026-12-31');
   assert.equal(offboard.effectiveDate, '2027-01-04');

@@ -33,13 +33,13 @@ function boot() {
     document, location: { hash: '#/dashboard' },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     console: { log() {}, warn() {}, error: (...args) => errors.push(args.map(String).join(' ')) },
-    structuredClone, Date, Intl, URL, Blob, crypto: webcrypto,
+    structuredClone, URLSearchParams, Date, Intl, URL, Blob, crypto: webcrypto,
     setTimeout() { return 1; }, clearTimeout() {},
     FormData: class { constructor(form) { this.values = form.values; } get(key) { return this.values[key] ?? null; } },
     addEventListener() {}, scrollTo() {}
   });
   context.window = context;
-  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'payroll-engine.js', 'payroll-internal.js', 'traceability.js', 'app.js']) {
+  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'payroll-engine.js', 'payroll-internal.js', 'traceability.js', 'upgrade.js', 'app.js']) {
     vm.runInContext(require('../scripts/inline-sources.cjs').script(file), context, { filename: file });
   }
   const C = context.HRM;
@@ -65,6 +65,7 @@ function boot() {
   };
 }
 
+// SRS-POS-UPG 1.1: mã yêu cầu chuẩn hóa RQ-YYYY-NNNNN (RQ-LV001→RQ-2026-00001, RQ-TK003→RQ-2026-00002, RQ-PROFILE-001→RQ-2026-00003).
 function rendered(app, view) { return app.ctx.HRMCore.views[view](app.C); }
 function metric(html, label) {
   const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -116,25 +117,25 @@ test('UX-C03: inbox aligns actionable count with assigned reviewer and retains o
   const app=boot();app.role('manager');
   let html=rendered(app,'approvals');
   assert.equal(metric(html,'Chờ bạn quyết định'),'2');
-  assert.match(html,/RQ-TK003/);
-  app.role('hr');html=rendered(app,'approvals');
-  assert.equal(metric(html,'Chờ bạn quyết định'),'2');
-  assert.doesNotMatch(html,/RQ-TK003/);
-  assert.match(html,/RQ-PROFILE-001/);
+  assert.match(html,/RQ-2026-00002/);
+  app.role('hr');html=rendered(app,'approvals'); // SRS-POS-UPG 1.1: đơn nghỉ chỉ do quản lý trực tiếp duyệt; HR Admin còn yêu cầu hồ sơ.
+  assert.equal(metric(html,'Chờ bạn quyết định'),'1');
+  assert.doesNotMatch(html,/RQ-2026-00002/);
+  assert.match(html,/RQ-2026-00003/);
   app.C.state.requests.push({id:'HR-OWN',type:'profile',title:'Own HR profile request',requesterId:'E003',requester:'Lê Hoàng Lan',allowedRoles:['hr'],status:'pending',created:'2026-12-03'});
   html=rendered(app,'approvals');
   assert.match(html,/HR-OWN/);
   assert.equal(metric(html,'Của tôi đang chờ'),'1');
-  assert.equal(metric(html,'Chờ bạn quyết định'),'2');
+  assert.equal(metric(html,'Chờ bạn quyết định'),'1');
   app.C.state.requests.push({id:'WRONG-CHECKER',type:'probation',title:'Assigned elsewhere',requesterId:'E001',requester:'Employee',allowedRoles:['hr'],approverId:'OTHER',status:'pending',created:'2026-12-03'});
   assert.doesNotMatch(rendered(app,'approvals'),/WRONG-CHECKER/);
 });
 
 test('UX-C04: direct request detail cannot reveal a request outside visibility', () => {
   const app=boot();app.role('dpo');
-  app.click('core-approval',{id:'RQ-PROFILE-001'});
+  app.click('core-approval',{id:'RQ-2026-00003'});
   assert.equal(app.nodes.get('modal-root').innerHTML,'');
-  app.role('employee');app.click('core-approval',{id:'RQ-PROFILE-001'});
+  app.role('employee');app.click('core-approval',{id:'RQ-2026-00003'});
   const html=app.nodes.get('modal-root').innerHTML;
   assert.match(html,/Cập nhật địa điểm làm việc/);
   assert.doesNotMatch(html,/data-form="core-approval"/);
@@ -144,8 +145,8 @@ test('UX-C05: request search/type/status filters combine, support accents, and r
   const app=boot();app.role('hr');
   app.form('core-approval-search',{q:'dia diem',type:'profile',status:'pending'});
   let html=rendered(app,'approvals');
-  assert.match(html,/RQ-PROFILE-001/);
-  assert.doesNotMatch(html,/RQ-LV001/);
+  assert.match(html,/RQ-2026-00003/);
+  assert.doesNotMatch(html,/RQ-2026-00001/);
   assert.equal(metric(html,'Dòng đang hiển thị'),'1');
   app.form('core-approval-search',{q:'no-match',type:'profile',status:'approved'});
   html=rendered(app,'approvals');
@@ -153,7 +154,7 @@ test('UX-C05: request search/type/status filters combine, support accents, and r
   app.click('core-approval-show-all');
   assert.equal(app.C.state.coreUI.approvalFilter,'all');
   assert.equal(app.C.state.coreUI.approvalSearch,'');
-  assert.match(rendered(app,'approvals'),/RQ-LV001/);
+  assert.match(rendered(app,'approvals'),/RQ-2026-00003/);
 });
 
 test('UX-C06: profile does not inherit another employee phone/join date; denied form is not offered', () => {
@@ -204,7 +205,7 @@ test('UX-C09: support filter scopes rows and can recover closed history', () => 
 });
 
 test('UX-C10: payroll appears as separate queue and links to exact run without changing approval', () => {
-  const app=boot();app.role('hr');
+  const app=boot();app.role('cb');
   const p=app.ctx.HRMPayrollInternal.init(app.C).policies[0];
   app.form('pay-new',{period:'2026-12',paymentDate:'2026-12-25',legalEntityId:'DEMO-VN',payGroupId:'MONTHLY-DEMO',policy:p.id+'@'+p.version,sourceSnapshotRef:'UX-TEST-SOURCE',sourceApproved:'on'});
   const run=app.C.state.payrollInternal.runs[0];
@@ -218,7 +219,7 @@ test('UX-C10: payroll appears as separate queue and links to exact run without c
   assert.equal(app.C.state.requests.length,requestCount);
   app.click('core-payroll-open',{id:run.id});
   assert.equal(app.C.state.payrollInternal.selectedRunId,run.id);
-  assert.equal(app.ctx.location.hash,'/payroll-internal');
+  assert.equal(app.ctx.location.hash,'/tinh-luong');
   assert.equal(JSON.stringify(run),before);
   app.role('employee');assert.doesNotMatch(rendered(app,'approvals'),/Lương nội bộ · bước tiếp theo/);
 });
@@ -233,7 +234,7 @@ test('UX-C11: offboarding keeps owner/receiver actions and hides unrelated case 
   assert.doesNotMatch(hidden,/Unique owner reason/);
   app.role('manager');assert.match(rendered(app,'offboarding'),/Unique owner reason/);
   app.role('employee');assert.match(rendered(app,'offboarding'),/data-action="core-offboard-item"/);
-  app.role('hr');assert.match(rendered(app,'offboarding'),/data-action="core-offboard-schedule"/);
+  app.role('cb');assert.match(rendered(app,'offboarding'),/data-action="core-offboard-schedule"/);
 });
 
 test('UX-C12: coverage derives metadata counts and does not offer inaccessible routes', () => {
