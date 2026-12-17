@@ -264,8 +264,8 @@
         <span class="upg-row-next">${h(next)} ${C.icon('chevron', 14)}</span></button></li>`;
     }).join('');
     const versionsHist = p.versions.map(x => `<li>v${x.no} · ${h(statusLabel(x.status))}${eff && x.no === eff.no ? ' · đang hiệu lực' : ''} ${x.no !== v.no ? btn('Xem', 'upg-go-path', { path: 'phat-trien/idp/' + p.id + '?v=' + x.no }, 'ghost') : ''}</li>`).join('');
-    return head(h(p.name), '', actions, meta) + ownerLine + banners + strip +
-      `<section class="card"><div class="card-header"><h2>Năng lực trọng tâm</h2></div><div class="card-body"><ul class="upg-comp-list">${v.competencies.map(c => `<li><span>${h(compName(c.id))}</span>${levelBar(c)}<span class="muted small">Hiện tại ${c.current} · mục tiêu ${c.target}</span></li>`).join('') || '<li class="muted">Chưa chọn năng lực.</li>'}</ul></div></section>` +
+    return head(h(p.name), 'Kế hoạch phát triển cá nhân (IDP)', actions, meta) + ownerLine + banners + strip +
+      `<section class="card"><div class="card-header"><h2>Năng lực trọng tâm</h2></div><div class="card-body"><ul class="upg-comp-list">${v.competencies.map(c => `<li class="upg-comp-item"><span class="upg-comp-name">${h(compName(c.id))}</span>${levelBar(c)}<span class="muted small" aria-hidden="true">Hiện tại ${c.current}/5 · mục tiêu ${c.target}/5</span></li>`).join('') || '<li class="muted">Chưa chọn năng lực.</li>'}</ul></div></section>` +
       `<section class="card"><div class="card-header"><h2>Hoạt động</h2><span class="muted small">${v.activities.length} hoạt động</span></div><div class="card-body"><ul class="upg-rows">${rows || '<li class="muted">Chưa có hoạt động. Thêm hoạt động Thực hành hoặc Cố vấn trước.</li>'}</ul></div></section>` +
       `<details class="ux-disclosure upg-disclosure"><summary>Vì sao 70-20-10</summary><div class="ux-disclosure-body"><p>Khoảng 70% phát triển đến từ thực hành trong công việc, 20% từ cố vấn và phản hồi, 10% từ học tập có cấu trúc (SOP-HR-12). Tỷ lệ chỉ để giải thích, không là điều kiện duyệt.</p></div></details>` +
       `<details class="ux-disclosure upg-disclosure"><summary>Lịch sử phiên bản</summary><div class="ux-disclosure-body"><ul>${versionsHist}</ul><ul class="upg-history">${list(p.history).slice().reverse().map(x => `<li>${fmt(x.at)} · ${h(nameOf(x.by))} · ${h(x.action)}</li>`).join('')}</ul></div></details>`;
@@ -458,15 +458,62 @@
   const inboxTab = (tab, items = inboxItems()) => { const seen = new Set(); return items.filter(i => tab === 'mine' ? i.mine : tab === 'pending' ? i.actionable : i.done).filter(i => { const k = tab + (i.kind === 'commitment' || i.kind === 'task' ? i.key : i.key); if (seen.has(k)) return false; seen.add(k); return true; }); };
   const pendingCount = () => inboxTab('pending').length;
 
+  // Nhãn hạn: quá hạn / đến hạn / còn lại — luôn có chữ, không chỉ màu.
+  const dueBadge = due => { if (!due) return ''; const d = diffDays(clock(), due); return `<span class="upg-due ${d < 0 ? 'is-over' : d === 0 ? 'is-today' : ''}">${d < 0 ? 'Quá hạn ' + -d + ' ngày' : d === 0 ? 'Đến hạn hôm nay' : 'Còn ' + d + ' ngày'} · ${fmt(due)}</span>`; };
+  const linkBtn = (label, action, data) => `<button type="button" class="text-link upg-strong upg-object-link" data-action="${action}" ${Object.entries(data).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>${h(label)}</button>`;
+  function nextGroups(items) {
+    const groups = [['pending', 'Chờ bạn xử lý'], ['own', 'Việc của bạn']].map(([k, label]) => [label, items.filter(n => n.group === k)]).filter(([, rows]) => rows.length);
+    return groups.map(([label, rows]) => `<h3 class="upg-group-label">${h(label)} <span class="upg-count">${rows.length}</span></h3><ul class="upg-rows">${rows.map(n => `<li class="upg-next-item"><span class="upg-row-main">${linkBtn(n.title, n.open[0], n.open[1])}<small>${h(n.sub)}</small></span>${n.hasDue ? dueBadge(n.due) : ''}</li>`).join('')}</ul>`).join('');
+  }
+  // IDP và cam kết mở trong ngăn bên cạnh danh sách, dùng chung nút quyết định với trang đầy đủ (VĐ-02).
+  function peekOf(i) {
+    const p = i.open?.path || ''; let m;
+    if ((m = p.match(/^cam-ket\/(CK-[\w-]+)$/))) return { kind: 'cmt', id: m[1] };
+    if ((m = p.match(/^phat-trien\/idp\/([\w-]+)(?:\?v=(\d+))?$/))) return { kind: 'idp', id: m[1], no: m[2] || '' };
+    return null;
+  }
+  const scopeLine = (name, id, extra = '') => `<div class="upg-banner info upg-scope" role="note">${C.icon('user', 16)}<span><strong>Đang xem: ${h(name)}${id ? ' (' + h(id) + ')' : ''}</strong>${extra ? ' · ' + h(extra) : ''}</span></div>`;
+  const drawerActions = (primary, secondary) => primary || secondary ? `<div class="upg-drawer-actions">${primary || ''}${secondary || ''}</div>` : '<p class="small muted">Không có thao tác cho bạn ở bước này.</p>';
+  function peekIdp(p, no) {
+    const v = getVersion(p, no) || openVersion(p) || effectiveVersion(p) || p.versions[p.versions.length - 1], role = idpRole(p, v);
+    const body = (p.ownerId !== me().id ? scopeLine('Kế hoạch của ' + nameOf(p.ownerId), p.ownerId, role.delegation ? `thực hiện thay ${nameOf(role.delegation.fromId)} theo ủy quyền ${role.delegation.id}` : '') : '') +
+      `<p class="muted">Kế hoạch phát triển cá nhân (IDP) · phiên bản v${v.no}</p><div class="upg-meta">${pill(v.status)}<span>Kỳ ${fmt(p.periodStart)} – ${fmt(p.periodEnd)}</span></div>` +
+      `<h3>Năng lực trọng tâm</h3><ul class="upg-comp-list">${v.competencies.map(c => `<li class="upg-comp-item"><span class="upg-comp-name">${h(compName(c.id))}</span>${levelBar(c)}<span class="muted small" aria-hidden="true">Hiện tại ${c.current}/5 · mục tiêu ${c.target}/5</span></li>`).join('') || '<li class="muted">Chưa chọn năng lực.</li>'}</ul>` +
+      `<h3>Hoạt động (${v.activities.length})</h3><ul class="upg-drawer-list">${v.activities.map(a => `<li>${h(a.title)} <span class="muted small">· ${h(IDP_TYPES[a.type] || 'Chưa chọn loại')} · hạn ${fmt(a.due)}</span></li>`).join('') || '<li class="muted">Chưa có hoạt động.</li>'}</ul>` +
+      drawerActions(idpPrimary(p, v, role), idpSecondary(p, v, role)) +
+      `<p class="mt-16">${btn('Mở trang đầy đủ', 'upg-go-path', { path: 'phat-trien/idp/' + p.id + '?v=' + v.no }, 'ghost')}</p>`;
+    return [p.name, body];
+  }
+  function peekCmt(c) {
+    const acc = cmtAccess(c); if (!acc) return null;
+    const { primary, secondary } = cmtPrimary(c, acc), full = acc === 'full';
+    const title = acc === 'minimal' && c.level !== 'normal' ? 'Cam kết ' + c.id : c.level === 'salary' && !has('cb') && c.beneficiaryId !== me().id ? 'Cam kết ' + c.id : c.title;
+    const rows = [['Mã', h(c.id)], ['Hạn', c.currentDue ? fmt(c.currentDue) + ' · ' + h(dueText(c.currentDue)) : 'Chờ mốc'], ['Trạng thái', h(statusLabel(c.status))]];
+    if (full || c.level === 'normal' && acc === 'minimal') rows.push(['Người hưởng', h(nameOf(c.beneficiaryId))]);
+    if (full) rows.push(['Chủ trách nhiệm', h(c.ownerId ? nameOf(c.ownerId) : 'Chưa có, chờ phân công')], ['Mức bảo mật', h(CMT_LEVELS[c.level])]);
+    const body = (c.beneficiaryId !== me().id && (full || c.level === 'normal') ? scopeLine('Cam kết với ' + nameOf(c.beneficiaryId), c.beneficiaryId) : '') +
+      `<div class="upg-meta">${cmtStatusPills(c)}<span class="upg-version">v${c.version}</span></div><dl class="detail-grid">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` +
+      (full ? `<p>${h(c.content)}</p><p class="small"><strong>Điều kiện hoàn thành:</strong> ${h(c.condition)}</p>` : acc === 'summary' ? '<p class="small muted">Bạn là quản lý của người hưởng nên chỉ xem tóm tắt.</p>' : '<p class="small muted">Bạn chỉ thấy thông tin tối thiểu cho tới khi nhận phân công hoặc được giao đối soát.</p>') +
+      drawerActions(primary, secondary.join('')) +
+      `<p class="mt-16">${btn('Mở trang đầy đủ', 'upg-go-path', { path: 'cam-ket/' + c.id }, 'ghost')}</p>`;
+    return [title, body];
+  }
+  // Nhóm "Tạo yêu cầu" ở thẻ Tôi gửi: chỉ biểu mẫu vai trò hiện tại được dùng.
+  function createMenu() {
+    const isEmp = me().role === 'employee', own = C.state.profile?.id === me().id;
+    const items = [isEmp && C.canView('leave') ? ['Xin nghỉ', 'ops-leave-new'] : null, isEmp && C.canView('shifts') ? ['Đổi ca', 'ops-shift-request'] : null, isEmp && C.canView('attendance') ? ['Điều chỉnh chấm công', 'ops-correction'] : null, own ? ['Cập nhật hồ sơ', 'core-profile-edit'] : null].filter(Boolean);
+    if (!items.length) return '';
+    return `<details class="upg-more upg-create"><summary class="btn btn-secondary" aria-haspopup="true">${C.icon('plus', 16)}<span>Tạo yêu cầu</span></summary><div class="upg-more-menu" role="group" aria-label="Tạo yêu cầu">${items.map(([l, a]) => btn(l, a, {}, 'ghost')).join('')}</div></details>`;
+  }
   /* ================================================================ Views ================================================================ */
   const views = {
     dashboard() {
       const u = me(), uid = u.id, first = u.short || u.name;
       const pend = inboxTab('pending'), mineOpen = inboxTab('mine').filter(i => ['pending', 'awaiting'].includes(i.status));
-      const next = pend.map(i => ({ title: i.title, sub: `${i.typeLabel} · ${i.who}${i.due ? ' · ' + dueText(i.due) : ''}`, due: i.due || '9999', btn: btn(i.kind === 'request' ? 'Mở để quyết định' : 'Mở', i.open.action, i.open.action === 'upg-go-path' ? { path: i.open.path } : { id: i.open.id }, 'secondary') }));
+      const next = pend.map(i => ({ group: 'pending', title: i.title, sub: `${i.typeLabel} · ${i.who}`, due: i.due || '9999', hasDue: Boolean(i.due), open: i.open.action === 'upg-go-path' ? [i.open.action, { path: i.open.path }] : [i.open.action, { id: i.open.id }] }));
       const plan = currentPlanOf(uid);
-      if (plan) { const v = openVersion(plan) || effectiveVersion(plan); if (v && ['draft', 'returned'].includes(v.status)) next.unshift({ title: v.status === 'returned' ? 'Sửa kế hoạch phát triển theo góp ý' : 'Hoàn thiện kế hoạch phát triển', sub: `${plan.name} · ${v.competencies.length} năng lực đã chọn`, due: plan.periodStart, btn: btn('Mở kế hoạch', 'upg-go-path', { path: 'phat-trien/idp' }, 'secondary') }); }
-      for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && !['accepted', 'submitted'].includes(t.status)).slice(0, 3)) next.push({ title: t.title, sub: `Công việc · ${statusLabel(t.status)} · hạn ${fmt(t.due)}`, due: t.due || '9999', btn: btn('Mở việc', 'upg-go-path', { path: 'cong-viec' }, 'secondary') });
+      if (plan) { const v = openVersion(plan) || effectiveVersion(plan); if (v && ['draft', 'returned'].includes(v.status)) next.unshift({ group: 'own', title: v.status === 'returned' ? 'Sửa kế hoạch phát triển theo góp ý' : 'Hoàn thiện kế hoạch phát triển', sub: `${plan.name} · ${v.competencies.length} năng lực đã chọn`, due: plan.periodStart, hasDue: false, open: ['upg-go-path', { path: 'phat-trien/idp' }] }); }
+      for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && !['accepted', 'submitted'].includes(t.status)).slice(0, 3)) next.push({ group: 'own', title: t.title, sub: `Công việc · ${t.id} · ${statusLabel(t.status)}`, due: t.due || '9999', hasDue: Boolean(t.due), open: ['ops-task-detail', { id: t.id }] });
       next.sort((a, b) => String(a.due).localeCompare(String(b.due)));
       const metric = (label, value, sub, path, extra = '') => `<div class="upg-metric"><button type="button" class="upg-metric-link" data-action="upg-go-path" data-path="${path}"><span class="upg-metric-label">${h(label)}</span><strong>${h(value)}</strong><small>${h(sub)}</small></button>${extra}</div>`;
       let metrics = [];
@@ -483,7 +530,7 @@
         metrics = [metric('Vụ việc được giao', cases.length, soon ? 'Hạn phản hồi sớm nhất ' + fmt(soon) : 'Không có vụ việc mở', 'ca-nhan/quyen-rieng-tu'), metric('Sự cố dữ liệu đang mở', list(C.state.incidents).filter(i => !i.closedAt).length, 'Theo DEC-01', 'dpo/su-co'), metric('Việc chờ tôi xử lý', pend.length, 'Trong Hộp yêu cầu', 'hop-yeu-cau')];
       } else if (has('security')) {
         const expiring = list(S().delegations).filter(d => delegationActive(d) && diffDays(clock(), d.end) <= 2);
-        metrics = [metric('Ủy quyền sắp hết hạn', expiring.length, 'Trong 2 ngày tới', 'quan-tri-truy-cap/uy-quyen'), metric('Truy cập bị từ chối', list(S().deniedLog).length, 'Ghi nhận trong phiên demo', 'quan-tri-truy-cap/nhat-ky'), metric('Ủy quyền đang hiệu lực', list(S().delegations).filter(delegationActive).length, 'Toàn hệ thống', 'quan-tri-truy-cap/uy-quyen')];
+        metrics = [metric('Ủy quyền sắp hết hạn', expiring.length, 'Trong 2 ngày tới', 'ca-nhan/uy-quyen'), metric('Truy cập bị từ chối', list(S().deniedLog).length, 'Ghi nhận trong phiên demo', 'quan-tri-truy-cap/nhat-ky'), metric('Ủy quyền đang hiệu lực', list(S().delegations).filter(delegationActive).length, 'Toàn hệ thống', 'ca-nhan/uy-quyen')];
       } else if (has('executive')) {
         const k = cmtKpis(S().ui.cmtPeriod);
         metrics = [metric('Việc được giao duyệt', pend.length, 'Theo phân công', 'hop-yeu-cau'), metric('Nhân sự đang làm việc', DIRECTORY.length, 'Số liệu tổng hợp', 'bao-cao'), metric('Cam kết đúng hạn', k.rate, 'Toàn công ty, quý hiện tại', 'bao-cao/cam-ket')];
@@ -497,7 +544,7 @@
         metrics = [metric('Ca hôm nay', '08:30 – 17:30', running ? `Đang trong ca từ ${att.inTime}` : att.outTime ? `Đã ra ca ${att.outTime}` : 'Chưa vào ca', 'lich-lam-viec?bang=hom-nay', clockBtn), metric('Đơn đang chờ', mineOpen.length, 'Yêu cầu tôi gửi', 'hop-yeu-cau?tab=mine'), metric('Việc đến hạn', pend.length, 'IDP, cam kết cần xác nhận', 'hop-yeu-cau')];
       }
       return `<div class="upg-home"><div class="upg-greeting"><h1>Chào ${h(first)}</h1><span class="muted">${h(u.title)} · ${fmt(clock())}</span></div>
-        <section class="card upg-next"><div class="card-header"><h2>Việc tiếp theo</h2>${btn('Mở Hộp yêu cầu', 'upg-go-path', { path: 'hop-yeu-cau' }, 'ghost')}</div><div class="card-body">${next.length ? `<ul class="upg-rows">${next.slice(0, 6).map(n => `<li class="upg-next-item"><span class="upg-row-main"><strong>${h(n.title)}</strong><small>${h(n.sub)}</small></span>${n.btn}</li>`).join('')}</ul>` : empty('Bạn đã xử lý hết việc cần làm', 'Việc mới được giao sẽ hiện ở đây.')}</div></section>
+        <section class="card upg-next"><div class="card-header"><h2>Việc tiếp theo</h2>${btn('Xem tất cả trong Hộp yêu cầu', 'upg-go-path', { path: 'hop-yeu-cau' }, 'ghost')}</div><div class="card-body">${next.length ? nextGroups(next.slice(0, 6)) : empty('Bạn đã xử lý hết việc cần làm', 'Việc mới được giao sẽ hiện ở đây.')}</div></section>
         <div class="upg-metrics">${metrics.slice(0, 3).join('')}</div></div>`;
     },
     approvals() {
@@ -511,12 +558,14 @@
       const pages = Math.max(1, Math.ceil(rows.length / 20)), page = Math.min(ui.inboxPage || 1, pages), shown = rows.slice((page - 1) * 20, page * 20);
       const statuses = [...new Set(rowsAll.map(i => i.status))];
       const filtered = ui.inboxType !== 'all' || ui.inboxStatus !== 'all' || ui.inboxQ || ui.inboxFrom || ui.inboxTo;
-      const filters = `<form class="upg-filters" data-form="upg-inbox-filter"><label class="field"><span>Loại</span><select name="type"><option value="all">Tất cả</option>${types.map(t => `<option ${ui.inboxType === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select></label><label class="field"><span>Trạng thái</span><select name="status"><option value="all">Tất cả</option>${statuses.map(s => `<option value="${h(s)}" ${ui.inboxStatus === s ? 'selected' : ''}>${h(statusLabel(s))}</option>`).join('')}</select></label><label class="field"><span>Từ ngày</span><input type="date" name="from" value="${h(ui.inboxFrom)}"></label><label class="field"><span>Đến ngày</span><input type="date" name="to" value="${h(ui.inboxTo)}"></label><label class="field upg-grow"><span>Từ khóa</span><input name="q" value="${h(ui.inboxQ)}" placeholder="Mã RQ, CK, tên người gửi…"></label><button class="btn btn-secondary" type="submit">Lọc</button>${filtered ? btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'ghost') : ''}</form>`;
-      const table = shown.length ? `<div class="table-wrap"><table class="table upg-table"><thead><tr><th>Yêu cầu</th><th>Loại</th><th>Người liên quan</th><th>${tab === 'pending' ? 'Lý do tôi nhận việc' : 'Ngày'}</th><th>Hạn</th><th>Trạng thái</th><th><span class="sr-only">Hành động</span></th></tr></thead><tbody>${shown.map(i => `<tr><td><button type="button" class="text-link upg-strong" data-action="${i.open.action}" ${i.open.action === 'upg-go-path' ? `data-path="${h(i.open.path)}"` : `data-id="${h(i.open.id)}"`}>${h(i.title)}</button><div class="secondary">${h(i.code)}${i.alias ? ' · mã cũ ' + h(i.alias) : ''}</div></td><td>${h(i.typeLabel)}</td><td>${h(i.who)}</td><td>${tab === 'pending' ? h(i.why) : fmt(i.date)}</td><td>${i.due ? fmt(i.due) + '<div class="secondary">' + h(dueText(i.due)) + '</div>' : '—'}</td><td>${pill(i.status)}</td><td>${btn(tab === 'pending' ? 'Xử lý' : 'Xem', i.open.action, i.open.action === 'upg-go-path' ? { path: i.open.path } : { id: i.open.id }, tab === 'pending' ? 'primary' : 'secondary')}</td></tr>`).join('')}</tbody></table></div>` :
-        filtered ? `<div class="empty ux-empty"><h3>Không có kết quả với bộ lọc này</h3>${btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'secondary')}</div>` : empty(tab === 'pending' ? 'Không có việc chờ bạn xử lý' : tab === 'mine' ? 'Bạn chưa gửi yêu cầu nào' : 'Chưa có việc đã xử lý', tab === 'mine' ? 'Đơn nghỉ, cập nhật hồ sơ và IDP bạn gửi sẽ hiện ở đây.' : 'Việc mới sẽ hiện ở đây.', tab === 'mine' && C.canView('leave') ? btn('Xin nghỉ', 'ops-leave-new', {}, 'secondary') : '');
+      const nActive = [ui.inboxType !== 'all', ui.inboxStatus !== 'all', ui.inboxFrom, ui.inboxTo].filter(Boolean).length;
+      const filters = `<form class="upg-filters" data-form="upg-inbox-filter"><label class="field upg-grow"><span>Từ khóa</span><input name="q" value="${h(ui.inboxQ)}" placeholder="Mã RQ, CK, tên người gửi…"></label><button class="btn btn-secondary" type="submit">Lọc</button>${filtered ? btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'ghost') : ''}<details class="upg-filter-more" ${nActive ? 'open' : ''}><summary>${C.icon('filter', 16)}<span>Bộ lọc khác${nActive ? ` · ${nActive} đang dùng` : ''}</span></summary><div class="upg-filter-grid"><label class="field"><span>Loại</span><select name="type"><option value="all">Tất cả</option>${types.map(t => `<option ${ui.inboxType === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select></label><label class="field"><span>Trạng thái</span><select name="status"><option value="all">Tất cả</option>${statuses.map(st => `<option value="${h(st)}" ${ui.inboxStatus === st ? 'selected' : ''}>${h(statusLabel(st))}</option>`).join('')}</select></label><label class="field"><span>Từ ngày</span><input type="date" name="from" value="${h(ui.inboxFrom)}"></label><label class="field"><span>Đến ngày</span><input type="date" name="to" value="${h(ui.inboxTo)}"></label></div></details></form>`;
+      const openAttrs = i => { const pk = peekOf(i); return pk ? `data-action="upg-inbox-peek" data-kind="${pk.kind}" data-id="${h(pk.id)}"${pk.no ? ` data-no="${pk.no}"` : ''}` : `data-action="${i.open.action}" ${i.open.action === 'upg-go-path' ? `data-path="${h(i.open.path)}"` : `data-id="${h(i.open.id)}"`}`; };
+      const table = shown.length ? `<div class="table-wrap"><table class="table upg-table"><thead><tr><th>Yêu cầu</th><th>Loại</th><th>Người liên quan</th><th>${tab === 'pending' ? 'Lý do tôi nhận việc' : 'Ngày'}</th><th>Hạn</th><th>Trạng thái</th><th><span class="sr-only">Hành động</span></th></tr></thead><tbody>${shown.map(i => `<tr><td><button type="button" class="text-link upg-strong" ${openAttrs(i)}>${h(i.title)}</button><div class="secondary">${h(i.code)}${i.alias ? ' · mã cũ ' + h(i.alias) : ''}</div></td><td>${h(i.typeLabel)}</td><td>${h(i.who)}</td><td>${tab === 'pending' ? h(i.why) : fmt(i.date)}</td><td class="upg-nowrap">${i.due ? fmt(i.due) + '<div class="secondary">' + h(dueText(i.due)) + '</div>' : '—'}</td><td>${pill(i.status)}</td><td><button type="button" class="btn btn-secondary" ${openAttrs(i)}>${tab === 'pending' ? 'Xử lý' : 'Xem chi tiết'}</button></td></tr>`).join('')}</tbody></table></div>` :
+        filtered ? `<div class="empty ux-empty"><h3>Không có kết quả với bộ lọc này</h3>${btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'secondary')}</div>` : empty(tab === 'pending' ? 'Không có việc chờ bạn xử lý' : tab === 'mine' ? 'Bạn chưa gửi yêu cầu nào' : 'Chưa có việc đã xử lý', tab === 'mine' ? 'Đơn nghỉ, cập nhật hồ sơ và IDP bạn gửi sẽ hiện ở đây.' : 'Việc mới sẽ hiện ở đây.', '');
       const pager = pages > 1 ? `<nav class="upg-pager" aria-label="Phân trang">${btn('Trang trước', 'upg-inbox-page', { page: page - 1 }, 'ghost', page <= 1 ? 'disabled' : '')}<span>Trang ${page}/${pages}</span>${btn('Trang sau', 'upg-inbox-page', { page: page + 1 }, 'ghost', page >= pages ? 'disabled' : '')}</nav>` : '';
       const payrollNote = has('cb') || has('payroll_approver') ? `<p class="small muted">Kỳ lương nội bộ được theo dõi riêng tại ${btn('Tính lương', 'upg-go-path', { path: 'tinh-luong' }, 'ghost')}</p>` : '';
-      return head('Hộp yêu cầu', '', C.canView('leave') && has('employee') ? btn('Xin nghỉ', 'ops-leave-new', {}, 'secondary') : '') +
+      return head('Hộp yêu cầu', '', tab === 'mine' ? createMenu() : '') +
         `<div class="upg-tabs-inner" role="tablist" aria-label="Nhóm yêu cầu">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="upg-tab ${tab === k ? 'active' : ''}" data-action="upg-inbox-tab" data-tab="${k}">${l}<span class="upg-count">${inboxTab(k, all).length}</span></button>`).join('')}</div>` +
         `<section class="card"><div class="card-body">${filters}<p class="small muted" role="status">${rows.length} việc</p>${table}${pager}${payrollNote}</div></section>`;
     },
@@ -549,18 +598,24 @@
     },
     'commitment-detail'() { const c = getCmt(C.param()); return c ? cmtPage(c) : C.forbiddenPage(); },
     'hr-commitments'() {
-      const uid = me().id, rows = visibleCmts().filter(c => cmtAccess(c) !== 'summary' && (c.createdBy === uid || c.ownerId === uid || cmtAccess(c) === 'minimal' || has('cb') && c.level === 'salary'));
+      const uid = me().id, ui = S().ui, all = visibleCmts().filter(c => cmtAccess(c) !== 'summary' && (c.createdBy === uid || c.ownerId === uid || cmtAccess(c) === 'minimal' || has('cb') && c.level === 'salary'));
+      // Bộ lọc theo hạn / trạng thái / từ khóa — chỉ lọc hiển thị, không đổi dữ liệu.
+      const hcStatus = ui.hcStatus || 'all', hcDue = ui.hcDue || 'all', hcQ = ui.hcQ || '';
+      const dueOk = c => { if (hcDue === 'all') return true; if (!c.currentDue) return hcDue === 'waiting'; const d = diffDays(clock(), c.currentDue); return hcDue === 'overdue' ? d < 0 && OPEN_CMT.includes(c.status) : hcDue === 'soon' ? d >= 0 && d <= 7 : false; };
+      const rows = all.filter(c => (hcStatus === 'all' || c.status === hcStatus) && dueOk(c) && fold([c.id, cmtAccess(c) === 'minimal' && c.level !== 'normal' ? '' : c.title + ' ' + nameOf(c.beneficiaryId)].join(' ')).includes(fold(hcQ)));
+      const statuses = [...new Set(all.map(c => c.status))], nF = [hcStatus !== 'all', hcDue !== 'all', hcQ].filter(Boolean).length;
+      const filterForm = `<form class="upg-filters" data-form="upg-hc-filter"><label class="field upg-grow"><span>Từ khóa</span><input name="q" value="${h(hcQ)}" placeholder="Mã CK, tiêu đề, người hưởng…"></label><label class="field"><span>Hạn</span><select name="due">${[['all', 'Tất cả'], ['overdue', 'Quá hạn'], ['soon', 'Đến hạn trong 7 ngày'], ['waiting', 'Chờ mốc']].map(([v, t]) => `<option value="${v}" ${hcDue === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="field"><span>Trạng thái</span><select name="status"><option value="all">Tất cả</option>${statuses.map(st => `<option value="${h(st)}" ${hcStatus === st ? 'selected' : ''}>${h(statusLabel(st))}</option>`).join('')}</select></label><button class="btn btn-secondary" type="submit">Lọc</button>${nF ? btn('Xóa bộ lọc', 'upg-hc-clear', {}, 'ghost') : ''}</form><p class="small muted" role="status">${rows.length}/${all.length} cam kết${nF ? ` · ${nF} bộ lọc đang dùng` : ''}</p>`;
       const queue = rows.filter(c => c.needsAssignment || c.status === 'reconciling' || c.cancel?.otherConfirmed || c.archive);
-      return head('Cam kết', has('cb') ? 'Cam kết nhóm Lương & đãi ngộ được giao và hàng chờ C&B.' : 'Hàng chờ phân công và đối soát của đơn vị được giao. Cam kết nhóm Lương không hiện ở đây.', btn('Ghi nhận cam kết', 'upg-cmt-new', {})) +
+      return head('Cam kết', has('cb') ? 'Cam kết nhóm Lương & đãi ngộ được giao và hàng chờ C&B.' : 'Hàng chờ phân công và đối soát của đơn vị được giao. Cam kết nhóm Lương không hiện ở đây.', btn('Ghi nhận cam kết', 'upg-cmt-new', {})) + filterForm +
         card('Hàng chờ', queue.length ? `<ul class="upg-rows">${queue.map(cmtRow).join('')}</ul>` : empty('Hàng chờ trống', 'Cam kết thiếu người phụ trách hoặc bị phản đối sẽ hiện ở đây.')) +
         card('Cam kết tôi tạo hoặc phụ trách', rows.filter(c => !queue.includes(c)).length ? `<ul class="upg-rows">${rows.filter(c => !queue.includes(c)).map(cmtRow).join('')}</ul>` : '<p class="muted">Chưa có.</p>');
     },
     'commitment-report'() {
       const k = cmtKpis(S().ui.cmtPeriod);
       const smallNote = k.people < 5 ? '<p class="small muted">Các phòng ban dưới 5 người được gộp lên cấp toàn công ty để tránh nhận diện cá nhân (SG-UPG-07). Kết quả xuất tệp cũng gộp tương tự.</p>' : '';
-      return head('Chỉ số cam kết', `Kỳ ${fmt(k.start)} – ${fmt(k.end)} · tính đến ${fmt(clock())} · múi giờ Asia/Ho_Chi_Minh`, `<form data-form="upg-cmt-period" class="flex"><label class="field"><span>Kỳ</span><select name="period">${['Q3-2026', 'Q4-2026', 'Q1-2027'].map(p => `<option ${p === S().ui.cmtPeriod ? 'selected' : ''}>${p}</option>`).join('')}</select></label><button class="btn btn-secondary" type="submit">Xem</button></form>`) +
+      return head('Chỉ số cam kết', `Kỳ ${fmt(k.start)} – ${fmt(k.end)} · tính đến ${fmt(clock())} · múi giờ Asia/Ho_Chi_Minh`, `<form data-form="upg-cmt-period" class="flex"><label class="field"><span>Kỳ</span><select name="period">${['Q3-2026', 'Q4-2026', 'Q1-2027'].map(p => `<option ${p === S().ui.cmtPeriod ? 'selected' : ''}>${p}</option>`).join('')}</select></label><button class="btn btn-secondary" type="submit">Xem kỳ</button></form>`) +
         `<div class="upg-metrics">${[['Tỷ lệ hoàn thành đúng hạn', k.rate, `Mẫu số ${k.denominator} cam kết đã đến hạn · theo hạn gốc: ${k.rateOriginal}`], ['Cam kết thiếu người phụ trách', k.missing, 'Gồm hàng chờ phân công'], ['Trung vị ngày quá hạn', k.median == null ? 'Chưa có dữ liệu' : k.median + ' ngày', 'Chỉ trường hợp trễ'], ['Dời hạn từ 2 lần', k.rescheduled, 'Luôn hiện hạn gốc cạnh hạn hiện hành']].map(([l, v, s]) => `<div class="upg-metric"><div class="upg-metric-link"><span class="upg-metric-label">${h(l)}</span><strong>${h(v)}</strong><small>${h(s)}</small></div></div>`).join('')}</div>` +
-        card('Theo đơn vị', `<table class="table"><thead><tr><th>Đơn vị</th><th class="right">Đã đến hạn</th><th class="right">Đúng hạn</th></tr></thead><tbody><tr><td>Toàn công ty (gộp nhóm dưới 5 người)</td><td class="right">${k.denominator}</td><td class="right">${h(k.rate)}</td></tr></tbody></table>${smallNote}`);
+        card('Theo đơn vị', `<div class="table-wrap"><table class="table upg-table"><thead><tr><th>Đơn vị</th><th class="right">Đã đến hạn</th><th class="right">Đúng hạn</th></tr></thead><tbody><tr><td>Toàn công ty (gộp nhóm dưới 5 người)</td><td class="right">${k.denominator}</td><td class="right">${h(k.rate)}</td></tr></tbody></table></div>${smallNote}`);
     },
     delegations() {
       const uid = me().id, all = list(S().delegations), mineOut = all.filter(d => d.fromId === uid), toMe = all.filter(d => d.toId === uid), isSec = has('security');
@@ -608,9 +663,10 @@
     for (let d = 1; d <= days; d++) {
       const date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, we = isWeekend(date), lv = mine.find(l => l.start <= date && l.end >= date);
       const att = date === today && C.state.attendance?.inTime ? `Vào ${C.state.attendance.inTime}` : '';
-      cells.push(`<li><button type="button" class="upg-cal-day ${date === today ? 'today' : ''} ${we ? 'weekend' : ''}" data-action="upg-cal-day" data-date="${date}" aria-label="Ngày ${fmt(date)}${lv ? ', nghỉ ' + (lv.status === 'pending' ? 'chờ duyệt' : 'đã duyệt') : ''}"><span class="upg-cal-num">${d}</span>${!we ? '<small>Ca 08:30–17:30</small>' : ''}${lv ? `<small class="upg-cal-leave ${lv.status}">${lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt'}</small>` : ''}${att ? `<small>${att}</small>` : ''}</button></li>`);
+      const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(date + 'T00:00:00Z').getUTCDay()];
+      cells.push(`<li class="${we ? 'is-weekend' : ''}"><button type="button" class="upg-cal-day ${date === today ? 'today' : ''} ${we ? 'weekend' : ''}" data-action="upg-cal-day" data-date="${date}" aria-label="Ngày ${fmt(date)}${date === today ? ', hôm nay' : ''}${lv ? ', nghỉ ' + (lv.status === 'pending' ? 'chờ duyệt' : 'đã duyệt') : ''}"><span class="upg-cal-num"><span class="upg-cal-d">${d}</span><span class="upg-cal-wd" aria-hidden="true">${wd} · ${fmt(date)}</span></span>${!we ? '<small>Ca 08:30–17:30</small>' : ''}${lv ? `<small class="upg-cal-leave ${lv.status}">${lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt'}</small>` : ''}${att ? `<small>${att}</small>` : ''}</button></li>`);
     }
-    return card(`Lịch tháng ${m}/${y}`, `<p class="small muted">Chọn một ngày để xin nghỉ, đổi ca hoặc điều chỉnh chấm công; ngày đã chọn được điền sẵn. Quản lý xem lịch đội bên dưới (chỉ khả dụng, không lý do vắng).</p><ol class="upg-cal-head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<li>${x}</li>`).join('')}</ol><ol class="upg-cal">${cells.join('')}</ol>`);
+    return card(`Lịch tháng ${m}/${y}`, `<p class="small muted">Chọn một ngày để xin nghỉ, đổi ca hoặc điều chỉnh chấm công; ngày đã chọn được điền sẵn. Quản lý xem lịch đội bên dưới (chỉ khả dụng, không lý do vắng).</p><ul class="upg-cal-legend" aria-label="Chú giải"><li><i class="lg-today"></i>Hôm nay</li><li><i class="lg-weekend"></i>Cuối tuần</li><li><i class="lg-pending"></i>Nghỉ · chờ duyệt</li><li><i class="lg-approved"></i>Nghỉ · đã duyệt</li></ul><ol class="upg-cal-head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<li>${x}</li>`).join('')}</ol><ol class="upg-cal">${cells.join('')}</ol>`);
   }
   function logDenied(what, id) { S().deniedLog.push({ at: clock(), by: me().id, what, object: String(id || '') }); }
 
@@ -631,8 +687,17 @@
       core(C, { dataset: { id: el.dataset.id } });
       document.querySelector?.('#modal-root .modal')?.classList?.add('upg-drawer');
       const body = document.querySelector?.('#modal-root .modal-body');
+      const r = list(C.state.requests).find(x => x.id === el.dataset.id || x.legacyId === el.dataset.id);
+      if (body && body.insertAdjacentHTML && r && r.requesterId !== me().id) body.insertAdjacentHTML('afterbegin', scopeLine('Yêu cầu của ' + (r.requester || nameOf(r.requesterId)), r.requesterId, 'Bạn đang quyết định cho yêu cầu ' + r.id));
       if (body && body.insertAdjacentHTML) body.insertAdjacentHTML('beforeend', `<p class="mt-16">${btn('Mở trang đầy đủ', 'upg-go-path', { path: 'hop-yeu-cau/' + el.dataset.id }, 'ghost')}</p>`);
     },
+    'upg-inbox-peek': (_, el) => {
+      const kind = el.dataset.kind, out = kind === 'idp' ? (getPlan(el.dataset.id) ? peekIdp(getPlan(el.dataset.id), el.dataset.no) : null) : (getCmt(el.dataset.id) ? peekCmt(getCmt(el.dataset.id)) : null);
+      if (!out) return fail('Bạn không có quyền xem mục này hoặc mục không còn tồn tại.', 'ERR_FORBIDDEN');
+      C.openModal(out[0], out[1]);
+      document.querySelector?.('#modal-root .modal')?.classList?.add('upg-drawer');
+    },
+    'upg-hc-clear': () => { Object.assign(S().ui, { hcStatus: 'all', hcDue: 'all', hcQ: '' }); C.save(); C.render(); },
     'upg-emp-clear': () => { S().ui.empQ = ''; C.save(); C.render(); },
     'upg-cal-day': (_, el) => {
       const d = el.dataset.date, past = d < C.today, isEmp = me().role === 'employee';
@@ -826,6 +891,7 @@
   const forms = {
     'upg-inbox-filter': (_, fd) => { Object.assign(S().ui, { inboxType: fd.get('type') || 'all', inboxStatus: fd.get('status') || 'all', inboxQ: String(fd.get('q') || ''), inboxFrom: fd.get('from') || '', inboxTo: fd.get('to') || '', inboxPage: 1 }); C.save(); C.render(); },
     'upg-emp-filter': (_, fd) => { S().ui.empQ = String(fd.get('q') || ''); S().ui.empPage = 1; C.save(); C.render(); },
+    'upg-hc-filter': (_, fd) => { Object.assign(S().ui, { hcStatus: fd.get('status') || 'all', hcDue: fd.get('due') || 'all', hcQ: String(fd.get('q') || '').trim() }); C.save(); C.render(); },
     'upg-cmt-period': (_, fd) => { S().ui.cmtPeriod = fd.get('period'); C.save(); C.render(); },
     'upg-idp-comp': (_, fd, f) => {
       const p = getPlan(fd.get('plan')), v = getVersion(p, fd.get('no'));

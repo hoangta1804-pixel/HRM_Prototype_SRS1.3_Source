@@ -63,10 +63,10 @@
   // Điều hướng sản phẩm: tối đa 6 nhóm cấp một (mục 3.2).
   const navTree = [
     { route: 'dashboard' }, { route: 'approvals' },
-    { key: 'work', label: 'Công việc', items: [['shifts', 'Lịch làm việc'], ['tasks', 'Công việc'], ['projects', 'Dự án']] },
+    { key: 'work', label: 'Công việc', items: [['shifts', 'Lịch làm việc'], ['tasks', 'Công việc']] },
     { key: 'grow', label: 'Phát triển', items: [['goals', 'Mục tiêu'], ['reviews', 'Đánh giá'], ['idp', 'Năng lực & IDP']] },
     { route: 'recognition', label: 'Nội bộ' },
-    { key: 'me', label: 'Cá nhân', items: [['profile', 'Hồ sơ'], ['commitments', 'Cam kết với tôi'], ['payslip', 'Phiếu lương'], ['privacy', 'Quyền riêng tư'], ['delegations', 'Ủy quyền']] }
+    { route: 'profile', label: 'Cá nhân' }
   ];
   const modules = [window.HRMUpgrade, window.HRMPayrollInternal, window.HRMOps, window.HRMTalent, window.HRMGov, window.HRMCore].filter(Boolean), KEY = 'peopleos-upg11-v1';
   let pendingCodes = [];
@@ -95,8 +95,7 @@
   let state;
   try { const old = JSON.parse(localStorage.getItem(KEY) || 'null'); state = old?.schemaVersion === 2 ? { ...seed(), ...old } : seed(); } catch { state = seed(); }
   if (!personas[state.currentRole]) state.currentRole = 'employee';
-  let mobileOpen = false, previousFocus = null, modalDirty = false, modalReturnFocus = null, pendingTransition = null, routeNotice = '', session = 1;
-  const openGroups = new Set(['work', 'grow', 'me']);
+  let demoOpen = false, mobileOpen = false, previousFocus = null, modalDirty = false, modalReturnFocus = null, pendingTransition = null, routeNotice = '', session = 1;
   const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fold = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim();
   const icon = (name, size = 20) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ICONS.grid}"/></svg>`;
@@ -183,11 +182,26 @@
     modal.prepend(warning); warning.querySelector('button')?.focus();
   }
   function requestTransition(callback) { if (typeof callback !== 'function') return; if (!modalDirty || !document.querySelector('.modal-body')) { callback(); return; } pendingTransition = callback; requestClose(true); }
-  function enhance(root) { setTimeout(() => window.HRMUX?.enhance(root || document.getElementById('app')), 0); }
+  // Ô ngày của trình duyệt hiển thị theo ngôn ngữ trình duyệt; luôn kèm dòng "Ngày đã chọn: dd/mm/yyyy" (VĐ-06).
+  const viDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v.split('-').reverse().join('/') : '';
+  function dateEcho(root) {
+    for (const input of root?.querySelectorAll?.('form input[type=date]') || []) {
+      if (input.dataset.echo) continue; input.dataset.echo = '1';
+      const echo = document.createElement('small'); echo.className = 'upg-date-echo'; echo.id = (input.id || input.name || 'date') + '-echo-' + Math.random().toString(36).slice(2, 6);
+      echo.setAttribute('aria-live', 'polite'); echo.textContent = viDate(input.value) ? 'Ngày đã chọn: ' + viDate(input.value) : 'Định dạng ngày: dd/mm/yyyy';
+      input.after?.(echo);
+    }
+  }
+  function enhance(root) { setTimeout(() => { const r = root || document.getElementById('app'); window.HRMUX?.enhance(r); dateEcho(r); }, 0); }
+  // Lỗi ở đúng trường: đánh dấu trường và hiện thông báo cạnh trường (dùng lớp kiểm tra chung ux.js).
+  function fieldError(form, name, message) {
+    const input = form?.querySelector?.(`[name="${name}"]`); if (!input?.setCustomValidity) return;
+    input.setCustomValidity(message); window.HRMUX?.validateForm?.(form);
+  }
   function openModal(title, body, opts = {}) {
     if (!document.querySelector('.modal')) previousFocus = document.activeElement;
     modalDirty = false; pendingTransition = null; modalReturnFocus = document.activeElement;
-    document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" data-action="app-dismiss-backdrop"><section class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${h(title)}</h2><button type="button" class="icon-button" data-action="app-close" aria-label="Đóng hộp thoại">${icon('close')}</button></header><div class="modal-body">${body}</div></section></div>`;
+    document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" data-action="app-dismiss-backdrop"><section class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${h(title)}</h2><button type="button" class="icon-button" data-action="app-close" aria-label="Đóng hộp thoại">${icon('close')}</button></header><div class="modal-body">${prune(body)}</div></section></div>`;
     document.body.style.overflow = 'hidden'; enhance(document.getElementById('modal-root'));
     setTimeout(() => { const target = document.querySelector('#modal-root input:not([type=hidden]):not(:disabled),#modal-root textarea:not(:disabled),#modal-root select:not(:disabled),#modal-root .modal-body button:not(:disabled),#modal-root .modal-header button'); target?.focus(); }, 20);
   }
@@ -198,19 +212,31 @@
   const C = {
     get state() { return state; }, user, h, icon, badge, button, save, audit, toast, openModal, closeModal, requestTransition, go, goPath, render, visibleRequests, actionableRequests, workflow, emptyState, forbiddenPage,
     today: '2026-12-03', date: v => v ? new Date(v.length === 10 ? v + 'T12:00:00+07:00' : v).toLocaleDateString('vi-VN') : '—', money: n => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(n) || 0),
-    requireRole: (...roles) => { if (roles.includes(user().role)) return true; toast('Bạn không có quyền thực hiện thao tác này.', 'warning'); return false; }, roleLabel: r => roleLabels[r] || r, routeInfo: routes, canView, has, param: () => parseHash().param, pathOf, inboxCount,
+    fieldError, requireRole: (...roles) => { if (roles.includes(user().role)) return true; toast('Bạn không có quyền thực hiện thao tác này.', 'warning'); return false; }, roleLabel: r => roleLabels[r] || r, routeInfo: routes, canView, has, param: () => parseHash().param, pathOf, inboxCount,
     download: (name, text, type = 'text/plain') => { const blob = new Blob([text], { type }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
   };
   window.HRM = C;
   UP()?.bind(C);
   /* ---------- Điều hướng ---------- */
   function hubOf(id) {
+    if (id === 'privacy' && has('dpo')) return state.gov?.privacyTab === 'register' ? 'dpo' : 'canhan';
     const pref = has('dpo') ? ['dpo'] : has('security') ? ['truycap'] : [];
     for (const k of [...pref, ...Object.keys(hubs)]) { const hub = hubs[k]; if (hub.cap && !has(hub.cap)) continue; if (hub.tabs.some(([r]) => r === id)) return k; }
     return null;
   }
   const portalVisible = k => (!hubs[k].cap || has(hubs[k].cap)) && hubs[k].tabs.some(([r]) => canView(r));
   const portalEntry = k => hubs[k].tabs.find(([r]) => canView(r))?.[0];
+  // Cổng DPO mở Sổ yêu cầu; thẻ Quyền riêng tư cá nhân mở Yêu cầu của tôi (hai điểm vào khác nhau).
+  const hubHref = (k, r) => pathOf(r) + (k === 'dpo' && r === 'privacy' ? '?tab=register' : '');
+  // Chỉ đồng bộ khi địa chỉ đổi; nút chuyển trong trang (cùng địa chỉ) giữ lựa chọn của người dùng.
+  let lastHash = null;
+  function syncPrivacyTab() {
+    const hash = String(location.hash || ''); if (hash === lastHash) return; lastHash = hash;
+    if (currentRoute() !== 'privacy' || !has('dpo') || !state.gov) return;
+    state.gov.privacyTab = parseHash().params.get('tab') === 'register' ? 'register' : 'mine';
+  }
+  // Nhóm menu: chỉ nhóm đang dùng mở sẵn; lựa chọn mở/thu gọn lưu theo từng tài khoản (upg.navPrefs).
+  const navPrefs = () => ((state.upg ||= {}).navPrefs ||= {})[user().id] ||= {};
   function navLink(route, label, current, hubKey) {
     if (!canView(route)) return '';
     const r = routes[route], active = current === route || hubKey && !navRoutes().includes(current) && hubOf(current) === hubKey && hubs[hubKey].tabs.some(([t]) => t === current) && navFirstOfHub(hubKey) === route;
@@ -226,16 +252,17 @@
     const groups = navTree.map(n => {
       if (!n.items) return item(n.route, n.label);
       const links = n.items.filter(([r]) => canView(r)); if (!links.length) return '';
-      return `<details class="ux-nav-group" data-nav-group="${n.key}" ${openGroups.has(n.key) || links.some(([r]) => hubOf(r) === curHub) ? 'open' : ''}><summary><span>${h(n.label)}</span>${icon('down', 15)}</summary><div class="ux-nav-items">${links.map(([r, l]) => item(r, l)).join('')}</div></details>`;
+      const pref = navPrefs()[n.key], inUse = links.some(([r]) => r === cur || curHub && hubOf(r) === curHub);
+      return `<details class="ux-nav-group" data-nav-group="${n.key}" ${(pref === undefined ? inUse : pref) ? 'open' : ''}><summary><span>${h(n.label)}</span>${icon('down', 15)}</summary><div class="ux-nav-items">${links.map(([r, l]) => item(r, l)).join('')}</div></details>`;
     }).join('');
     const portals = Object.keys(hubs).filter(k => hubs[k].portal && portalVisible(k));
-    const portalHtml = portals.length ? `<div class="upg-portals"><p class="upg-portal-label">Cổng nghiệp vụ</p>${portals.map(k => { const entry = portalEntry(k), active = curHub === k; return `<a class="nav-link ${active ? 'active' : ''}" href="#/${pathOf(entry)}" data-route="${entry}" title="${h(hubs[k].label)}" ${active ? 'aria-current="page"' : ''}>${icon(hubs[k].icon)}<span>${h(hubs[k].label)}</span></a>`; }).join('')}</div>` : '';
+    const portalHtml = portals.length ? `<div class="upg-portals"><p class="upg-portal-label">Cổng nghiệp vụ</p>${portals.map(k => { const entry = portalEntry(k), active = curHub === k; return `<a class="nav-link ${active ? 'active' : ''}" href="#/${hubHref(k, entry)}" data-route="${entry}" title="${h(hubs[k].label)}" ${active ? 'aria-current="page"' : ''}>${icon(hubs[k].icon)}<span>${h(hubs[k].label)}</span></a>`; }).join('')}</div>` : '';
     return groups + portalHtml;
   }
   function tabsHtml(id) {
     const k = hubOf(id); if (!k) return '';
     const tabs = hubs[k].tabs.filter(([r]) => canView(r)); if (tabs.length < 2) return '';
-    return `<nav class="upg-tabs" aria-label="${h(hubs[k].label)}">${tabs.map(([r, l]) => `<a class="upg-tab ${r === id ? 'active' : ''}" href="#/${pathOf(r)}" ${r === id ? 'aria-current="page"' : ''}>${h(l)}</a>`).join('')}</nav>`;
+    return `<nav class="upg-tabs" aria-label="${h(hubs[k].label)}">${tabs.map(([r, l]) => `<a class="upg-tab ${r === id ? 'active' : ''}" href="#/${hubHref(k, r)}" ${r === id ? 'aria-current="page"' : ''}>${h(l)}</a>`).join('')}</nav>`;
   }
   function breadcrumbHtml(id) {
     const parent = { 'employee-detail': ['employees', 'Nhân sự'], 'commitment-detail': ['commitments', 'Cam kết'], 'request-detail': ['approvals', 'Hộp yêu cầu'], 'idp-detail': ['idp', 'Phát triển'] }[id];
@@ -247,13 +274,45 @@
   }
   function demoBar() {
     if (ENV !== 'demo') return '';
-    return `<div class="upg-demo-bar" role="region" aria-label="Công cụ demo, không phải chức năng sản phẩm"><strong>Môi trường demo · dữ liệu giả</strong>
-      <label for="role-switch">Người dùng mẫu</label><select class="role-picker" id="role-switch" data-change="app-role">${Object.entries(personas).map(([key, p]) => `<option value="${key}" ${state.currentRole === key ? 'selected' : ''}>${h(roleLabels[key])} · ${h(p.name)} (${p.id})</option>`).join('')}</select>
-      <label for="demo-clock">Đồng hồ mô phỏng</label><input id="demo-clock" type="date" value="${h(state.upg?.clock || C.today)}" data-change="app-clock">
-      <button type="button" class="btn btn-ghost" data-action="upg-run-job">Chạy job nhắc 07:00</button><button type="button" class="btn btn-ghost" data-action="app-go-path" data-path="demo/pham-vi">Phạm vi prototype</button><button type="button" class="btn btn-ghost" data-action="app-reset">Đặt lại dữ liệu</button>
-      <span class="upg-demo-hint">Vai trò chức năng: ${h(functionalLabels[state.currentRole])}</span></div>`;
+    return `<div class="upg-demo-bar" role="region" aria-label="Dữ liệu mẫu, không phải chức năng sản phẩm"><strong>Dữ liệu mẫu</strong>
+      <span class="upg-demo-user">Người dùng mẫu: ${h(roleLabels[state.currentRole])} · ${h(user().name)}</span>
+      <button type="button" class="upg-demo-toggle" id="upg-demo-toggle" data-action="app-demo-toggle" aria-expanded="${demoOpen}" aria-controls="upg-demo-panel">${icon('settings', 16)}<span>Công cụ demo</span></button></div>
+      <div class="upg-demo-panel" id="upg-demo-panel" role="region" aria-label="Công cụ demo" ${demoOpen ? '' : 'hidden'}>
+        <div class="upg-demo-tools">
+          <label class="field" for="role-switch"><span>Người dùng mẫu</span><select class="role-picker" id="role-switch" data-change="app-role">${Object.entries(personas).map(([key, p]) => `<option value="${key}" ${state.currentRole === key ? 'selected' : ''}>${h(roleLabels[key])} · ${h(p.name)} (${p.id})</option>`).join('')}</select></label>
+          <p class="upg-demo-hint">Vai trò chức năng: ${h(functionalLabels[state.currentRole])}</p>
+          <label class="field" for="demo-clock"><span>Đồng hồ mô phỏng</span><input id="demo-clock" type="date" value="${h(state.upg?.clock || C.today)}" data-change="app-clock"></label>
+          <div class="upg-demo-actions"><button type="button" class="btn btn-secondary" data-action="upg-run-job">Chạy job nhắc 07:00</button><button type="button" class="btn btn-secondary" data-action="app-go-path" data-path="demo/pham-vi">Phạm vi prototype</button></div>
+        </div>
+        <div class="upg-demo-danger"><button type="button" class="btn btn-secondary" data-action="app-reset">Đặt lại dữ liệu mẫu…</button><small>Luôn hỏi xác nhận trước khi xóa dữ liệu trải nghiệm.</small></div>
+      </div>`;
+  }
+  // Bỏ nút/liên kết trong trang trỏ tới màn người dùng không được mở; quyền vẫn kiểm tra lại khi mở trang (S-04).
+  function routeOfPath(p) {
+    const [path, q = ''] = String(p || '').replace(/&amp;/g, '&').replace(/^#?\/?/, '').split('?');
+    if (path === 'lich-lam-viec') { const b = new URLSearchParams(q).get('bang'); return b === 'hom-nay' ? 'attendance' : b === 'nghi-phep' ? 'leave' : 'shifts'; }
+    if (BY_PATH[path]) return BY_PATH[path];
+    for (const [re, id] of DETAIL) if (re.test(path)) return id;
+    return routes[path] ? path : null;
+  }
+  const blocked = r => Boolean(r && routes[r] && !canView(r));
+  function prune(html) {
+    return String(html).replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, m => {
+      const a = m.match(/data-action="([^"]+)"/)?.[1];
+      if (a === 'app-go') return blocked(m.match(/data-route="([^"]+)"/)?.[1]) ? '' : m;
+      if (a === 'app-go-path' || a === 'upg-go-path') return blocked(routeOfPath(m.match(/data-path="([^"]+)"/)?.[1])) ? '' : m;
+      return m;
+    }).replace(/<a\b[^>]*href="#\/([^"]*)"[^>]*>[\s\S]*?<\/a>/g, (m, p) => blocked(routeOfPath(p)) ? '' : m);
+  }
+  // Dải phạm vi: người xử lý đang xem dữ liệu của một nhân viên cụ thể (mục 5 · 39T/41T/47T).
+  const SCOPE_ROUTES = ['attendance', 'leave', 'timesheet'];
+  function scopeBanner(id) {
+    if (!SCOPE_ROUTES.includes(id) || !['manager', 'hr', 'executive'].includes(user().role)) return '';
+    const owner = personas.employee;
+    return `<div class="upg-banner info upg-scope" role="note">${icon('user', 16)}<span><strong>Đang xem: ${h(owner.name)} (${owner.id})</strong> · dữ liệu của nhân viên, không phải của bạn. Quyền xem giữ theo cấu hình hiện có.</span></div>`;
   }
   function render(depth = 0) {
+    syncPrivacyTab();
     const parsed = parseHash();
     if (depth > 2) { parsed.legacy = false; parsed.unknown = null; parsed.id ||= 'dashboard'; }
     if (parsed.legacy) {
@@ -272,7 +331,7 @@
     } catch (e) { console.error(e); content = emptyState({ title: 'Không thể mở màn hình', message: 'Dữ liệu vẫn được giữ lại. Thử mở lại màn hình hoặc quay về Tổng quan.', action: button('Thử mở lại', 'app-retry') + button('Về Tổng quan', 'app-go', { route: 'dashboard' }, 'secondary') }); }
     const notice = routeNotice ? `<div class="upg-banner info" role="status">${icon('info', 16)}<span>${h(routeNotice)}</span></div>` : ''; routeNotice = '';
     const pend = inboxCount();
-    document.getElementById('app').innerHTML = `${demoBar()}<div class="app-shell"><div class="mobile-backdrop ${mobileOpen ? 'open' : ''}" data-action="app-menu-close"></div>
+    document.getElementById('app').innerHTML = prune(`${demoBar()}<div class="app-shell"><div class="mobile-backdrop ${mobileOpen ? 'open' : ''}" data-action="app-menu-close"></div>
       <aside class="sidebar ${mobileOpen ? 'mobile-open' : ''}" id="main-navigation" aria-label="Điều hướng chính">
         <div class="ux-brand-row"><a class="brand" href="#/tong-quan"><span class="brand-mark">P</span><span class="brand-title">PeopleOS</span></a><button type="button" class="icon-button mobile-nav-close" data-action="app-menu-close" aria-label="Đóng điều hướng">${icon('close')}</button></div>
         <nav class="nav-scroll" aria-label="Chức năng">${navHtml()}</nav>
@@ -284,7 +343,7 @@
         <div class="top-actions"><button type="button" class="search-trigger" data-action="app-search" aria-label="Tìm kiếm">${icon('search', 18)}<span>Tìm màn hình, hồ sơ, yêu cầu</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="icon-button" data-action="app-notifications" aria-label="Thông báo${pend ? ' · ' + pend + ' việc cần xử lý' : ''}">${icon('bell')}${pend ? '<span class="notification-dot"></span>' : ''}</button>
         <button type="button" class="icon-button" data-action="app-guide" aria-label="Trợ giúp">${icon('help')}</button></div>
-      </header><main class="page-content" id="main" tabindex="-1">${notice}${tabsHtml(id)}${content}<nav class="v3-mobile-nav" aria-label="Lối tắt trên điện thoại">${mobileLinks()}</nav></main></div></div>`;
+      </header><main class="page-content" id="main" tabindex="-1">${notice}${tabsHtml(id)}${scopeBanner(id)}${content}<nav class="v3-mobile-nav" aria-label="Lối tắt trên điện thoại">${mobileLinks()}</nav></main></div></div>`);
     enhance();
   }
   /* ---------- Tìm kiếm, thông báo, trợ giúp ---------- */
@@ -304,8 +363,8 @@
     openModal('Thông báo', (body || emptyState({ title: 'Bạn đã xem hết thông báo', message: 'Việc mới sẽ xuất hiện tại đây.' })) + (items.length ? button('Mở Hộp yêu cầu', 'app-go', { route: 'approvals' }, 'secondary') : ''));
   }
   function guide() {
-    const rows = [['Xin nghỉ', 'Mở Công việc › Lịch làm việc, chọn một ngày chưa qua rồi chọn Xin nghỉ. Mã yêu cầu hiện ngay khi gửi.', 'shifts'], ['Duyệt việc', 'Mở Hộp yêu cầu › Chờ tôi xử lý. Lý do chỉ bắt buộc khi từ chối hoặc trả lại.', 'approvals'], ['Kế hoạch phát triển', 'Mở Phát triển › Năng lực & IDP. Nút chính ở đầu trang luôn là bước tiếp theo.', 'idp'], ['Cam kết với tôi', 'Mở Cá nhân › Cam kết với tôi để xác nhận, theo dõi hạn hoặc phản đối.', 'commitments']].filter(x => canView(x[2]));
-    openModal('Trợ giúp', `<div class="onboarding-cards">${rows.map(([t, d, r]) => `<section class="scenario-card"><h3>${h(t)}</h3><p>${h(d)}</p>${button('Mở', 'app-go', { route: r }, 'secondary')}</section>`).join('')}</div>`, { wide: true });
+    const rows = [['Xin nghỉ', 'Mở Công việc › Lịch làm việc, chọn một ngày chưa qua rồi chọn Xin nghỉ. Mã yêu cầu hiện ngay khi gửi.', 'shifts', 'Xem lịch làm việc'], ['Duyệt việc', 'Mở Hộp yêu cầu › Chờ tôi xử lý. Lý do chỉ bắt buộc khi từ chối hoặc trả lại.', 'approvals', 'Xem Hộp yêu cầu'], ['Kế hoạch phát triển cá nhân (IDP)', 'Mở Phát triển › Năng lực & IDP. Nút chính ở đầu trang luôn là bước tiếp theo.', 'idp', 'Xem kế hoạch'], ['Cam kết với tôi', 'Mở Cá nhân › Cam kết với tôi để xác nhận, theo dõi hạn hoặc phản đối.', 'commitments', 'Xem cam kết']].filter(x => canView(x[2]));
+    openModal('Trợ giúp', `<div class="onboarding-cards">${rows.map(([t, d, r, l]) => `<section class="scenario-card"><h3>${h(t)}</h3><p>${h(d)}</p>${button(l, 'app-go', { route: r }, 'secondary')}</section>`).join('')}</div>`, { wide: true });
   }
   /* ---------- Lớp kiểm tra quyền thao tác tập trung (mô phỏng máy chủ) ---------- */
   const PAYROLL_SELF = ['pay-show-external-slip', 'pay-show-internal-slip', 'pay-question-new', 'pay-question', 'pay-slip-select', 'pay-slip-unlock', 'pay-slip-lock', 'pay-slip-download'];
@@ -320,14 +379,18 @@
     session++;
     if (state.coreUI) Object.assign(state.coreUI, { employeeSearch: '', approvalFilter: 'pending', approvalSearch: '', approvalType: 'all', ticketSearch: '' });
     if (state.opsUI) Object.assign(state.opsUI, { taskFilter: 'all', taskSearch: '' });
-    if (state.upg?.ui) Object.assign(state.upg.ui, { inboxTab: 'pending', inboxType: 'all', inboxStatus: 'all', inboxQ: '', inboxFrom: '', inboxTo: '', inboxPage: 1, empQ: '', empPage: 1 });
-    modalDirty = false; closeModal(); document.getElementById('toast-root').innerHTML = '';
+    if (state.upg?.ui) Object.assign(state.upg.ui, { inboxTab: 'pending', inboxType: 'all', inboxStatus: 'all', inboxQ: '', inboxFrom: '', inboxTo: '', inboxPage: 1, empQ: '', empPage: 1, hcStatus: 'all', hcDue: 'all', hcQ: '' });
+    // Đổi tài khoản mẫu xóa trạng thái xác thực phiếu lương (phiếu ngoài và phiếu nội bộ).
+    if (state.payslip) state.payslip.mfa = false;
+    if (state.payrollInternal) Object.assign(state.payrollInternal, { slipAccess: null, slipRunId: null, showExternalSlip: false });
+    demoOpen = false; modalDirty = false; closeModal(); document.getElementById('toast-root').innerHTML = '';
   }
   const actions = {
     'app-go': el => requestTransition(() => go(el.dataset.route)), 'app-go-path': el => requestTransition(() => goPath(el.dataset.path)), 'app-close': requestClose, 'modal-close': requestClose,
     'app-toast-close': el => el.closest?.('.toast')?.remove(),
     'app-discard': () => { const next = pendingTransition; closeModal(); next?.(); }, 'app-keep-editing': () => { pendingTransition = null; document.querySelector('.ux-unsaved')?.remove(); if (modalReturnFocus?.isConnected) modalReturnFocus.focus(); },
-    'app-retry': () => render(), 'app-skip': () => document.getElementById('main')?.focus(),
+    'app-retry': () => render(),
+    'app-demo-toggle': () => { demoOpen = !demoOpen; render(); setTimeout(() => document.getElementById(demoOpen ? 'role-switch' : 'upg-demo-toggle')?.focus(), 0); }, 'app-skip': () => document.getElementById('main')?.focus(),
     'app-menu': () => { mobileOpen = !mobileOpen; render(); setTimeout(() => document.querySelector('.mobile-nav-close')?.focus(), 0); },
     'app-menu-close': () => { mobileOpen = false; render(); setTimeout(() => document.querySelector('.mobile-menu')?.focus(), 0); },
     'app-dismiss-backdrop': el => { if (el === eventTarget) requestClose(); },
@@ -344,18 +407,24 @@
     const name = el.dataset.action, fn = actions[name];
     if (fn) { e.preventDefault(); fn(el); return; }
     const m = modules.find(m => typeof m.actions?.[name] === 'function');
-    if (m) { e.preventDefault(); const g = guard(m, name); if (g) return deny(g); try { m.actions[name](C, el); enhance(document.getElementById('modal-root')); } catch (err) { console.error(err); toast('Thao tác chưa hoàn tất. Dữ liệu đang nhập vẫn được giữ để bạn kiểm tra.', 'error'); } }
+    if (m) { e.preventDefault(); const g = guard(m, name); if (g) return deny(g); try { const inDrawer = Boolean(el.closest?.('.upg-drawer')); m.actions[name](C, el); if (inDrawer && name !== 'upg-inbox-peek' && document.querySelector('.upg-drawer') && el.isConnected !== false && document.querySelector('.upg-drawer')?.contains?.(el)) closeModal(); enhance(document.getElementById('modal-root')); } catch (err) { console.error(err); toast('Thao tác chưa hoàn tất. Dữ liệu đang nhập vẫn được giữ để bạn kiểm tra.', 'error'); } }
   });
   document.addEventListener('submit', e => {
     const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
+    for (const d of f.querySelectorAll?.('input[type=date]') || []) refreshEcho(d);
     if (window.HRMUX?.validateForm ? !window.HRMUX.validateForm(f) : !f.reportValidity()) return;
     const name = f.dataset.form, m = modules.find(m => typeof m.forms?.[name] === 'function');
     if (!m) return;
     const g = guard(m, name); if (g) return deny(g);
+    // Biểu mẫu đang xử lý: khóa nút gửi, bỏ lần gửi thứ hai (S-08).
+    if (f.dataset.busy === 'true') return;
+    f.dataset.busy = 'true'; f.setAttribute?.('aria-busy', 'true');
+    const submitBtn = f.querySelector?.('[type=submit]'); if (submitBtn) submitBtn.disabled = true;
     try {
       if (name === 'core-approval') return decideLegacy(m, f);
       m.forms[name](C, new FormData(f), f);
-    } catch (err) { console.error(err); toast('Chưa thể lưu biểu mẫu. Thông tin đang nhập vẫn được giữ để bạn kiểm tra.', 'error'); }
+    } catch (err) { console.error(err); toast(f.closest?.('#modal-root') ? 'Chưa gửi được biểu mẫu. Dữ liệu bạn nhập vẫn được giữ. Hãy thử lại.' : 'Chưa thể lưu biểu mẫu. Thông tin đang nhập vẫn được giữ để bạn kiểm tra.', 'error'); }
+    finally { delete f.dataset.busy; f.removeAttribute?.('aria-busy'); if (submitBtn) submitBtn.disabled = false; }
   });
   // Quyết định đơn từ cũ: ghi người thực hiện thực tế và mã ủy quyền khi duyệt thay (FR-UPG-185); chặn tự duyệt (SOD-UPG-01).
   function decideLegacy(m, f) {
@@ -381,15 +450,32 @@
     const name = e.target.dataset.change || e.target.dataset.action;
     if (name) { const m = modules.find(m => typeof m.actions?.[name] === 'function'); if (m && !guard(m, name)) m.actions[name](C, e.target); }
   });
+  function refreshEcho(input) { const echo = input?.nextElementSibling; if (echo?.classList?.contains('upg-date-echo')) echo.textContent = viDate(input.value) ? 'Ngày đã chọn: ' + viDate(input.value) : 'Định dạng ngày: dd/mm/yyyy'; }
+  function clearFieldErrors(t) {
+    const form = t.closest?.('form'); if (!form?.querySelectorAll) return;
+    for (const x of form.querySelectorAll('input,select,textarea')) if (x.validity?.customError) { x.setCustomValidity(''); }
+    if (t.type === 'date') refreshEcho(t);
+  }
+  // Bắt ở pha capture để xóa lỗi cũ trước khi lớp kiểm tra chung (ux.js) hiển thị lại.
+  document.addEventListener('input', e => clearFieldErrors(e.target), true);
+  document.addEventListener('change', e => clearFieldErrors(e.target), true);
   document.addEventListener('input', e => {
     if (e.target.dataset.input === 'app-search') { document.getElementById('search-results').innerHTML = searchResults(e.target.value); return; }
     if (e.target.closest?.('#modal-root form[data-form]')) { modalDirty = true; modalReturnFocus = e.target; }
     const name = e.target.dataset.input; if (name) { const m = modules.find(m => typeof m.actions?.[name] === 'function'); m?.actions[name](C, e.target); }
   });
-  document.addEventListener('toggle', e => { const group = e.target.dataset?.navGroup; if (group) { if (e.target.open) openGroups.add(group); else openGroups.delete(group); } }, true);
+  // Chỉ ghi lựa chọn khi người dùng bấm tiêu đề nhóm (không ghi khi nhóm tự mở theo trang đang xem).
+  document.addEventListener('click', e => { const sum = e.target.closest?.('.ux-nav-group > summary'); const d = sum?.parentElement; if (!d?.dataset?.navGroup) return; navPrefs()[d.dataset.navGroup] = !d.open; save(); });
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); actions['app-search'](); }
-    if (e.key === 'Escape') { if (document.querySelector('.modal')) requestClose(); else if (mobileOpen) actions['app-menu-close'](); }
+    // Esc đóng lần lượt: hộp thoại → Công cụ demo → menu Tạo yêu cầu → menu điện thoại; focus về nút mở (S-06).
+    if (e.key === 'Escape') {
+      const more = document.querySelector('details.upg-more[open]');
+      if (document.querySelector('.modal')) requestClose();
+      else if (demoOpen) { demoOpen = false; render(); setTimeout(() => document.getElementById('upg-demo-toggle')?.focus(), 0); }
+      else if (more) { more.open = false; more.querySelector('summary')?.focus(); }
+      else if (mobileOpen) actions['app-menu-close']();
+    }
     if (e.key === 'Tab') {
       const scope = document.querySelector('.modal') || (mobileOpen ? document.querySelector('.sidebar') : null); if (!scope) return;
       const items = [...scope.querySelectorAll('button:not(:disabled),input:not(:disabled):not([type=hidden]),textarea:not(:disabled),select:not(:disabled),a[href],summary,[tabindex="0"]')].filter(x => x.offsetParent !== null);
@@ -397,6 +483,6 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  window.addEventListener('hashchange', () => { mobileOpen = false; render(); document.getElementById('main')?.focus({ preventScroll: true }); });
+  window.addEventListener('hashchange', () => { mobileOpen = false; demoOpen = false; render(); document.getElementById('main')?.focus({ preventScroll: true }); });
   render();
 })();

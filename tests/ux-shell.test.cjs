@@ -77,8 +77,8 @@ test('UX-S01: navigation has at most 6 product groups; every accessible route is
     assert.ok((product.match(/data-nav-group=/g)||[]).length<=6,role+': product groups');
     const linked=[...sidebar.matchAll(/data-route="([^"]+)"/g)].map(m=>m[1]);
     for(const r of linked)assert.equal(C.canView(r),true,role+': sidebar offers denied '+r);
-    const reach=new Set(linked);
-    for(const r of linked){ctx.location.hash='#/'+C.pathOf(r);C.render();for(const m of app.nodes.get('app').innerHTML.matchAll(/class="upg-tab[^"]*" href="#\/([^"]+)"/g)){const id=byPath[m[1]];assert.ok(id,'tab path '+m[1]);assert.equal(C.canView(id),true,role+': tab offers denied '+id);reach.add(id);}}
+    const reach=new Set(linked),hrefs=[...new Set([...sidebar.matchAll(/href="#\/([^"]+)" data-route=/g)].map(m=>m[1].replace(/&amp;/g,'&')))];
+    for(const href of hrefs){ctx.location.hash='#/'+href;C.render();for(const m of app.nodes.get('app').innerHTML.matchAll(/class="upg-tab[^"]*" href="#\/([^"]+)"/g)){const id=byPath[m[1]]||byPath[m[1].split('?')[0]];assert.ok(id,'tab path '+m[1]);assert.equal(C.canView(id),true,role+': tab offers denied '+id);reach.add(id);}}
     for(const r of Object.keys(C.routeInfo).filter(x=>!details.includes(x)&&C.canView(x)))assert.ok(reach.has(r),role+': '+r+' is not reachable');
     assert.doesNotMatch(sidebar,/class="nav-link [^"]*locked/);
   }

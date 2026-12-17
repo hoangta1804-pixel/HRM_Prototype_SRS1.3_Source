@@ -61,6 +61,57 @@ patch('ops.js', [
   ["batches:[],creatorId:'E003'}", "batches:[],creatorId:'E008'}"]
 ]);
 
+// 4b. Bản vá giao diện v2.1 (docs/ux-v2.1-audit.md): chỉ trình bày, không đổi quy tắc nghiệp vụ.
+patch('core.js', [
+  // Hồ sơ: một thao tác chính; trạng thái và ngày gia nhập chỉ hiện một lần; avatar nhỏ, bỏ dải bìa.
+  ["routeButton(C,'Gửi yêu cầu hỗ trợ','helpdesk'))+`<div class=\"grid-2\"><section class=\"card\"><div class=\"profile-cover\"></div><div class=\"profile-summary\"><span class=\"avatar large\">",
+   "routeButton(C,'Gửi yêu cầu hỗ trợ','helpdesk','primary'))+`<div class=\"grid-2\"><section class=\"card\"><div class=\"profile-summary upg-profile-summary\"><span class=\"avatar\">"],
+  ["<div class=\"flex mt-16\">${p.status?C.badge(p.status==='Active'?'Đang làm việc':p.status,p.status==='Active'?'success':'neutral'):''}${C.badge(p.id,'neutral')}</div>",
+   "<div class=\"flex mt-16\">${C.badge(p.id,'neutral')}</div>"],
+  ["${!canEdit?'<p class=\"small muted ux-scope-note\">Dữ liệu cá nhân chi tiết của vai trò này chưa có trong bộ mẫu. Mở Trung tâm hỗ trợ nếu cần ghi nhận thông tin cần bổ sung.</p>':''}",
+   "${!canEdit?'<p class=\"small muted ux-scope-note\">Tài khoản mẫu này chưa có hồ sơ cá nhân trong bộ dữ liệu (chỉ Nguyễn Minh Anh có hồ sơ mẫu). Vì vậy bạn chỉ gửi được yêu cầu hỗ trợ; Yêu cầu cập nhật chỉ mở khi hồ sơ mẫu thuộc đúng người dùng.</p>':''}"],
+  ["canEdit?C.button('Đề nghị cập nhật','core-profile-edit',{},'secondary'):routeButton(C,'Mở hỗ trợ','helpdesk')))}",
+   "(canEdit,'')))}"],
+  ["${card('Thông tin và bước tiếp theo',`${p.joined?`<div class=\"timeline\"><div class=\"timeline-item\"><h3>Ngày gia nhập đã ghi nhận</h3><p>${C.date(p.joined)} · ${C.h(p.unit)}</p></div></div>`:''}<div class=\"stack\">${routeButton(C,'Xem năng lực theo vị trí','rolemaps')}${routeButton(C,'Quyền dữ liệu của tôi','privacy')}${C.user().role==='employee'?routeButton(C,'Nghỉ việc và bàn giao','offboarding','ghost'):''}</div>",
+   "${card('Liên kết liên quan',`<ul class=\"upg-link-list\"><li><a href=\"#/phat-trien/yeu-cau-vi-tri\">Năng lực theo vị trí</a></li><li><a href=\"#/ca-nhan/quyen-rieng-tu\">Quyền dữ liệu của tôi</a></li><li><a href=\"#/ca-nhan/nghi-viec\">Nghỉ việc và bàn giao</a></li></ul>"],
+  // Hộp "Bạn muốn tạo yêu cầu nào?": nhãn theo việc, chỉ đích được phép.
+  ["${[['Nghỉ phép & thời gian','leave'],['Cập nhật hồ sơ','profile'],['Hỗ trợ nghiệp vụ','helpdesk'],['Quyền dữ liệu cá nhân','privacy']].map(([t,r])=>`<div class=\"scenario-card\"><h3>${t}</h3>${C.button('Mở','app-go',{route:r},'secondary')}</div>`).join('')}",
+   "${[['Nghỉ phép & thời gian','leave','Xem nghỉ phép'],['Cập nhật hồ sơ','profile','Xem hồ sơ'],['Hỗ trợ nghiệp vụ','helpdesk','Xem hỗ trợ'],['Quyền dữ liệu cá nhân','privacy','Xem quyền riêng tư']].filter(([,r])=>!C.canView||C.canView(r)).map(([t,r,l])=>`<div class=\"scenario-card\"><h3>${t}</h3>${C.button(l,'app-go',{route:r},'secondary')}</div>`).join('')}"]
+]);
+patch('ops.js', [
+  ["'Bổ sung công việc'", "'Sửa công việc theo yêu cầu'"],
+  ["${b(C,'Mở','ops-task-detail',{id:t.id},'ghost')}", "${b(C,'Xem công việc','ops-task-detail',{id:t.id},'ghost')}"]
+]);
+// Đơn nghỉ: lý do không gửi được hiện ngay cạnh trường ngày (cùng quy tắc, chỉ thêm vị trí hiển thị).
+patch('ops.js', [
+  ["'ops-leave':(C,fd)=>{if(user(C).role!=='employee')", "'ops-leave':(C,fd,f)=>{const at=(n,m)=>{C.fieldError&&C.fieldError(f,n,m);return fail(C,m);};if(user(C).role!=='employee')"],
+  ["const start=val(fd,'start'),end=val(fd,'end'),type=val(fd,'type'),reason=val(fd,'reason'),days=workingDays(start,end);if(!start",
+   "const start=val(fd,'start'),end=val(fd,'end'),type=val(fd,'type'),reason=val(fd,'reason'),days=workingDays(start,end);if(start&&start<C.today)return at('start','Ngày bắt đầu phải từ hôm nay trở đi.');if(start&&end&&start>end)return at('end','Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.');if(!start"],
+  ["if(!days)return fail(C,'Khoảng này không có ngày làm việc trong lịch mẫu.');", "if(!days)return at('start','Khoảng này không có ngày làm việc trong lịch mẫu.');"],
+  ["return fail(C,'Khoảng nghỉ chồng lấn yêu cầu đang chờ hoặc đã được duyệt.');", "return at('start','Khoảng nghỉ chồng lấn yêu cầu đang chờ hoặc đã được duyệt.');"],
+  ["return fail(C,'Số ngày yêu cầu vượt số phép khả dụng sau giữ chỗ.');", "return at('end','Số ngày yêu cầu vượt số phép khả dụng sau giữ chỗ.');"]
+]);
+patch('talent.js', [
+  // Kế nhiệm: bảng thay thế cho ma trận 9 ô (đọc được bằng trình đọc màn hình).
+  ["<div class=\"nine-box\">${cells.map(([l,n],i)=>`<div class=\"nine-cell tone-${i}\"><span class=\"small\">${l}</span>${n.map(x=>`<strong>${x}</strong>`).join('')}</div>`).join('')}</div>",
+   "<div class=\"nine-box\" aria-hidden=\"true\">${cells.map(([l,n],i)=>`<div class=\"nine-cell tone-${i}\"><span class=\"small\">${l}</span>${n.map(x=>`<strong>${x}</strong>`).join('')}</div>`).join('')}</div><details class=\"ux-disclosure upg-disclosure upg-ninebox-table\"><summary>Xem ma trận dạng bảng</summary><div class=\"ux-disclosure-body table-wrap\"><table class=\"table upg-table\"><caption class=\"sr-only\">Ma trận Hiệu suất × Tiềm năng · dữ liệu mẫu</caption><thead><tr><th>Ô</th><th>Tiềm năng</th><th>Hiệu suất</th><th>Nhân sự</th></tr></thead><tbody>${cells.map(([l,n],i)=>`<tr><td>${l}</td><td>${['Cao','Trung bình','Thấp'][Math.floor(i/3)]}</td><td>${['Thấp','Trung bình','Cao'][i%3]}</td><td>${n.length?n.join(', '):'Chưa có'}</td></tr>`).join('')}</tbody></table></div></details>"],
+  // Cơ hội nghề nghiệp: không lặp ba nút chính trên cùng trang.
+  ["btn(C,'Ứng tuyển nội bộ','talent-career-apply',{id})", "btn(C,'Ứng tuyển nội bộ','talent-career-apply',{id},'secondary')"]
+]);
+patch('governance.js', [
+  // Phân quyền: nút chính đã ở đầu trang, trạng thái trống dùng nút phụ.
+  ["b(C,'Tạo đề xuất đầu tiên','gov-access-new')", "b(C,'Tạo đề xuất đầu tiên','gov-access-new',{},'secondary')"]
+]);
+patch('payroll-internal.js', [
+  ["'Nhân sự chưa tạo kỳ lương. Bạn có thể xem hồ sơ và chính sách trong lúc chờ kỳ được gửi duyệt.'",
+   "(C.canView&&!C.canView('salary-profiles')?'C&B chưa tạo kỳ lương. Khi kỳ được gửi duyệt, việc duyệt sẽ xuất hiện trong Hộp yêu cầu của bạn.':'Nhân sự chưa tạo kỳ lương. Bạn có thể xem hồ sơ và chính sách trong lúc chờ kỳ được gửi duyệt.')"]
+]);
+// Nhãn trường: chỉ "Bắt buộc" cho trường bắt buộc; "Không bắt buộc" chỉ cho ô văn bản mà nhãn chưa tự nói rõ, không cho ô lọc.
+patch('ux.js', [
+  ["const status=document.createElement('small');status.className='ux-field-status';status.textContent=input.required?'Bắt buộc':'Không bắt buộc';copy.append(status);",
+   "const isFilter=/filter|search|period/.test(form.dataset.form||'')||form.classList?.contains('upg-filters')||form.classList?.contains('ux-filter-bar'),isText=input.tagName==='TEXTAREA'||['text','email','tel','url','number',''].includes(input.type),said=/bắt buộc/i.test(copy.textContent||'');const txt=input.required?(said?'':'Bắt buộc'):(!isFilter&&isText&&!said?'Không bắt buộc':'');if(txt){const status=document.createElement('small');status.className='ux-field-status';status.textContent=txt;copy.append(status);}"]
+]);
+
 // 5. Tên sản phẩm.
 html = html.replace(/<title>[^<]*<\/title>/, '<title>PeopleOS — Không gian làm việc</title>')
   .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0F6B66">')

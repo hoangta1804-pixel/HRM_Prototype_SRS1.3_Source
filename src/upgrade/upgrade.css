@@ -49,7 +49,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .upg-demo-bar .btn{min-height:32px;padding:4px 10px;color:#F1F3F5!important;border:1px solid #5C636D!important;font-size:13px}
 .upg-demo-bar .btn:hover{background:#3A3F47!important}
 .upg-demo-hint{color:#AEB4BD;margin-left:auto}
-.upg-demo-bar ~ .app-shell .sidebar{top:auto}
+/* Thanh demo luôn một dòng, cao 44px, cuộn ngang khi hẹp; sidebar bắt đầu ngay dưới thanh. */
+:root{--demo-h:44px}
+.upg-demo-bar{position:sticky;top:0;height:var(--demo-h);flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;max-width:100vw;scrollbar-width:thin}
+.upg-demo-bar>*{flex-shrink:0}
+.upg-demo-bar select,.upg-demo-bar input{width:auto!important;height:30px!important;min-height:30px!important;padding:2px 8px!important;font-size:13px!important;background:#3A3F47!important;color:#fff!important;border:1px solid #5C636D!important;border-radius:6px!important;box-shadow:none!important;color-scheme:dark}
+.upg-demo-bar ~ .app-shell .sidebar{top:var(--demo-h)!important}
+.upg-demo-bar ~ .app-shell .topbar{top:var(--demo-h)}
+html,body{max-width:100%;overflow-x:hidden}
+.main-shell,.page-content{min-width:0;max-width:100%}
 
 /* Tiêu đề trang, tab, breadcrumb. */
 .upg-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
@@ -190,3 +198,100 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .v3-mobile-nav-item.active{color:var(--primary)!important;background:var(--primary-soft)!important}
   .upg-demo-bar{font-size:12px}.upg-demo-bar label,.upg-demo-hint{display:none}.upg-demo-bar select{max-width:100%;flex:1}
 }
+
+/* Tinh chỉnh sau khi xem trên trình duyệt thật. */
+.nav-scroll{overflow-x:hidden}
+.upg-demo-bar{scrollbar-width:none}.upg-demo-bar::-webkit-scrollbar{display:none}
+@media(max-width:1599px){.upg-demo-hint{display:none}}
+.upg-table td{overflow-wrap:normal;word-break:normal}
+.upg-level{margin:0 8px;flex-shrink:0}
+
+/* ===== Bản vá UI/UX v2.1 (docs/ux-v2.1-audit.md) ===== */
+/* S-01 Thanh dữ liệu mẫu một hàng 40px; công cụ demo ở bảng riêng. */
+:root{--demo-h:40px}
+.upg-demo-bar{height:var(--demo-h);min-height:var(--demo-h);padding:0 16px;gap:12px;flex-wrap:nowrap;overflow:hidden}
+.upg-demo-bar strong{color:#FFD58A;margin:0}
+.upg-demo-user{color:#E3E6EA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex-shrink:1!important}
+.upg-demo-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:6px;border:1px solid #5C636D;background:transparent;color:#F1F3F5;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.upg-demo-toggle:hover,.upg-demo-toggle[aria-expanded="true"]{background:#3A3F47}
+.upg-demo-panel{position:fixed;top:calc(var(--demo-h) + 4px);right:12px;z-index:60;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - var(--demo-h) - 16px);overflow:auto;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #1C243033;padding:16px;display:grid;gap:16px}
+.upg-demo-panel[hidden]{display:none}
+.upg-demo-tools{display:grid;gap:12px}
+.upg-demo-panel .field{display:grid;gap:4px;margin:0}
+.upg-demo-panel select,.upg-demo-panel input{width:100%;min-height:40px;border:1px solid var(--border-strong);border-radius:6px;padding:6px 10px;background:#fff;color:var(--text);font:inherit}
+.upg-demo-panel .upg-demo-hint{display:block!important;margin:0;color:var(--muted);font-size:13px}
+.upg-demo-actions{display:flex;flex-wrap:wrap;gap:8px}
+.upg-demo-danger{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}
+.upg-demo-danger small{color:var(--muted)}
+/* S-02 Menu trái không cuộn ngang: liên kết co theo vùng menu, chữ dài cắt bằng dấu … */
+.sidebar,.nav-scroll{overflow-x:hidden}
+.nav-link{min-width:0;max-width:100%;box-sizing:border-box}
+.nav-link>span:not(.nav-count){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* S-11 Không viền focus cho vùng nội dung sau khi đổi trang. */
+#main:focus,#main:focus-visible,.page-content:focus{outline:none!important}
+/* Dải phạm vi "Đang xem". */
+.upg-scope{background:var(--warning-soft);color:var(--warning);border-color:#F1DDB3}
+/* Tổng quan: nhóm việc, liên kết tên đối tượng, nhãn hạn. */
+.upg-group-label{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--muted);margin:4px 0 0}
+.upg-group-label+.upg-rows{margin-bottom:8px}
+.upg-object-link{background:none;border:0;padding:0;text-align:left;color:var(--primary);cursor:pointer;font:inherit;font-weight:600}
+.upg-object-link:hover{text-decoration:underline}
+.upg-due{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--neutral-soft);color:var(--neutral)}
+.upg-due.is-today{background:var(--warning-soft);color:var(--warning)}.upg-due.is-over{background:var(--danger-soft);color:var(--danger)}
+/* Hộp yêu cầu: bộ lọc phụ thu gọn, hạn không ngắt dòng, menu Tạo yêu cầu. */
+.upg-filter-more{flex-basis:100%}
+.upg-filter-more>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--primary);font-weight:600;min-height:40px;list-style:none}
+.upg-filter-more>summary::-webkit-details-marker{display:none}
+.upg-filter-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.upg-nowrap{white-space:nowrap}
+.upg-create>summary{display:inline-flex;align-items:center;gap:6px}
+/* Lịch: chú giải; số ngày và nhãn thứ cho dạng danh sách trên điện thoại. */
+.upg-cal-legend{display:flex;flex-wrap:wrap;gap:8px 16px;list-style:none;margin:0 0 12px;padding:0;font-size:13px;color:var(--muted)}
+.upg-cal-legend li{display:inline-flex;align-items:center;gap:6px}
+.upg-cal-legend i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+.upg-cal-legend .lg-today{border:2px solid var(--primary)}.upg-cal-legend .lg-weekend{background:var(--bg)}
+.upg-cal-legend .lg-pending{background:var(--warning-soft);border-color:#F1DDB3}.upg-cal-legend .lg-approved{background:var(--success-soft);border-color:#BFE3CD}
+.upg-cal-wd{display:none}
+/* IDP: mức năng lực dạng lưới. */
+.upg-comp-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 12px}
+.upg-comp-item .upg-level{margin:0}
+/* Hồ sơ: avatar nhỏ, liên kết liên quan. */
+.upg-profile-summary{display:grid;gap:4px;padding:16px 20px 0}
+.upg-link-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.upg-link-list a{display:flex;align-items:center;min-height:40px;color:var(--primary);font-weight:600}
+@media(max-width:767px){
+  /* S-10 Sàn chữ 14/20 px dưới 768 px; bảng .upg-table thành thẻ có nhãn trường. */
+  .upg-table,.table,small,.small,.muted,.secondary,.badge,.upg-status,.upg-tag,.upg-due,.btn,.upg-cond,.upg-metric-label,.upg-disabled-reason,.ux-field-status,.upg-cal-legend,.upg-demo-toggle,.upg-tab{font-size:14px!important;line-height:20px}
+  .upg-table td[data-label]::before{content:attr(data-label);display:block;font-size:13px;font-weight:600;color:var(--muted)}
+  .upg-table td[data-label=""]::before,.upg-table td[data-label="Hành động"]::before{display:none}
+  .table-wrap{max-width:100%;overflow-x:auto}
+  .upg-demo-bar{gap:8px;padding:0 12px}.upg-demo-user{font-size:13px}
+  /* Lịch thành danh sách theo ngày "T5 · 03/12/2026". */
+  .upg-cal-head{display:none}
+  .upg-cal{grid-template-columns:1fr;gap:6px}
+  .upg-cal-pad{display:none}
+  .upg-cal-day{min-height:48px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px}
+  .upg-cal-day small,.upg-cal-day small:not(.upg-cal-leave){display:inline;font-size:14px;line-height:20px}
+  .upg-cal-d{display:none}.upg-cal-wd{display:inline;font-weight:600}
+  .upg-comp-item{grid-template-columns:1fr}
+  .upg-filter-grid .field{flex:1 1 100%}
+}
+/* Menu trái: liên kết có lề nên không dùng width:100% (tránh tràn 8px gây cuộn ngang). */
+.nav-scroll .nav-link{width:auto!important}
+@media(max-width:767px){
+  /* Sàn chữ 14px cho ô bảng, nhãn chỉ số, nhãn trường, nhãn thanh điều hướng dưới. Giữ nguyên số đếm, avatar, số bước. */
+  .table th,.table td,.upg-table th,.upg-table td,.stat-label,dt,.eyebrow,.task-tags span,.timeline-item p,.task-card p,.segmented button,.text-link{font-size:14px!important;line-height:20px}
+  .v3-mobile-nav-item>span:not(.nav-count){font-size:14px!important;line-height:16px;text-align:center}
+}
+@media(max-width:767px){.table-wrap .upg-table,.upg-table{min-width:0!important;width:100%!important;table-layout:auto}.upg-table td{white-space:normal}.upg-table td.upg-nowrap{white-space:nowrap}}
+.upg-demo-panel select,.upg-demo-panel input{width:100%!important;max-width:none!important}
+@media(max-width:767px){.upg-next-item{flex-direction:column;align-items:flex-start;gap:6px}.upg-next .card-header{flex-wrap:wrap}}
+@media(max-width:767px){.upg-table td .text-link{text-align:left;display:inline}}
+/* Ngăn bên Hộp yêu cầu cho IDP/cam kết; dòng ngày dd/mm/yyyy; bảng thay thế ma trận 9 ô. */
+.upg-drawer-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.upg-drawer-list{margin:0 0 8px;padding-left:20px;display:grid;gap:4px}
+.upg-drawer .modal-body h3{margin:16px 0 8px}
+.upg-date-echo{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.upg-ninebox-table{margin-top:12px}
+@media(max-width:767px){.ux-workflow-step strong,.ux-workflow-step small,.upg-version,.upg-history,.upg-history li,.tabs .tab,.upg-date-echo{font-size:14px!important;line-height:20px}}
+.upg-table .text-link{text-align:left}

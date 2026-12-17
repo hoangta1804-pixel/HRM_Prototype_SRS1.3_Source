@@ -17,7 +17,7 @@ test('IA has at most 6 product groups (SRS-POS-UPG 1.1 §3.2) and Vietnamese pat
  const nav=block('const navTree = [','const modules');
  const top=[...nav.matchAll(/^s*{ (route|key): '([a-z]+)'/gm)].map(x=>x[2]);
  const inline=[...nav.matchAll(/{ (?:route|key): '([a-z]+)'/g)].map(x=>x[1]);
- assert.deepEqual(inline,['dashboard','approvals','work','grow','recognition','me']);
+ assert.deepEqual(inline,['dashboard','approvals','work','grow','recognition','profile']);
  assert.ok(inline.length<=6+1);
  const paths=block('const PATHS = {','const BY_PATH');
  for(const [k,v] of [['leave','lich-lam-viec?bang=nghi-phep'],['payroll-internal','tinh-luong'],['commitments','ca-nhan/cam-ket'],['idp','phat-trien/idp']])assert.ok(paths.includes(`'${v}'`),k);

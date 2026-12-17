@@ -6,6 +6,8 @@ Bản này giữ **45 route**, sáu vai trò trải nghiệm, dữ liệu mẫu 
 
 
 > **Nâng cấp SRS-POS-UPG 1.1 (PeopleOS):** điều hướng 6 nhóm + cổng nghiệp vụ theo quyền, đường dẫn tiếng Việt, Hộp yêu cầu hợp nhất với mã `RQ-YYYY-NNNNN`, IDP có phiên bản, Theo dõi cam kết, Ủy quyền, HR Admin tách khỏi C&B, thanh công cụ demo riêng. Build bằng `node scripts/build-upgrade.cjs`; chi tiết và phần chưa làm ở `docs/upgrade-v1.1-status.md`.
+>
+> **Bản vá UI/UX v2.1:** thanh dữ liệu mẫu một hàng + bảng Công cụ demo, menu sáu điểm vào, bỏ lối tắt trái quyền, dải “Đang xem”, Hộp yêu cầu gọn hơn, lịch dạng danh sách trên điện thoại. Biên bản: `docs/ux-v2.1-audit.md`; trạng thái thực hiện trong repo này: `docs/ux-v2.1-status.md`. Kiểm kê trình duyệt: `node tests/browser/inventory.cjs "<đường dẫn trình duyệt>"` (cần `npm start`).
 
 ## Chạy source
 
