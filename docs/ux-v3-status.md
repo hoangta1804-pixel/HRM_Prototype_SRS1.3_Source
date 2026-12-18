@@ -1,6 +1,6 @@
 # Giao diện v3 — trạng thái thực hiện trong repo này
 
-Nguồn: `docs/ux-v3-audit.md` (biên bản v3 được cung cấp). Nhánh `ux-v3`, tạo từ `main` (`e99d627`, đã có bản vá v2.1). Chỉ lớp giao diện: không đổi quyền, quy tắc duyệt, cách tính lương, mã bản ghi hay đường dẫn cũ. Chưa gộp vào `main`.
+Nguồn: `docs/ux-v3-audit.md` (biên bản v3 được cung cấp). Làm trên nhánh `ux-v3` (tạo từ `e99d627`, đã có bản vá v2.1), đã gộp vào `main` ở commit `2ac6f74`. Chỉ lớp giao diện: không đổi quyền, quy tắc duyệt, cách tính lương, mã bản ghi hay đường dẫn cũ.
 
 ## Đã làm
 
