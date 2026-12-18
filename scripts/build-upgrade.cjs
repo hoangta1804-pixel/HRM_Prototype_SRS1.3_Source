@@ -33,6 +33,8 @@ setBlock('script', 'app.js', src('app.js').replace('/*ICONS*/', icons + "\n  ICO
 // 2. Mô-đun nâng cấp (đặt trước app.js) và token giao diện (sau cùng trong <head>).
 upsertBefore('script', 'upgrade.js', src('upgrade.js'), '<script data-source="app.js">');
 upsertBefore('style', 'upgrade.css', src('upgrade.css'), '</head>');
+// Giao diện v3 (docs/ux-v3-audit.md): nạp sau upgrade.css. Bỏ dòng này là về hình thức v2.1 (chức năng v3 vẫn còn).
+upsertBefore('style', 'v3.css', src('v3.css'), '</head>');
 
 // 3. core.js: ý kiến khi duyệt không bắt buộc, chỉ bắt buộc khi từ chối (FR-UPG-041); tra cứu theo mã cũ.
 patch('core.js', [
@@ -110,6 +112,16 @@ patch('payroll-internal.js', [
 patch('ux.js', [
   ["const status=document.createElement('small');status.className='ux-field-status';status.textContent=input.required?'Bắt buộc':'Không bắt buộc';copy.append(status);",
    "const isFilter=/filter|search|period/.test(form.dataset.form||'')||form.classList?.contains('upg-filters')||form.classList?.contains('ux-filter-bar'),isText=input.tagName==='TEXTAREA'||['text','email','tel','url','number',''].includes(input.type),said=/bắt buộc/i.test(copy.textContent||'');const txt=input.required?(said?'':'Bắt buộc'):(!isFilter&&isText&&!said?'Không bắt buộc':'');if(txt){const status=document.createElement('small');status.className='ux-field-status';status.textContent=txt;copy.append(status);}"]
+]);
+
+// 4c. Giao diện v3: Công việc mặc định "Việc của tôi" (phụ trách hoặc nghiệm thu), lọc "Quá hạn", thẻ hiện người phụ trách.
+patch('ops.js', [
+  ["const ui=C.state.opsUI,all=C.state.tasks,list=all.filter(t=>(ui.taskFilter==='all'||t.status===ui.taskFilter)&&",
+   "const ui=C.state.opsUI,mineOf=t=>t.ownerId===user(C).id||t.reviewerId===user(C).id,anyOther=C.state.tasks.some(t=>!mineOf(t)),scope=ui.taskScope==='all'&&anyOther?'all':'mine',today=(C.state.upg&&C.state.upg.clock)||C.today,isOver=t=>t.due<today&&!['accepted','cancelled'].includes(t.status),all=C.state.tasks.filter(t=>scope==='all'||mineOf(t)),list=all.filter(t=>(ui.taskFilter==='all'||(ui.taskFilter==='overdue'?isOver(t):t.status===ui.taskFilter))&&"],
+  ["labels[status]}</option>`).join('')}</select><button class=\"btn btn-secondary\" type=\"submit\">Lọc</button>",
+   "labels[status]}</option>`).join('')}<option value=\"overdue\"${ui.taskFilter==='overdue'?' selected':''}>Quá hạn</option></select>${anyOther?`<select class=\"select\" name=\"scope\" aria-label=\"Phạm vi công việc\"><option value=\"mine\"${scope==='mine'?' selected':''}>Việc của tôi</option><option value=\"all\"${scope==='all'?' selected':''}>Tất cả việc tôi được xem</option></select>`:''}<button class=\"btn btn-secondary\" type=\"submit\">Lọc</button>"],
+  ["C.state.opsUI.taskFilter=val(fd,'status');", "C.state.opsUI.taskFilter=val(fd,'status');if(fd.get('scope'))C.state.opsUI.taskScope=val(fd,'scope');"],
+  ['<span class="avatar small-avatar">MA</span>', "${t.ownerId!==C.user().id?`<span class=\"small muted ops-owner\">Phụ trách: ${h(C,t.owner)}</span>`:'<span class=\"avatar small-avatar\">MA</span>'}"]
 ]);
 
 // 5. Tên sản phẩm.

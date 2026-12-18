@@ -24,7 +24,7 @@ test('IA has at most 6 product groups (SRS-POS-UPG 1.1 §3.2) and Vietnamese pat
 });
 test('Dashboard is role specific, from the upgrade module, and the old hero is not used',()=>{
  assert.ok(up.includes('dashboard'));
- assert.ok(up.includes('Việc tiếp theo'));
+ assert.ok(up.includes('Cần làm trước'));
  assert.ok(!app.includes('HRMRedesign'));
  assert.ok(app.includes('window.HRMUpgrade'));
 });

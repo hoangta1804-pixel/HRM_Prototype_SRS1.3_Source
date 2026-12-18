@@ -475,6 +475,288 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:767px){.ux-workflow-step strong,.ux-workflow-step small,.upg-version,.upg-history,.upg-history li,.tabs .tab,.upg-date-echo{font-size:14px!important;line-height:20px}}
 .upg-table .text-link{text-align:left}
   </style>
+  <style data-source="v3.css">
+/* PeopleOS · giao diện v3 (docs/ux-v3-audit.md). Nạp sau upgrade.css; gỡ khối này là về hình thức v2.1.
+   Không nhập CSS từ template, không tải phông từ mạng: Inter nếu máy có, nếu không dùng system-ui. */
+:root{
+  --v3-bg:#F7F9FC;--v3-surface:#FFFFFF;--v3-text:#172033;--v3-muted:#526175;--v3-line:#E1E7EF;--v3-input:#7C8798;
+  --v3-primary:#1D4ED8;--v3-primary-dark:#1E40AF;--v3-primary-soft:#EFF4FF;--v3-brand:#0F6B66;
+  --v3-over:#B42318;--v3-over-soft:#FEF3F2;--v3-soon:#B54708;--v3-soon-soft:#FFFAEB;--v3-ok:#067647;--v3-ok-soft:#ECFDF3;--v3-demo:#93370D;
+  --primary:#1D4ED8;--primary-dark:#1E40AF;--primary-soft:#EFF4FF;--tint:#EFF4FF;--brand:#0F6B66;
+  --bg:#F7F9FC;--background:#F7F9FC;--surface:#FFFFFF;--text:#172033;--ink:#172033;--muted:#526175;--line:#E1E7EF;--border-strong:#7C8798;
+  --success:#067647;--success-soft:#ECFDF3;--green:#067647;--green-tint:#ECFDF3;--warning:#B54708;--warning-soft:#FFFAEB;--warning-tint:#FFFAEB;
+  --danger:#B42318;--danger-soft:#FEF3F2;--red:#B42318;--red-tint:#FEF3F2;--info:#1D4ED8;--info-soft:#EFF4FF;--blue:#1D4ED8;
+  --radius:10px;--sidebar-width:224px;--v3-top:56px;
+  font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif
+}
+body{background:var(--v3-bg)!important;color:var(--v3-text)!important;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;font-size:14px;line-height:21px}
+h1,.page-heading h1{font-size:24px!important;line-height:32px!important;font-weight:600!important;color:var(--v3-text)}
+h2,.card-header h2{font-size:16px!important;line-height:24px!important;font-weight:600!important}
+h3{font-size:14px;line-height:21px;font-weight:600}
+small,.small,.page-subtitle,.muted{color:var(--v3-muted)}
+small,.small{font-size:13px;line-height:18px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--v3-primary)!important;outline-offset:2px!important}
+a{color:var(--v3-primary)}
+.text-link{color:var(--v3-primary)}
+
+/* Nút, ô nhập, thẻ, bảng. */
+.btn{border-radius:8px!important;min-height:36px;font-weight:600;font-size:14px}
+.btn-primary{background:var(--v3-primary)!important;border-color:var(--v3-primary)!important;color:#fff!important}
+.btn-primary:hover:not(:disabled){background:var(--v3-primary-dark)!important;border-color:var(--v3-primary-dark)!important}
+.btn-secondary{background:#fff!important;border:1px solid #D0D5DD!important;color:var(--v3-text)!important}
+.btn-secondary:hover:not(:disabled){background:#F9FAFB!important}
+.btn-ghost{color:var(--v3-primary)!important}.btn-ghost:hover{background:var(--v3-primary-soft)!important}
+.input,.select,.textarea,select,textarea,input[type=date],input[type=text],input[type=number],input[type=time],input[type=email],input[type=search]{border-color:var(--v3-input)!important;border-radius:8px!important}
+.card,.v3-panel,.lock-panel,.scenario-card{border:1px solid var(--v3-line)!important;border-radius:10px!important;box-shadow:none!important;background:var(--v3-surface)}
+.card-header{border-bottom-color:var(--v3-line)!important}
+.modal,.toast{box-shadow:0 12px 32px #17203329!important}
+.table th{background:#F9FAFB!important;color:var(--v3-muted)!important;font-size:13px!important;font-weight:600!important;border-bottom:1px solid var(--v3-line)!important}
+.table td{border-bottom:1px solid var(--v3-line)!important;vertical-align:middle}
+.table td,.table th{text-align:left}.table .right{text-align:right;font-variant-numeric:tabular-nums}
+.upg-tone-success,.badge.success{background:var(--v3-ok-soft)!important;color:var(--v3-ok)!important}
+.upg-tone-warning,.badge.warning{background:var(--v3-soon-soft)!important;color:var(--v3-soon)!important}
+.upg-tone-danger,.badge.danger{background:var(--v3-over-soft)!important;color:var(--v3-over)!important}
+.upg-tone-info,.upg-tone-running,.badge.info{background:var(--v3-primary-soft)!important;color:var(--v3-primary)!important}
+.upg-tone-neutral,.badge.neutral{background:#F2F4F7!important;color:#344054!important}
+.upg-banner.info{background:var(--v3-primary-soft);color:#1E3A8A;border-color:#C7D7FE}
+.upg-scope{background:var(--v3-soon-soft)!important;color:var(--v3-demo)!important;border-color:#FEDF89!important}
+
+/* Nhãn hạn: quá hạn đỏ + biểu tượng cảnh báo; hôm nay/sắp đến hạn cam + đồng hồ; luôn có chữ. */
+.upg-due{background:#F2F4F7;color:#344054;font-size:13px!important;line-height:18px!important;padding:3px 8px;gap:4px;font-variant-numeric:tabular-nums}
+.upg-due.is-over{background:var(--v3-over-soft)!important;color:var(--v3-over)!important}
+.upg-due.is-today,.upg-due.is-soon{background:var(--v3-soon-soft)!important;color:var(--v3-soon)!important}
+.upg-due.is-over::before,.upg-due.is-today::before,.upg-due.is-soon::before{content:'';width:12px;height:12px;flex-shrink:0;background:currentColor;-webkit-mask:var(--v3-due-icon) center/contain no-repeat;mask:var(--v3-due-icon) center/contain no-repeat}
+.upg-due.is-over{--v3-due-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 3 2 21h20L12 3zM12 10v5M12 18v.01'/%3E%3C/svg%3E")}
+.upg-due.is-today,.upg-due.is-soon{--v3-due-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.upg-due.is-none{color:var(--v3-muted)}
+
+/* ===== Khung: sidebar 224px (thu về 64px), thanh trên 56px, lề 24px ===== */
+.app-shell{grid-template-columns:224px minmax(0,1fr)!important}
+.app-shell .sidebar{width:224px!important;top:0!important;background:#fff!important;border-right:1px solid var(--v3-line)!important;box-shadow:none!important}
+.ux-brand-row{display:flex;align-items:center;gap:8px;height:var(--v3-top);min-height:var(--v3-top);padding:0 12px 0 16px;border-bottom:1px solid var(--v3-line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;padding:0!important}
+.brand-mark{background:var(--v3-brand)!important;color:#fff!important;width:28px!important;height:28px!important;border-radius:8px!important;font-size:16px!important;display:grid!important;place-items:center}
+.brand-title{color:var(--v3-text)!important;font-size:16px!important;font-weight:700!important}
+.v3-collapse{margin-left:auto;width:32px;height:32px;min-height:32px;display:grid;place-items:center;border-radius:8px;color:var(--v3-muted);background:transparent;border:0;cursor:pointer}
+.v3-collapse:hover{background:#F2F4F7;color:var(--v3-text)}
+.nav-scroll{padding:12px 8px!important;display:flex;flex-direction:column;gap:2px}
+.app-shell .nav-link{font-size:14px!important;line-height:20px;min-height:36px;padding:8px 10px!important;gap:10px;border-radius:8px!important;color:#344054!important;font-weight:500}
+.app-shell .nav-link .icon{width:18px;height:18px;flex-shrink:0}
+.app-shell .nav-link:hover{background:#F2F4F7!important}
+.app-shell .nav-link.active{background:var(--v3-primary-soft)!important;color:var(--v3-primary)!important;font-weight:600}
+.app-shell .nav-link.active::before{display:none!important}
+.app-shell .ux-nav-group summary{font-size:14px!important;line-height:20px;color:#344054!important;font-weight:500;padding:8px 10px!important;min-height:36px;border-radius:8px}
+.app-shell .ux-nav-group summary:hover{background:#F2F4F7}
+.app-shell .ux-nav-items{padding-left:8px}
+.nav-count{background:var(--v3-over)!important;font-variant-numeric:tabular-nums}
+.upg-portal-label{font-size:13px!important;color:var(--v3-muted)!important}
+.sidebar-bottom{border-top:1px solid var(--v3-line)!important;padding:10px 12px!important}
+.topbar{height:var(--v3-top)!important;min-height:var(--v3-top)!important;padding:0 24px!important;gap:12px!important;background:#fff!important;border-bottom:1px solid var(--v3-line)!important;position:sticky;top:0;z-index:25}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto;width:auto!important}
+.search-trigger{display:inline-flex;align-items:center;gap:8px;height:36px;min-height:36px!important;width:280px;max-width:40vw;padding:0 10px;border:1px solid var(--v3-line)!important;border-radius:8px!important;background:#F9FAFB!important;color:var(--v3-muted);font:inherit;cursor:pointer;margin-right:0!important}
+.search-trigger span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-trigger kbd{font:500 12px/16px inherit;color:var(--v3-muted);border:1px solid var(--v3-line);border-radius:4px;padding:1px 5px;background:#fff}
+.topbar .icon-button{width:36px;height:36px;border-radius:8px}
+.page-content{padding:24px!important;max-width:1440px}
+.page-content>*+*{margin-top:16px}
+.upg-tabs{border-bottom:1px solid var(--v3-line)}
+.upg-tab.active,.upg-tabs-inner .upg-tab.active{color:var(--v3-primary)!important;border-color:var(--v3-primary)!important}
+
+/* Bản demo: nhãn trên thanh trên, công cụ trong menu riêng. */
+.v3-demo-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:999px;border:1px solid #FEDF89;background:#FFFAEB;color:var(--v3-demo);font:600 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.v3-demo-chip:hover,.v3-demo-chip[aria-expanded="true"]{background:#FEF0C7}
+.v3-demo-chip .icon{width:14px;height:14px}
+.upg-demo-panel.v3-demo-menu{position:fixed;top:calc(var(--v3-top) + 4px)!important;right:16px;max-height:calc(100vh - var(--v3-top) - 16px);border-radius:10px;z-index:60}
+.v3-demo-head{margin:0;font-size:13px;line-height:18px;color:var(--v3-muted)}
+.v3-demo-head strong{color:var(--v3-demo)}
+.v3-demo-head .upg-demo-user{color:var(--v3-text)}
+
+@media(min-width:1024px){
+  .mobile-menu,.mobile-nav-close,.mobile-title{display:none!important}
+  .mobile-backdrop{display:none!important}
+  /* Ghi đè thanh 72px cũ của upgrade.css ở 768–1279px: ≥1024px luôn hiện đủ nhãn. */
+  .app-shell:not(.is-collapsed) .sidebar{width:224px!important}
+  .app-shell:not(.is-collapsed) .sidebar:hover{width:224px!important;box-shadow:none!important}
+  .app-shell:not(.is-collapsed) .sidebar .brand-title,.app-shell:not(.is-collapsed) .sidebar .nav-link>span:not(.nav-count),.app-shell:not(.is-collapsed) .sidebar .upg-portal-label{display:inline!important}
+  .app-shell:not(.is-collapsed) .sidebar .ux-nav-group summary{display:flex!important}
+  .app-shell:not(.is-collapsed) .sidebar-user .grow{display:block!important}
+  .app-shell:not(.is-collapsed) .sidebar .nav-link{justify-content:flex-start}
+  .app-shell:not(.is-collapsed) .sidebar .nav-count{position:static}
+  /* Thu gọn 64px, có chú thích khi rê chuột hoặc focus. */
+  .app-shell.is-collapsed{grid-template-columns:64px minmax(0,1fr)!important}
+  .app-shell.is-collapsed .sidebar,.app-shell.is-collapsed .sidebar:hover{width:64px!important;box-shadow:none!important;overflow:visible!important}
+  .app-shell.is-collapsed .nav-scroll{overflow:visible!important;padding:12px 0!important;align-items:center}
+  .app-shell.is-collapsed .ux-brand-row{padding:0;justify-content:center;gap:4px}
+  .app-shell.is-collapsed .brand{display:none}
+  .app-shell.is-collapsed .v3-collapse{margin:0}
+  .app-shell.is-collapsed .sidebar .brand-title,.app-shell.is-collapsed .sidebar .nav-link>span:not(.nav-count),.app-shell.is-collapsed .sidebar .upg-portal-label,.app-shell.is-collapsed .sidebar-user .grow{display:none!important}
+  .app-shell.is-collapsed .sidebar .nav-link{width:44px!important;min-height:44px;justify-content:center;padding:0!important}
+  .app-shell.is-collapsed .sidebar .nav-count{position:absolute;top:2px;right:0;min-width:18px;height:18px;font-size:11px;padding:0 4px}
+  .app-shell.is-collapsed .v3-nav-flat{display:flex;flex-direction:column;align-items:center;gap:2px;border-top:1px solid var(--v3-line);padding-top:6px;margin-top:4px}
+  .app-shell.is-collapsed .upg-portals{display:flex;flex-direction:column;align-items:center;width:100%}
+  .app-shell.is-collapsed .sidebar-bottom{padding:10px 0!important;display:flex;justify-content:center}
+  .app-shell.is-collapsed .sidebar-user{position:relative;justify-content:center;padding:0}
+  .app-shell.is-collapsed [data-tip]:hover::after,.app-shell.is-collapsed [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#172033;color:#fff;font:500 13px/18px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:80;pointer-events:none}
+}
+/* < 1024px: sidebar thành ngăn kéo. */
+@media(max-width:1023px){
+  .app-shell{display:block!important}
+  .app-shell .sidebar,.app-shell .sidebar:hover{width:280px!important;max-width:86vw;transform:translateX(-100%);visibility:hidden;transition:transform .18s;z-index:50;box-shadow:none!important}
+  .app-shell .sidebar.mobile-open{transform:translateX(0);visibility:visible;box-shadow:8px 0 32px #17203333!important}
+  .mobile-backdrop.open{display:block!important;position:fixed;inset:0;background:#17203366;z-index:45}
+  .mobile-menu,.mobile-nav-close{display:grid!important;width:44px;height:44px}
+  .v3-collapse{display:none!important}
+  .app-shell .sidebar .brand-title,.app-shell .sidebar .nav-link>span:not(.nav-count),.app-shell .sidebar .upg-portal-label{display:inline!important}
+  .app-shell .sidebar .ux-nav-group summary{display:flex!important}
+  .app-shell .sidebar-user .grow{display:block!important}
+  .app-shell .sidebar .nav-link{justify-content:flex-start;min-height:44px;width:auto!important}
+  .app-shell .sidebar .nav-count{position:static}
+  .topbar{padding:0 12px!important}
+  .search-trigger{width:auto;max-width:none}
+  .page-content{padding:16px!important}
+}
+@media(max-width:767px){
+  .search-trigger span,.search-trigger kbd{display:none}
+  .search-trigger{width:44px;height:44px;justify-content:center;padding:0}
+  .topbar .icon-button{width:44px;height:44px}
+  .v3-demo-chip{height:36px;padding:0 8px}
+  .v3-demo-chip>.icon:first-child{display:none}
+  .page-content{padding:16px 16px 96px!important}
+  .v3-mobile-nav-item.active{color:var(--v3-primary)!important;background:var(--v3-primary-soft)!important}
+}
+
+/* ===== Tổng quan ===== */
+.v3-dash{display:grid;gap:16px}
+.v3-dash>*+*{margin-top:0!important}
+.v3-dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 16px;flex-wrap:wrap}
+.v3-dash-head h1{margin:0}
+.v3-dash-sub{margin:4px 0 0;color:var(--v3-muted);display:flex;gap:6px;flex-wrap:wrap}
+.v3-dash-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v3-seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--v3-line);border-radius:8px;background:#fff}
+.v3-seg-item{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:6px;color:var(--v3-muted);font-weight:500;text-decoration:none;white-space:nowrap}
+.v3-seg-item:hover{color:var(--v3-text);background:#F9FAFB}
+.v3-seg-item.active{background:var(--v3-primary-soft);color:var(--v3-primary);font-weight:600}
+/* Dải chỉ số một khối, chia ô bằng đường mảnh. */
+.v3-strip{display:grid;gap:1px;background:var(--v3-line);border:1px solid var(--v3-line);border-radius:10px;overflow:hidden}
+.v3-strip-4{grid-template-columns:1.6fr 1fr 1fr 1fr}
+.v3-strip-3{grid-template-columns:1.6fr 1fr 1fr}
+.v3-strip-2{grid-template-columns:1.6fr 1fr}
+.v3-dash[data-scope="nhom"] .v3-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v3-stat{background:#fff;display:flex;flex-direction:column;min-width:0;position:relative}
+.v3-stat-link{display:flex;flex-direction:column;gap:2px;flex:1;padding:16px 20px;background:none;border:0;border-bottom:2px solid transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+div.v3-stat-link{cursor:default}
+button.v3-stat-link:hover{background:#F9FAFB}
+.v3-stat-label{font-size:13px;line-height:18px;color:var(--v3-muted);font-weight:500}
+.v3-stat-value{font-size:26px;line-height:32px;font-weight:600;color:var(--v3-text);font-variant-numeric:tabular-nums;letter-spacing:0}
+.v3-stat small{font-size:13px;line-height:18px;color:var(--v3-muted)}
+.v3-stat-shift,.v3-stat-pending{background:#F8FAFF}
+.v3-stat-shift .v3-stat-link,.v3-stat-pending .v3-stat-link{border-bottom-color:var(--v3-primary)}
+.v3-stat-action{padding:0 20px 16px}
+.v3-stat-action .btn{min-width:120px}
+.v3-dash-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}
+.v3-col-main,.v3-col-side{display:grid;gap:16px;min-width:0}
+.v3-card .card-header{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:14px 20px!important;border-bottom:1px solid var(--v3-line)}
+.v3-card .card-header h2{margin:0}
+.v3-card .card-body{padding:4px 20px 16px!important}
+.v3-card-meta{font-size:13px;line-height:18px;color:var(--v3-muted)}
+.v3-card-action,.v3-card-links a{color:var(--v3-primary);font-weight:500;text-decoration:none}
+.v3-card-action:hover,.v3-card-links a:hover{text-decoration:underline}
+.v3-card-links{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0 0;padding-top:12px;border-top:1px solid var(--v3-line)}
+.v3-focus-list,.v3-agenda,.v3-notice-list{list-style:none;margin:0;padding:0}
+.v3-focus-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--v3-line)}
+.v3-focus-row:last-child{border-bottom:0}
+.v3-focus-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.v3-focus-main .upg-object-link{text-align:left;color:var(--v3-text)!important;font-weight:600;padding:0;background:none;border:0;cursor:pointer;font:600 14px/21px Inter,system-ui,sans-serif}
+.v3-focus-main .upg-object-link:hover{color:var(--v3-primary)!important;text-decoration:underline}
+.v3-focus-main small{font-size:13px;line-height:18px;color:var(--v3-muted)}
+.v3-agenda li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--v3-line)}
+.v3-agenda li:last-child{border-bottom:0}
+.v3-agenda-time{flex:0 0 96px;color:var(--v3-muted);font-size:13px;line-height:21px;font-variant-numeric:tabular-nums}
+.v3-notice-list li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--v3-line)}
+.v3-notice-list li:last-child{border-bottom:0}
+.v3-notice-list a{color:var(--v3-text);font-weight:600;text-decoration:none}.v3-notice-list a:hover{color:var(--v3-primary);text-decoration:underline}
+.v3-empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 0}
+.v3-table td{padding-top:10px;padding-bottom:10px}
+.v3-table .secondary{font-size:13px;color:var(--v3-muted)}
+.v3-impact{border:1px solid var(--v3-line);border-radius:10px;padding:12px 16px;margin:0 0 12px;background:#F9FAFB}
+.v3-impact h3{margin:0 0 4px}.v3-impact p,.v3-impact ul{margin:4px 0}
+
+/* ===== Lịch Ngày / Tuần / Tháng / Danh sách ===== */
+.v3-cal-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:12px 0 4px}
+.v3-cal-nav{display:flex;gap:8px;flex-wrap:wrap}
+.v3-calendar .upg-cal-legend{margin:0}
+.v3-week{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.v3-week-btn{width:100%;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;text-align:left;border:1px solid var(--v3-line);border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.v3-week-btn:hover{border-color:#B2CCFF}
+.v3-week-day.today .v3-week-btn{border-color:var(--v3-primary);box-shadow:inset 0 0 0 1px var(--v3-primary)}
+.v3-week-day.weekend .v3-week-btn{background:#F9FAFB}
+.v3-week-head{display:flex;align-items:baseline;gap:6px;width:100%;font-variant-numeric:tabular-nums}
+.v3-week-head em{font-style:normal;font-size:12px;line-height:16px;font-weight:600;color:var(--v3-primary);margin-left:auto}
+.v3-week-btn small{font-size:13px;line-height:18px;color:#344054;overflow-wrap:anywhere}
+.v3-week-btn small.upg-cal-leave.pending{color:var(--v3-soon)}.v3-week-btn small.upg-cal-leave.approved{color:var(--v3-ok)}
+.v3-cal-day li{padding:10px 0}
+.v3-cal-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.v3-cal-list-btn{width:100%;min-height:44px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;text-align:left;border:1px solid var(--v3-line);border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.v3-cal-list-btn span{color:#344054;font-size:13px;line-height:18px}
+.v3-cal-list li.today .v3-cal-list-btn{border-color:var(--v3-primary)}
+.upg-cal-day.today{border-color:var(--v3-primary)!important;box-shadow:inset 0 0 0 1px var(--v3-primary)}
+@media(max-width:900px){.v3-week{grid-template-columns:1fr}.v3-week-btn{min-height:0;flex-direction:row;flex-wrap:wrap;column-gap:12px}.v3-week-head{width:auto;min-width:120px}}
+
+/* Thẻ công việc: người phụ trách khi không phải tôi. */
+.ops-owner{font-size:13px}
+
+/* ===== Màn hẹp ===== */
+@media(max-width:1023px){
+  .v3-dash-grid{grid-template-columns:1fr}
+  .v3-strip-4,.v3-strip-3,.v3-strip-2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v3-strip-2{grid-template-columns:1fr}
+  .v3-strip .v3-stat-shift{grid-column:1/-1}
+  .v3-dash[data-scope="nhom"] .v3-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+  .v3-dash-head{align-items:stretch;flex-direction:column}
+  .v3-dash-actions{width:100%}
+  .v3-seg{width:100%}.v3-seg-item{flex:1;min-height:44px}
+  .v3-dash-actions .upg-create,.v3-dash-actions>.btn{flex:1}
+  .v3-stat-link{padding:10px 12px}
+  .v3-stat-value{font-size:20px;line-height:28px}
+  .v3-strip:not(.v3-strip-2) .v3-stat:not(.v3-stat-shift) .v3-stat-value{font-size:18px;line-height:24px}
+  .v3-stat:not(.v3-stat-shift) small{display:none}
+  .v3-dash[data-scope="nhom"] .v3-stat small{display:block}
+  .v3-stat-shift .v3-stat-value{font-size:24px;line-height:32px}
+  .v3-stat-action{padding:0 12px 12px}.v3-stat-action .btn{width:100%;min-height:44px}
+  .v3-card .card-header,.v3-card .card-body{padding-left:16px!important;padding-right:16px!important}
+  .v3-focus-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .v3-agenda-time{flex-basis:80px}
+  .v3-cal-nav .btn{min-height:44px}
+}
+@media(max-width:339px){
+  .v3-strip,.v3-strip-4,.v3-strip-3,.v3-dash[data-scope="nhom"] .v3-strip{grid-template-columns:1fr!important}
+}
+@media(prefers-reduced-motion:reduce){.app-shell .sidebar{transition:none!important}}
+
+/* Tinh chỉnh sau khi xem trên Edge thật. */
+.app-shell .nav-link.active{box-shadow:none!important;border-left-color:transparent!important}
+.v3-stat-shift .v3-stat-link,.v3-stat-pending .v3-stat-link{border-bottom-color:transparent}
+.v3-stat-shift,.v3-stat-pending{box-shadow:inset 0 -2px 0 var(--v3-primary)}
+.v3-stat-action{padding-top:4px}
+.v3-table th,.v3-table td{padding-left:8px!important;padding-right:8px!important}
+.v3-table,.table-wrap .v3-table{min-width:0!important;width:100%;table-layout:auto}
+.v3-table td:last-child{white-space:nowrap;width:1%}
+.v3-table td:first-child{min-width:140px}
+@media(max-width:439px){.mobile-title{display:none!important}.top-actions{gap:4px}}
+
+@media(max-width:767px){.v3-more{display:none}.v3-dash[data-scope="nhom"] .v3-stat small{display:block}.v3-dash-sub{font-size:13px}}
+@media(max-width:767px){
+  .v3-table tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:10px 12px!important}
+  .v3-table td{display:block!important;width:auto!important;padding:0!important;border:0!important;font-size:13px;line-height:18px;color:var(--v3-muted)}
+  .v3-table td:first-child{grid-column:1;grid-row:1;font-size:14px;color:var(--v3-text)}
+  .v3-table td:last-child{grid-column:2;grid-row:1/span 3}
+  .v3-table td[data-label="Loại"],.v3-table td[data-label="Thời gian áp dụng"]{grid-column:1}
+  .v3-table td[data-label]::before,.v3-table td[data-label="Trạng thái"],.v3-table td:first-child .secondary{display:none!important}
+  .v3-table td:last-child .btn{min-height:44px}
+}
+  </style>
   </head>
 <body>
   <button type="button" class="skip-link" data-action="app-skip">Bỏ qua điều hướng</button>
@@ -541,7 +823,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   function task(C,key){return C.state.tasks.find(t=>t.id===key);}
   function taskName(C,key){return task(C,key)?.title||'Hoạt động khác';}
   const projectName=(C,key)=>C.state.projects.find(p=>p.id===key)?.name||'Công việc chung';
-  function taskCards(C,list){return list.map(t=>`<button class="task-card" data-action="ops-task-detail" data-id="${h(C,t.id)}"><div class="task-card-top">${badge(C,t.status)}${C.badge(t.priority==='high'?'Ưu tiên cao':'Bình thường',t.priority==='high'?'warning':'neutral')}</div><h3>${h(C,t.title)}</h3><p class="small muted">${h(C,projectName(C,t.project))}</p><div class="task-tags">${t.tags.map(x=>`<span>${h(C,x)}</span>`).join('')}</div><div class="task-card-footer"><span class="avatar small-avatar">MA</span><span class="small ${t.due<C.today&&!['accepted','cancelled'].includes(t.status)?'danger-text':'muted'}">${fdate(C,t.due)}</span></div></button>`).join('');}
+  function taskCards(C,list){return list.map(t=>`<button class="task-card" data-action="ops-task-detail" data-id="${h(C,t.id)}"><div class="task-card-top">${badge(C,t.status)}${C.badge(t.priority==='high'?'Ưu tiên cao':'Bình thường',t.priority==='high'?'warning':'neutral')}</div><h3>${h(C,t.title)}</h3><p class="small muted">${h(C,projectName(C,t.project))}</p><div class="task-tags">${t.tags.map(x=>`<span>${h(C,x)}</span>`).join('')}</div><div class="task-card-footer">${t.ownerId!==C.user().id?`<span class="small muted ops-owner">Phụ trách: ${h(C,t.owner)}</span>`:'<span class="avatar small-avatar">MA</span>'}<span class="small ${t.due<C.today&&!['accepted','cancelled'].includes(t.status)?'danger-text':'muted'}">${fdate(C,t.due)}</span></div></button>`).join('');}
 
   const personal = C => user(C).role === 'employee';
   const canCreateTask = C => personal(C) || manager(C);
@@ -586,12 +868,12 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
         disclosure('Cách tính số dư và ngày nghỉ',`<p>Quyền nghỉ mẫu ${q.opening} − đã dùng ${q.used} − giữ chỗ ${q.reserved} = có thể đăng ký ${q.available} ngày.</p><p>Lịch mẫu làm việc Thứ Hai–Thứ Sáu, không trừ ngày ngoài lịch làm việc. Nghỉ đã duyệt chỉ hoàn phép sau quyết định hủy hợp lệ.</p><p class="muted">Chính sách minh họa, chưa áp dụng cho dữ liệu nhân viên thật.</p>`);
     },
     tasks(C){
-      const ui=C.state.opsUI,all=C.state.tasks,list=all.filter(t=>(ui.taskFilter==='all'||t.status===ui.taskFilter)&&(!ui.taskSearch||t.title.toLowerCase().includes(ui.taskSearch.toLowerCase()))),focus=taskFocus(C,list),filtered=ui.taskFilter!=='all'||Boolean(ui.taskSearch),open=all.filter(t=>!['accepted','cancelled'].includes(t.status)).length;
+      const ui=C.state.opsUI,mineOf=t=>t.ownerId===user(C).id||t.reviewerId===user(C).id,anyOther=C.state.tasks.some(t=>!mineOf(t)),scope=ui.taskScope==='all'&&anyOther?'all':'mine',today=(C.state.upg&&C.state.upg.clock)||C.today,isOver=t=>t.due<today&&!['accepted','cancelled'].includes(t.status),all=C.state.tasks.filter(t=>scope==='all'||mineOf(t)),list=all.filter(t=>(ui.taskFilter==='all'||(ui.taskFilter==='overdue'?isOver(t):t.status===ui.taskFilter))&&(!ui.taskSearch||t.title.toLowerCase().includes(ui.taskSearch.toLowerCase()))),focus=taskFocus(C,list),filtered=ui.taskFilter!=='all'||Boolean(ui.taskSearch),open=all.filter(t=>!['accepted','cancelled'].includes(t.status)).length;
       const focusMessage=focus?.status==='returned'?focus.returnReason:focus?.status==='submitted'?`Bạn là người nghiệm thu được giao. Xem sản phẩm của ${focus.owner} trước khi quyết định.`:focus?'Kiểm tra đầu ra và hạn hoàn thành. Khi đã sẵn sàng, nộp sản phẩm để nghiệm thu độc lập.':'Các công việc được theo dõi theo đầu ra và người nghiệm thu.';
       const primary=focus?b(C,focus.status==='submitted'?'Xem bản chờ nghiệm thu':focus.status==='returned'?'Sửa công việc theo yêu cầu':'Tiếp tục công việc','ops-task-detail',{id:focus.id}):'';
       return head(C,'CÔNG VIỆC',personal(C)?'Công việc của tôi':'Công việc & nghiệm thu','Biết việc cần làm, người chịu trách nhiệm và bước tiếp theo',canCreateTask(C)?b(C,'Tạo công việc','ops-task-new',{},focus||filtered?'secondary':'primary'):'')+
         (focus?nextAction(C,focus.title,focusMessage,primary,focus.status==='returned'?'warning':'info',focus.status==='submitted'?'Đến lượt bạn nghiệm thu':'Việc cần chú ý'):'')+
-        `<div class="stats-grid ops-summary">${stat('Đang mở',open,'Chưa nghiệm thu hoặc hủy')}${stat('Chờ nghiệm thu',all.filter(t=>t.status==='submitted').length,'Người được giao kiểm tra đầu ra','#b7791f')}${stat('Đã nghiệm thu',all.filter(t=>t.status==='accepted').length,'Có thể dùng làm minh chứng','#0b8b74')}</div><div class="card ops-toolbar"><form data-form="ops-task-filter" class="toolbar-form"><input class="input" name="query" aria-label="Tìm công việc" placeholder="Tìm tên công việc…" value="${h(C,ui.taskSearch)}"><select class="select" name="status" aria-label="Lọc trạng thái"><option value="all">Tất cả trạng thái</option>${['todo','in_progress','submitted','returned','accepted'].map(status=>`<option value="${status}"${ui.taskFilter===status?' selected':''}>${labels[status]}</option>`).join('')}</select><button class="btn btn-secondary" type="submit">Lọc</button>${filtered?b(C,'Xóa bộ lọc','ops-task-reset-filter',{},'ghost'):''}</form><div class="segmented" aria-label="Cách hiển thị công việc"><button class="${ui.taskMode==='board'?'active':''}" data-action="ops-task-mode" data-mode="board" aria-pressed="${ui.taskMode==='board'}">Bảng</button><button class="${ui.taskMode==='list'?'active':''}" data-action="ops-task-mode" data-mode="list" aria-pressed="${ui.taskMode==='list'}">Danh sách</button></div></div><p class="muted ops-results-count" role="status">${list.length} công việc${filtered?' phù hợp bộ lọc':''}</p>`+
+        `<div class="stats-grid ops-summary">${stat('Đang mở',open,'Chưa nghiệm thu hoặc hủy')}${stat('Chờ nghiệm thu',all.filter(t=>t.status==='submitted').length,'Người được giao kiểm tra đầu ra','#b7791f')}${stat('Đã nghiệm thu',all.filter(t=>t.status==='accepted').length,'Có thể dùng làm minh chứng','#0b8b74')}</div><div class="card ops-toolbar"><form data-form="ops-task-filter" class="toolbar-form"><input class="input" name="query" aria-label="Tìm công việc" placeholder="Tìm tên công việc…" value="${h(C,ui.taskSearch)}"><select class="select" name="status" aria-label="Lọc trạng thái"><option value="all">Tất cả trạng thái</option>${['todo','in_progress','submitted','returned','accepted'].map(status=>`<option value="${status}"${ui.taskFilter===status?' selected':''}>${labels[status]}</option>`).join('')}<option value="overdue"${ui.taskFilter==='overdue'?' selected':''}>Quá hạn</option></select>${anyOther?`<select class="select" name="scope" aria-label="Phạm vi công việc"><option value="mine"${scope==='mine'?' selected':''}>Việc của tôi</option><option value="all"${scope==='all'?' selected':''}>Tất cả việc tôi được xem</option></select>`:''}<button class="btn btn-secondary" type="submit">Lọc</button>${filtered?b(C,'Xóa bộ lọc','ops-task-reset-filter',{},'ghost'):''}</form><div class="segmented" aria-label="Cách hiển thị công việc"><button class="${ui.taskMode==='board'?'active':''}" data-action="ops-task-mode" data-mode="board" aria-pressed="${ui.taskMode==='board'}">Bảng</button><button class="${ui.taskMode==='list'?'active':''}" data-action="ops-task-mode" data-mode="list" aria-pressed="${ui.taskMode==='list'}">Danh sách</button></div></div><p class="muted ops-results-count" role="status">${list.length} công việc${filtered?' phù hợp bộ lọc':''}</p>`+
         (!list.length?card(filtered?'Không có kết quả':'Công việc',emptyAction(C,filtered?'Không có công việc phù hợp':'Chưa có công việc',filtered?'Thử từ khóa khác hoặc xóa bộ lọc để xem lại tất cả.':'Tạo công việc với đầu ra và người nghiệm thu để bắt đầu.',filtered?b(C,'Xóa bộ lọc','ops-task-reset-filter'):'')):
         ui.taskMode==='board'?`<div class="kanban ops-kanban">${['todo','in_progress','submitted','accepted'].map(status=>{const col=list.filter(t=>t.status===status||(status==='in_progress'&&t.status==='returned'));return `<section class="kanban-column"><div class="kanban-heading"><strong>${status==='in_progress'?'Đang làm / bổ sung':labels[status]}</strong><span class="count">${col.length}</span></div>${taskCards(C,col)}${!col.length?'<p class="column-empty">Không có công việc ở bước này</p>':''}</section>`;}).join('')}</div>`:card('Danh sách công việc',`<div class="table-wrap"><table class="table"><thead><tr><th>Công việc</th><th>Dự án</th><th>Hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(t=>`<tr><td><strong>${h(C,t.title)}</strong><div class="small muted">${h(C,t.owner)}</div></td><td>${h(C,projectName(C,t.project))}</td><td>${fdate(C,t.due)}</td><td>${badge(C,t.status)}</td><td>${b(C,'Chi tiết','ops-task-detail',{id:t.id},'ghost')}</td></tr>`).join('')}</tbody></table></div>`));
     },
@@ -701,7 +983,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     'ops-correction':(C,fd)=>{if(user(C).role!=='employee')return fail(C,'Chuyển về vai trò Nhân viên để gửi yêu cầu công cá nhân.');const date=val(fd,'date'),time=val(fd,'time'),reason=val(fd,'reason');if(!date||!time||reason.length<8)return fail(C,'Nhập ngày, giờ và lý do ít nhất 8 ký tự.');const rid=id('COR');request(C,'attendance','Bổ sung công · '+date,rid,`Giờ ra đề nghị ${time} · ${reason}`,user(C).id);finish(C,'Đã gửi yêu cầu; sự kiện gốc chưa thay đổi.','Gửi yêu cầu sửa công',rid);},
     'ops-shift':(C,fd)=>{if(user(C).role!=='employee')return fail(C,'Chuyển về vai trò Nhân viên để đăng ký ca cá nhân.');const date=val(fd,'date'),start=val(fd,'start'),end=val(fd,'end'),reason=val(fd,'reason');if(!date||!start||!end||!reason)return fail(C,'Vui lòng điền đủ ngày, giờ và lý do.');if(date<C.today)return fail(C,'Ngày đề nghị phải từ hôm nay trở đi.');if(mins(end)<=mins(start))return fail(C,'Mẫu đổi ca trong ngày yêu cầu giờ kết thúc sau giờ bắt đầu.');const rid=id('SHIFT');request(C,'shift','Đổi ca ngày '+date,rid,`${start}–${end} · ${reason}`,user(C).id);const r=C.state.requests.find(x=>x.relatedId===rid);r.shift={date,start,end};finish(C,'Đã gửi đăng ký. Lịch hiện tại giữ nguyên đến khi được duyệt.','Đăng ký đổi ca',rid);},
     'ops-leave':(C,fd,f)=>{const at=(n,m)=>{C.fieldError&&C.fieldError(f,n,m);return fail(C,m);};if(user(C).role!=='employee')return fail(C,'Chuyển vai trò Nhân viên để gửi yêu cầu mẫu của Minh Anh.');const start=val(fd,'start'),end=val(fd,'end'),type=val(fd,'type'),reason=val(fd,'reason'),days=workingDays(start,end);if(start&&start<C.today)return at('start','Ngày bắt đầu phải từ hôm nay trở đi.');if(start&&end&&start>end)return at('end','Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.');if(!start||!end||(type!=='annual'&&!reason)||start>end||start<C.today)return fail(C,'Kiểm tra khoảng ngày và ghi chú. Ngày bắt đầu phải từ hôm nay trở đi.');if(!days)return at('start','Khoảng này không có ngày làm việc trong lịch mẫu.');if(C.state.leaves.some(l=>['pending','approved'].includes(l.status)&&start<=l.end&&end>=l.start))return at('start','Khoảng nghỉ chồng lấn yêu cầu đang chờ hoặc đã được duyệt.');if(type==='annual'&&days>balance(C).available)return at('end','Số ngày yêu cầu vượt số phép khả dụng sau giữ chỗ.');const l={id:id('LV'),type,start,end,days,reason,status:'pending',ownerId:'E001',policy:'PL-DEMO-V1',consumed:false};C.state.leaves.unshift(l);request(C,'leave',(type==='annual'?'Phép năm':'Nghỉ không lương')+' · '+fdate(C,start),l.id,days+' ngày làm việc · PL-DEMO-V1');finish(C,'Đã gửi yêu cầu'+(type==='annual'?' và giữ chỗ '+days+' ngày phép.':'.'),'Gửi yêu cầu nghỉ',l.id);},
-    'ops-task-filter':(C,fd)=>{C.state.opsUI.taskSearch=val(fd,'query');C.state.opsUI.taskFilter=val(fd,'status');C.save();C.render();},
+    'ops-task-filter':(C,fd)=>{C.state.opsUI.taskSearch=val(fd,'query');C.state.opsUI.taskFilter=val(fd,'status');if(fd.get('scope'))C.state.opsUI.taskScope=val(fd,'scope');C.save();C.render();},
     'ops-task-new':(C,fd)=>{if(!C.requireRole('employee','manager','hr','executive'))return;const title=val(fd,'title'),description=val(fd,'description'),output=val(fd,'output'),due=val(fd,'due'),project=val(fd,'project');if(!title||!description||!output||!due||due<C.today)return fail(C,'Điền đủ tên, mô tả, đầu ra và hạn từ hôm nay trở đi.');if(!C.state.projects.some(p=>p.id===project))return fail(C,'Dự án không thuộc phạm vi được phép.');const t={id:id('TK'),title,description,output,due,project,ownerId:'E001',owner:'Nguyễn Minh Anh',reviewerId:'E002',reviewer:'Trần Anh Thư',status:'todo',priority:val(fd,'priority'),tags:['Mới'],evidence:'',version:1,history:[{text:'Đã tạo và giao công việc',date:'03/12, 10:00'}]};C.state.tasks.unshift(t);finish(C,'Đã tạo công việc với người nghiệm thu độc lập.','Tạo công việc',t.id);},
     'ops-task-submit':(C,fd)=>{const t=task(C,val(fd,'id')),evidence=val(fd,'evidence');if(!t||!owner(C,t))return fail(C,'Không có quyền nộp công việc.');if(!['in_progress','returned'].includes(t.status))return fail(C,'Trạng thái công việc đã thay đổi; không tạo bản nộp trùng.');if(evidence.length<10)return fail(C,'Mô tả minh chứng cần ít nhất 10 ký tự.');if(t.status==='returned')t.version++;t.evidence=evidence;t.returnReason='';t.status='submitted';t.history.push({text:'Nộp nghiệm thu bản v'+t.version,date:'03/12, 10:00'});request(C,'task','Nghiệm thu · '+t.title,t.id,'Bản nộp v'+t.version);finish(C,'Đã nộp bản '+t.version+' để nghiệm thu.','Nộp sản phẩm',t.id);},
     'ops-task-return':(C,fd)=>{const rid=val(fd,'id'),reason=val(fd,'reason'),r=C.state.requests.find(x=>x.type==='task'&&x.relatedId===rid&&x.status==='pending');if(reason.length<5)return fail(C,'Nhập lý do cần bổ sung ít nhất 5 ký tự.');if(!r)return fail(C,'Bản nộp đã được xử lý.');if(approve(C,r,'rejected',reason))finish(C,'Đã trả lại công việc với lý do.','Trả lại sản phẩm',rid);},
@@ -2444,12 +2726,12 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
       const mine = r.requesterId === uid, act = actionable.has(r.id);
       let why = '';
       if (act) { const mgr = managerOf(r.requesterId), d = ['leave', 'leave_cancel', 'timesheet', 'shift', 'attendance'].includes(r.type) && mgr !== uid ? viaDelegation(uid, mgr, 'leave') : r.type === 'profile' && !has('hr_admin') ? delegationsTo(uid, 'profile')[0] : null; why = d ? `Ủy quyền từ ${nameOf(d.fromId)} (${d.id})` : 'Người duyệt'; }
-      items.push({ key: 'rq:' + r.id, code: r.id, alias: r.legacyId || '', kind: 'request', type: r.type, typeLabel: REQ_TYPES[r.type] || 'Yêu cầu', title: r.title, who: r.requester || nameOf(r.requesterId), whoId: r.requesterId, date: r.created, status: LEGACY_STATUS[r.status] || r.status, mine, actionable: act, done: !!r.decidedBy && r.decidedBy === uid, why, open: { action: 'upg-inbox-open', id: r.id } });
+      items.push({ key: 'rq:' + r.id, obj: 'rq:' + r.id, code: r.id, alias: r.legacyId || '', kind: 'request', type: r.type, typeLabel: REQ_TYPES[r.type] || 'Yêu cầu', title: r.title, who: r.requester || nameOf(r.requesterId), whoId: r.requesterId, date: r.created, status: LEGACY_STATUS[r.status] || r.status, mine, actionable: act, done: !!r.decidedBy && r.decidedBy === uid, why, open: { action: 'upg-inbox-open', id: r.id } });
     }
     for (const p of idps()) for (const v of p.versions) {
       const role = idpRole(p, v);
       const title = `IDP · ${nameOf(p.ownerId)} · ${p.name}${v.no > 1 ? ' (v' + v.no + ')' : ''}`;
-      const base = { kind: 'idp', type: 'idp', typeLabel: 'IDP', title, who: nameOf(p.ownerId), whoId: p.ownerId, date: v.submittedAt || p.history[p.history.length - 1]?.at, open: { action: 'upg-go-path', path: 'phat-trien/idp/' + p.id + '?v=' + v.no }, code: p.id + ' v' + v.no };
+      const base = { obj: 'idp:' + p.id, kind: 'idp', type: 'idp', typeLabel: 'IDP', title, who: nameOf(p.ownerId), whoId: p.ownerId, date: v.submittedAt || p.history[p.history.length - 1]?.at, open: { action: 'upg-go-path', path: 'phat-trien/idp/' + p.id + '?v=' + v.no }, code: p.id + ' v' + v.no };
       if (p.ownerId === uid && p.everSubmitted && v.submittedAt) items.push({ ...base, key: 'idp-mine:' + p.id + v.no, status: v.status, mine: true });
       if (v.status === 'pending' && (role.role === 'manager' || role.role === 'delegate') && canDecideIdp(p, v).ok) items.push({ ...base, key: 'idp:' + p.id + v.no, status: 'pending', actionable: true, why: role.delegation ? `Thực hiện thay ${nameOf(role.delegation.fromId)} theo ủy quyền ${role.delegation.id}` : 'Quản lý trực tiếp', due: v.submittedAt ? addDays(v.submittedAt, 15) : null });
       if (role.role === 'manager' && isOverdue(p) && v === effectiveVersion(p)) items.push({ ...base, key: 'idp-over:' + p.id, title: 'Kế hoạch quá kỳ · ' + nameOf(p.ownerId), status: 'overdue_period', actionable: true, why: 'Quản lý trực tiếp', due: p.periodEnd });
@@ -2458,7 +2740,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     for (const c of cmts()) {
       const acc = cmtAccess(c); if (!acc) continue;
       const party = partyOf(c, uid), title = acc === 'minimal' && c.level !== 'normal' ? 'Cam kết ' + c.id : c.level === 'salary' && party !== 'beneficiary' && !has('cb') ? 'Có cập nhật cam kết thuộc nhóm Lương & đãi ngộ' : c.title;
-      const base = { kind: 'commitment', type: 'commitment', typeLabel: 'Cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: c.createdAt, code: c.id, due: c.currentDue, open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } };
+      const base = { obj: 'ck:' + c.id, kind: 'commitment', type: 'commitment', typeLabel: 'Cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: c.createdAt, code: c.id, due: c.currentDue, open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } };
       const push = (why, status, extra = {}) => items.push({ ...base, key: 'ck:' + c.id + ':' + why, status, actionable: true, why, ...extra });
       if (c.status === 'awaiting' && party && !c.confirmations[party]) push(party === 'beneficiary' ? 'Người hưởng · cần xác nhận' : 'Chủ trách nhiệm · cần xác nhận', 'awaiting');
       if (c.amend && party && !c.amend.confirm[party]) push('Xác nhận bản sửa v' + c.amend.no, 'awaiting');
@@ -2475,15 +2757,26 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
       if (t.assigneeId !== uid || t.status !== 'open') continue;
       const c = getCmt(t.cmtId); if (!c || !cmtAccess(c)) continue;
       const title = c.level === 'salary' && !has('cb') && c.beneficiaryId !== uid ? 'Có cập nhật cam kết thuộc nhóm Lương & đãi ngộ' : `${t.title} · ${t.kind === 'handover' && c.pendingOwnerId === uid ? c.id : c.title}`;
-      items.push({ key: 'wi:' + t.id, code: t.id, kind: 'task', type: 'commitment', typeLabel: t.kind === 'handover' ? 'Bàn giao cam kết' : 'Nhắc cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: t.createdAt, due: t.due, status: t.kind === 'handover' ? 'needs_assignment' : t.kind === 'overdue' ? 'overdue' : 'due_soon', actionable: true, why: t.kind === 'overdue' ? 'Người dự phòng' : t.kind === 'handover' ? 'Người nhận bàn giao' : 'Chủ trách nhiệm', open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } });
+      items.push({ key: 'wi:' + t.id, obj: 'ck:' + c.id, code: t.id, kind: 'task', type: 'commitment', typeLabel: t.kind === 'handover' ? 'Bàn giao cam kết' : 'Nhắc cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: t.createdAt, due: t.due, status: t.kind === 'handover' ? 'needs_assignment' : t.kind === 'overdue' ? 'overdue' : 'due_soon', actionable: true, why: t.kind === 'overdue' ? 'Người dự phòng' : t.kind === 'handover' ? 'Người nhận bàn giao' : 'Chủ trách nhiệm', open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } });
     }
     return items;
   }
-  const inboxTab = (tab, items = inboxItems()) => { const seen = new Set(); return items.filter(i => tab === 'mine' ? i.mine : tab === 'pending' ? i.actionable : i.done).filter(i => { const k = tab + (i.kind === 'commitment' || i.kind === 'task' ? i.key : i.key); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  // Mỗi đối tượng (đơn, kế hoạch, cam kết — kể cả việc nhắc hạn của cam kết) là một dòng; giữ hạn sớm nhất (v3 · cùng quy tắc đếm cho menu, Tổng quan, Hộp yêu cầu).
+  const inboxTab = (tab, items = inboxItems()) => {
+    const by = new Map();
+    for (const i of items.filter(i => tab === 'mine' ? i.mine : tab === 'pending' ? i.actionable : i.done)) {
+      const k = i.obj || i.key, cur = by.get(k);
+      if (!cur) { by.set(k, { ...i, whys: i.why ? [i.why] : [] }); continue; }
+      if (i.why && !cur.whys.includes(i.why)) cur.whys.push(i.why);
+      if (i.due && (!cur.due || i.due < cur.due)) cur.due = i.due;
+      if (cur.kind === 'task' && i.kind === 'commitment') Object.assign(cur, { kind: i.kind, title: i.title, typeLabel: i.typeLabel, status: i.status, code: i.code, date: i.date });
+    }
+    return [...by.values()].map(({ whys, ...i }) => ({ ...i, why: whys.join(' · ') }));
+  };
   const pendingCount = () => inboxTab('pending').length;
 
   // Nhãn hạn: quá hạn / đến hạn / còn lại — luôn có chữ, không chỉ màu.
-  const dueBadge = due => { if (!due) return ''; const d = diffDays(clock(), due); return `<span class="upg-due ${d < 0 ? 'is-over' : d === 0 ? 'is-today' : ''}">${d < 0 ? 'Quá hạn ' + -d + ' ngày' : d === 0 ? 'Đến hạn hôm nay' : 'Còn ' + d + ' ngày'} · ${fmt(due)}</span>`; };
+  const dueBadge = due => { if (!due) return ''; const d = diffDays(clock(), due); return `<span class="upg-due ${d < 0 ? 'is-over' : d === 0 ? 'is-today' : d <= 3 ? 'is-soon' : ''}">${d < 0 ? 'Quá hạn ' + -d + ' ngày' : d === 0 ? 'Đến hạn hôm nay' : 'Còn ' + d + ' ngày'} · ${fmt(due)}</span>`; };
   const linkBtn = (label, action, data) => `<button type="button" class="text-link upg-strong upg-object-link" data-action="${action}" ${Object.entries(data).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>${h(label)}</button>`;
   function nextGroups(items) {
     const groups = [['pending', 'Chờ bạn xử lý'], ['own', 'Việc của bạn']].map(([k, label]) => [label, items.filter(n => n.group === k)]).filter(([, rows]) => rows.length);
@@ -2525,54 +2818,129 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   // Nhóm "Tạo yêu cầu" ở thẻ Tôi gửi: chỉ biểu mẫu vai trò hiện tại được dùng.
   function createMenu() {
     const isEmp = me().role === 'employee', own = C.state.profile?.id === me().id;
-    const items = [isEmp && C.canView('leave') ? ['Xin nghỉ', 'ops-leave-new'] : null, isEmp && C.canView('shifts') ? ['Đổi ca', 'ops-shift-request'] : null, isEmp && C.canView('attendance') ? ['Điều chỉnh chấm công', 'ops-correction'] : null, own ? ['Cập nhật hồ sơ', 'core-profile-edit'] : null].filter(Boolean);
+    const items = [isEmp && C.canView('leave') ? ['Đơn nghỉ phép', 'ops-leave-new'] : null, isEmp && C.canView('shifts') ? ['Đổi ca', 'ops-shift-request'] : null, isEmp && C.canView('attendance') ? ['Điều chỉnh chấm công', 'ops-correction'] : null, own ? ['Cập nhật hồ sơ', 'core-profile-edit'] : null].filter(Boolean);
     if (!items.length) return '';
     return `<details class="upg-more upg-create"><summary class="btn btn-secondary" aria-haspopup="true">${C.icon('plus', 16)}<span>Tạo yêu cầu</span></summary><div class="upg-more-menu" role="group" aria-label="Tạo yêu cầu">${items.map(([l, a]) => btn(l, a, {}, 'ghost')).join('')}</div></details>`;
+  }
+  /* ================================================================ Tổng quan v3 (docs/ux-v3-audit.md mục 4) ================================================================ */
+  const WEEKDAY = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const longDate = d => WEEKDAY[new Date(d + 'T00:00:00Z').getUTCDay()] + ', ' + fmt(d);
+  // ops.js tính chấm công theo ngày cố định của bộ mẫu; Tổng quan không tự đổi ngày gốc (XĐ-02).
+  const OPS_DAY = '2026-12-03';
+  const canTeam = () => has('line_manager') && reportsOf(me().id).length > 0;
+  const dashParam = () => new URLSearchParams(String(location.hash || '').split('?')[1] || '').get('tab');
+  const TASK_LABEL = { todo: 'Cần làm', in_progress: 'Đang làm', returned: 'Cần bổ sung', submitted: 'Chờ nghiệm thu', accepted: 'Đã nghiệm thu' };
+  const taskOpen = t => !['accepted', 'cancelled'].includes(t.status);
+  // Ca hôm nay: chỉ dùng dữ liệu thật của bộ mẫu; thiếu dữ liệu hiện "—" kèm lý do, không tạo nút chấm công giả.
+  function shiftToday() {
+    const day = clock();
+    if (me().role !== 'employee' || !C.canView('attendance')) return { value: '—', sub: 'Bộ dữ liệu mẫu chưa có lịch ca và chấm công cho tài khoản này; chấm công mẫu chỉ có ở vai trò Nhân viên.' };
+    const sh = list(C.state.shifts).find(s => s.date === day) || (!isWeekend(day) ? { start: '08:30', end: '17:30', name: 'Hành chính' } : null);
+    if (!sh) return { value: 'Ngày nghỉ', sub: 'Không có ca theo lịch mẫu.' };
+    const value = `${sh.start}–${sh.end}`, a = C.state.attendance || {};
+    if (day !== OPS_DAY || a.date !== day) return { value, sh, sub: `Ca ${sh.name} · Chấm công mẫu chỉ có cho ngày ${fmt(OPS_DAY)}, đồng hồ mẫu đang là ${fmt(day)}.` };
+    if (a.source === 'EXTERNAL_READONLY') return { value, sh, a, sub: `Ca ${sh.name} · Công do nguồn bên ngoài ghi nhận (chỉ đọc)` };
+    if (a.outTime) return { value, sh, a, sub: `Ca ${sh.name} · Đã ra ca ${a.outTime}` };
+    if (a.inTime) return { value, sh, a, sub: `Ca ${sh.name} · Đã vào ca lúc ${a.inTime}`, button: btn('Ra ca', 'ops-checkout', {}, 'primary') };
+    return { value, sh, a, sub: `Ca ${sh.name} · Chưa vào ca`, button: btn('Vào ca', 'ops-checkin', {}, 'primary') };
+  }
+  const openAttrs = i => { const pk = peekOf(i); return pk ? `data-action="upg-inbox-peek" data-kind="${pk.kind}" data-id="${h(pk.id)}"${pk.no ? ` data-no="${pk.no}"` : ''}` : `data-action="${i.open.action}" ${i.open.action === 'upg-go-path' ? `data-path="${h(i.open.path)}"` : `data-id="${h(i.open.id)}"`}`; };
+  const objLink = (title, attrs) => `<button type="button" class="text-link upg-strong upg-object-link" ${attrs}>${h(title)}</button>`;
+  // Cần làm trước: việc cần tôi xử lý + việc của tôi + kế hoạch nháp; mỗi đối tượng một dòng; quá hạn → hôm nay → hạn gần → chưa có hạn.
+  function focusItems() {
+    const uid = me().id, out = [], seen = new Set();
+    const push = x => { const t = 't:' + fold(x.title); if (seen.has(x.obj) || seen.has(t)) return; seen.add(x.obj); seen.add(t); out.push(x); };
+    for (const i of inboxTab('pending')) push({ obj: i.obj || i.key, title: i.title, sub: `Cần tôi xử lý · ${i.typeLabel} · ${i.who}`, due: i.due || '', attrs: openAttrs(i), src: 'pending' });
+    for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && taskOpen(t) && t.status !== 'submitted')) push({ obj: 'tk:' + t.id, title: t.title, sub: `Công việc của tôi · ${TASK_LABEL[t.status] || statusLabel(t.status)}`, due: t.due || '', attrs: `data-action="ops-task-detail" data-id="${h(t.id)}"`, src: 'task' });
+    const plan = currentPlanOf(uid), v = plan && (openVersion(plan) || effectiveVersion(plan));
+    if (v && ['draft', 'returned'].includes(v.status)) push({ obj: 'idp:' + plan.id, title: v.status === 'returned' ? 'Sửa kế hoạch phát triển theo góp ý' : 'Hoàn thiện kế hoạch phát triển', sub: `Kế hoạch của tôi · ${plan.name} · ${v.competencies.length} năng lực đã chọn`, due: '', attrs: 'data-action="upg-go-path" data-path="phat-trien/idp"', src: 'own' });
+    const rank = x => { if (!x.due) return 3; const d = diffDays(clock(), x.due); return d < 0 ? 0 : d === 0 ? 1 : 2; };
+    return out.sort((a, b) => rank(a) - rank(b) || String(a.due).localeCompare(String(b.due)));
+  }
+  function agendaToday() {
+    const day = clock(), uid = me().id, rows = [], st = shiftToday();
+    if (st.sh) rows.push([st.sh.start, `Ca ${st.sh.name} · ${st.sh.start}–${st.sh.end}`]);
+    if (st.a?.inTime) rows.push([st.a.inTime, 'Đã vào ca']);
+    if (st.a?.outTime) rows.push([st.a.outTime, 'Đã ra ca']);
+    for (const l of list(C.state.leaves).filter(l => (l.ownerId || 'E001') === uid && ['pending', 'approved'].includes(l.status) && l.start <= day && l.end >= day)) rows.push(['Cả ngày', `Nghỉ phép · ${l.status === 'approved' ? 'đã duyệt' : 'chờ duyệt'}`]);
+    for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && taskOpen(t) && t.due === day)) rows.push(['Trong ngày', 'Hạn công việc: ' + t.title]);
+    for (const c of visibleCmts().filter(c => (c.ownerId === uid || c.beneficiaryId === uid) && OPEN_CMT.includes(c.status) && c.currentDue === day)) rows.push(['Trong ngày', 'Hạn cam kết: ' + (c.level === 'salary' && !has('cb') && c.beneficiaryId !== uid ? c.id : c.title)]);
+    return rows.sort((a, b) => (/^\d/.test(a[0]) ? 0 : 1) - (/^\d/.test(b[0]) ? 0 : 1) || a[0].localeCompare(b[0]));
+  }
+  function internalNotices() {
+    const uid = me().id, out = [];
+    for (const d of list(C.state.handbookDocs).filter(d => d.status === 'published' && d.ackRequired && !list(C.state.handbookAcks).some(a => a.id === d.id && a.version === d.version && a.userId === uid))) out.push(`<li><a href="#/noi-bo/so-tay">${h(d.title)}</a><small>Tài liệu cần xác nhận đã đọc · phiên bản ${h(d.version)}</small></li>`);
+    for (const r of list(C.state.recognitions).filter(r => r.date && r.date >= addDays(clock(), -7) && r.date <= clock()).slice(0, 3)) out.push(`<li><a href="#/noi-bo">${h(r.from)} ghi nhận ${h(r.to)}</a><small>${h(r.value)} · ${fmt(r.date)}</small></li>`);
+    return out;
+  }
+  const v3stat = (label, value, sub, action, data, extra = '', cls = '', more = '') => `<div class="v3-stat ${cls}">${action ? `<button type="button" class="v3-stat-link" data-action="${action}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>` : '<div class="v3-stat-link">'}<span class="v3-stat-label">${h(label)}</span><strong class="v3-stat-value">${h(value)}</strong><small>${h(sub)}${more ? `<span class="v3-more"> · ${h(more)}</span>` : ''}</small>${action ? '</button>' : '</div>'}${extra}</div>`;
+  function myDash() {
+    const uid = me().id, st = shiftToday(), mineOpen = inboxTab('mine').filter(i => ['pending', 'awaiting'].includes(i.status));
+    const all = focusItems(), dueSoon = all.filter(x => x.due && diffDays(clock(), x.due) <= 7), over = dueSoon.filter(x => diffDays(clock(), x.due) < 0).length;
+    const bal = me().role === 'employee' && C.canView('leave') && window.HRMOps?.balance ? window.HRMOps.balance(C) : null;
+    const cells = [v3stat('Ca hôm nay', st.value, st.sub, C.canView('attendance') && st.sh ? 'upg-go-path' : '', { path: 'lich-lam-viec?bang=hom-nay' }, st.button ? `<div class="v3-stat-action">${st.button}</div>` : '', 'v3-stat-shift')];
+    if (bal) cells.push(v3stat('Phép còn lại', bal.available + ' ngày', `Đang giữ chỗ ${bal.reserved} ngày · đã dùng ${bal.used}/${bal.opening}`, 'upg-go-path', { path: 'lich-lam-viec?bang=nghi-phep' }));
+    cells.push(v3stat('Đơn tôi gửi đang chờ', mineOpen.length, mineOpen.length ? 'Chờ người duyệt quyết định' : 'Không có đơn đang chờ', 'upg-go-path', { path: 'hop-yeu-cau?tab=mine' }));
+    cells.push(v3stat('Việc đến hạn', dueSoon.length, `Quá hạn ${over} · trong 7 ngày tới ${dueSoon.length - over}`, 'upg-go-path', { path: 'hop-yeu-cau?tab=pending' }));
+    const nPend = all.filter(x => x.src === 'pending').length, nTask = list(C.state.tasks).filter(t => (t.ownerId === uid || t.reviewerId === uid) && taskOpen(t)).length;
+    const top = all.slice(0, 5);
+    const focus = `<section class="card v3-card v3-focus"><div class="card-header"><h2>Cần làm trước</h2><span class="v3-card-meta">${top.length}/${all.length} việc</span></div><div class="card-body">${top.length ? `<ol class="v3-focus-list">${top.map(x => `<li class="v3-focus-row"><span class="v3-focus-main">${objLink(x.title, x.attrs)}<small>${h(x.sub)}</small></span>${x.due ? dueBadge(x.due) : '<span class="upg-due is-none">Chưa có hạn</span>'}</li>`).join('')}</ol>` : `<div class="v3-empty"><strong>Bạn đã xử lý hết việc hôm nay</strong>${C.canView('shifts') ? '<a href="#/lich-lam-viec">Xem lịch làm việc</a>' : ''}</div>`}<p class="v3-card-links"><a href="#/hop-yeu-cau?tab=pending">Cần tôi xử lý (${nPend})</a><a href="#/cong-viec">Công việc của tôi (${nTask})</a></p></div></section>`;
+    const ag = agendaToday();
+    const agenda = `<section class="card v3-card"><div class="card-header"><h2>Lịch hôm nay</h2>${C.canView('shifts') ? '<a class="v3-card-action" href="#/lich-lam-viec?v=tuan">Xem tuần</a>' : ''}</div><div class="card-body">${ag.length ? `<ul class="v3-agenda">${ag.map(([t, x]) => `<li><span class="v3-agenda-time">${h(t)}</span><span>${h(x)}</span></li>`).join('')}</ul>` : '<p class="muted">Hôm nay chưa có lịch hoặc hạn nào cho tài khoản này.</p>'}</div></section>`;
+    const nt = internalNotices();
+    const notices = `<section class="card v3-card"><div class="card-header"><h2>Thông báo nội bộ</h2><a class="v3-card-action" href="#/noi-bo">Xem Nội bộ</a></div><div class="card-body">${nt.length ? `<ul class="v3-notice-list">${nt.join('')}</ul>` : '<p class="muted">Không có tài liệu cần xác nhận hay ghi nhận mới trong 7 ngày.</p>'}</div></section>`;
+    return `<div class="v3-strip v3-strip-${cells.length}">${cells.join('')}</div><div class="v3-dash-grid"><div class="v3-col-main">${focus}</div><div class="v3-col-side">${agenda}${notices}</div></div>`;
+  }
+  const leavesOf = pid => list(C.state.leaves).filter(l => (l.ownerId || 'E001') === pid && ['pending', 'approved'].includes(l.status));
+  function teamDash(teamIds) {
+    const day = clock(), pend = inboxTab('pending');
+    const offToday = teamIds.filter(p => leavesOf(p).some(l => l.status === 'approved' && l.start <= day && l.end >= day));
+    const withLeaveData = teamIds.filter(p => list(C.state.leaves).some(l => (l.ownerId || 'E001') === p)).length;
+    const teamTasks = list(C.state.tasks).filter(t => teamIds.includes(t.ownerId) && taskOpen(t));
+    const overdue = teamTasks.filter(t => t.due && t.due < day);
+    const byType = pend.reduce((m, i) => (m[i.typeLabel] = (m[i.typeLabel] || 0) + 1, m), {});
+    const cells = [
+      v3stat('Đang làm việc', `${teamIds.length - offToday.length}/${teamIds.length}`, `Tính đến ${fmt(day)}`, 'upg-go-path', { path: 'lich-lam-viec?bang=hom-nay' }, '', '', 'không gồm người nghỉ đã duyệt'),
+      v3stat('Nghỉ hôm nay', offToday.length, `Tính đến ${fmt(day)}`, 'upg-go-path', { path: 'lich-lam-viec?bang=nghi-phep' }, '', '', `dữ liệu nghỉ có cho ${withLeaveData}/${teamIds.length} người`),
+      v3stat('Chờ tôi duyệt', pend.length, 'Mọi thời điểm', 'upg-go-path', { path: 'hop-yeu-cau?tab=pending' }, '', 'v3-stat-pending', Object.entries(byType).map(([k, n]) => `${k} ${n}`).join(' · ') || 'không có việc chờ'),
+      v3stat('Việc quá hạn', overdue.length, `Tính đến ${fmt(day)}`, 'upg-task-overdue', {}, '', '', 'công việc của nhóm')
+    ];
+    const reqRows = pend.slice(0, 8).map(i => { const r = i.kind === 'request' ? list(C.state.requests).find(x => x.id === i.code) : null, l = r && ['leave', 'leave_cancel'].includes(r.type) ? list(C.state.leaves).find(x => x.id === r.relatedId) : null;
+      const when = l ? `${fmt(l.start)}–${fmt(l.end)} · ${l.days} ngày` : i.due ? 'Hạn ' + fmt(i.due) : 'Gửi ' + fmt(i.date);
+      return `<tr><td data-label="Người gửi"><strong>${h(i.who)}</strong><div class="secondary">${h(i.title)}</div></td><td data-label="Loại">${h(i.typeLabel)}</td><td data-label="Thời gian áp dụng" class="upg-nowrap">${h(when)}</td><td data-label="Trạng thái">${pill(i.status)}</td><td><button type="button" class="btn btn-secondary v3-open-req" ${openAttrs(i)}>Xem đơn</button></td></tr>`; }).join('');
+    const reqs = `<section class="card v3-card v3-requests"><div class="card-header"><h2>Đơn chờ duyệt</h2><span class="v3-card-meta">${pend.length} đơn · mọi thời điểm</span></div><div class="card-body">${pend.length ? `<div class="table-wrap"><table class="table upg-table v3-table"><thead><tr><th>Người gửi</th><th>Loại</th><th>Thời gian áp dụng</th><th>Trạng thái</th><th><span class="sr-only">Hành động</span></th></tr></thead><tbody>${reqRows}</tbody></table></div>${pend.length > 8 ? `<p class="v3-card-links"><a href="#/hop-yeu-cau?tab=pending">Xem tất cả ${pend.length} đơn trong Hộp yêu cầu</a></p>` : ''}` : '<div class="v3-empty"><strong>Không có đơn chờ bạn duyệt</strong><a href="#/hop-yeu-cau">Mở Hộp yêu cầu</a></div>'}</div></section>`;
+    const days = []; for (let d = day; days.length < 7; d = addDays(d, 1)) if (!isWeekend(d)) days.push(d);
+    const absent = teamIds.flatMap(p => leavesOf(p).filter(l => l.start <= days[days.length - 1] && l.end >= days[0]).map(l => ({ p, l }))).sort((a, b) => a.l.start.localeCompare(b.l.start));
+    const absence = `<section class="card v3-card"><div class="card-header"><h2>Lịch vắng mặt</h2><span class="v3-card-meta">${fmt(days[0])}–${fmt(days[days.length - 1])} · 7 ngày làm việc</span></div><div class="card-body">${absent.length ? `<ul class="v3-agenda">${absent.map(({ p, l }) => `<li><span class="v3-agenda-time">${fmt(l.start)}–${fmt(l.end)}</span><span>${h(nameOf(p))} · ${l.status === 'approved' ? 'vắng' : 'chờ duyệt'}</span></li>`).join('')}</ul>` : '<p class="muted">Không có lịch vắng trong 7 ngày làm việc tới.</p>'}<p class="small muted">Chỉ hiện tên và trạng thái, không hiện lý do nghỉ. Dữ liệu nghỉ mẫu có cho ${withLeaveData}/${teamIds.length} người.</p></div></section>`;
+    const risk = teamTasks.filter(t => t.due && diffDays(day, t.due) <= 2 && t.status !== 'submitted').sort((a, b) => a.due.localeCompare(b.due));
+    const late = `<section class="card v3-card"><div class="card-header"><h2>Việc sắp trễ</h2><span class="v3-card-meta">Quá hạn hoặc còn ≤ 2 ngày</span></div><div class="card-body">${risk.length ? `<ol class="v3-focus-list">${risk.map(t => `<li class="v3-focus-row"><span class="v3-focus-main">${objLink(t.title, `data-action="ops-task-detail" data-id="${h(t.id)}"`)}<small>Phụ trách: ${h(t.owner || nameOf(t.ownerId))} · ${h(TASK_LABEL[t.status] || statusLabel(t.status))}</small></span>${dueBadge(t.due)}</li>`).join('')}</ol>` : '<p class="muted">Không có việc sắp trễ.</p>'}</div></section>`;
+    return `<div class="v3-strip v3-strip-4">${cells.join('')}</div><div class="v3-dash-grid"><div class="v3-col-main">${reqs}${late}</div><div class="v3-col-side">${absence}</div></div>`;
+  }
+  // Ngăn chi tiết đơn nghỉ: tác động tới lịch nhóm — chỉ tên và trạng thái, không lý do của người khác.
+  function teamImpact(r) {
+    if (!r || !['leave', 'leave_cancel'].includes(r.type)) return '';
+    const l = list(C.state.leaves).find(x => x.id === r.relatedId); if (!l) return '';
+    const peers = reportsOf(managerOf(r.requesterId)).filter(p => p !== r.requesterId);
+    const clash = peers.flatMap(p => leavesOf(p).filter(x => x.start <= l.end && x.end >= l.start).map(x => `${nameOf(p)} · ${x.status === 'approved' ? 'vắng' : 'chờ duyệt'} ${fmt(x.start)}–${fmt(x.end)}`));
+    const known = peers.filter(p => list(C.state.leaves).some(x => (x.ownerId || 'E001') === p)).length;
+    const verdict = clash.length ? `<ul>${clash.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : known < peers.length ? '<p>Chưa có dữ liệu nghỉ của các thành viên khác trong nhóm, nên chưa đánh giá được trùng lịch.</p>' : '<p>Không trùng lịch nghỉ của thành viên khác trong nhóm.</p>';
+    return `<section class="v3-impact" aria-label="Tác động tới lịch nhóm"><h3>Tác động tới lịch nhóm</h3><p>${fmt(l.start)}–${fmt(l.end)} · ${l.days} ngày làm việc.</p>${verdict}<a href="#/lich-lam-viec?bang=nghi-phep">Mở trang Nghỉ phép</a></section>`;
   }
   /* ================================================================ Views ================================================================ */
   const views = {
     dashboard() {
-      const u = me(), uid = u.id, first = u.short || u.name;
-      const pend = inboxTab('pending'), mineOpen = inboxTab('mine').filter(i => ['pending', 'awaiting'].includes(i.status));
-      const next = pend.map(i => ({ group: 'pending', title: i.title, sub: `${i.typeLabel} · ${i.who}`, due: i.due || '9999', hasDue: Boolean(i.due), open: i.open.action === 'upg-go-path' ? [i.open.action, { path: i.open.path }] : [i.open.action, { id: i.open.id }] }));
-      const plan = currentPlanOf(uid);
-      if (plan) { const v = openVersion(plan) || effectiveVersion(plan); if (v && ['draft', 'returned'].includes(v.status)) next.unshift({ group: 'own', title: v.status === 'returned' ? 'Sửa kế hoạch phát triển theo góp ý' : 'Hoàn thiện kế hoạch phát triển', sub: `${plan.name} · ${v.competencies.length} năng lực đã chọn`, due: plan.periodStart, hasDue: false, open: ['upg-go-path', { path: 'phat-trien/idp' }] }); }
-      for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && !['accepted', 'submitted'].includes(t.status)).slice(0, 3)) next.push({ group: 'own', title: t.title, sub: `Công việc · ${t.id} · ${statusLabel(t.status)}`, due: t.due || '9999', hasDue: Boolean(t.due), open: ['ops-task-detail', { id: t.id }] });
-      next.sort((a, b) => String(a.due).localeCompare(String(b.due)));
-      const metric = (label, value, sub, path, extra = '') => `<div class="upg-metric"><button type="button" class="upg-metric-link" data-action="upg-go-path" data-path="${path}"><span class="upg-metric-label">${h(label)}</span><strong>${h(value)}</strong><small>${h(sub)}</small></button>${extra}</div>`;
-      let metrics = [];
-      const att = C.state.attendance || {};
-      if (has('cb')) {
-        const run = C.state.payrollInternal?.runs?.[0];
-        metrics = [metric('Kỳ lương đang xử lý', C.state.payrollInternal?.runs?.length ?? 0, run ? 'Kỳ gần nhất · ' + (run.status || '') : 'Chưa có kỳ', 'tinh-luong'), metric('Việc chờ tôi xử lý', pend.length, 'Gồm cam kết nhóm Lương', 'hop-yeu-cau'), metric('Cam kết lương đang mở', cmts().filter(c => c.level === 'salary' && OPEN_CMT.includes(c.status)).length, 'Chỉ C&B được giao thấy', 'nhan-su/cam-ket')];
-      } else if (has('hr_admin')) {
-        const over = visibleCmts().filter(c => OPEN_CMT.includes(c.status) && c.level !== 'salary' && (c.needsAssignment || (c.currentDue && c.currentDue < clock()))).length;
-        metrics = [metric('Cam kết quá hạn hoặc thiếu người phụ trách', over, 'Trong đơn vị được giao', 'nhan-su/cam-ket'), metric('Đối soát đang mở', cmts().filter(c => c.status === 'reconciling' && inHrScope(uid, c.beneficiaryId)).length + (C.state.timeStatus === 'submitted' ? 1 : 0), 'Cam kết bị phản đối', 'nhan-su/cam-ket'), metric('Thử việc sắp đến hạn', DIRECTORY.filter(p => p.joined >= addDays(clock(), -60) && inHrScope(uid, p.id)).length, 'Trong 60 ngày gần đây', 'nhan-su/thu-viec')];
-      } else if (has('dpo')) {
-        const cases = list(C.state.dsrs).filter(d => !['completed', 'rejected'].includes(d.status));
-        const soon = cases.map(d => d.responseDue).sort()[0];
-        metrics = [metric('Vụ việc được giao', cases.length, soon ? 'Hạn phản hồi sớm nhất ' + fmt(soon) : 'Không có vụ việc mở', 'ca-nhan/quyen-rieng-tu'), metric('Sự cố dữ liệu đang mở', list(C.state.incidents).filter(i => !i.closedAt).length, 'Theo DEC-01', 'dpo/su-co'), metric('Việc chờ tôi xử lý', pend.length, 'Trong Hộp yêu cầu', 'hop-yeu-cau')];
-      } else if (has('security')) {
-        const expiring = list(S().delegations).filter(d => delegationActive(d) && diffDays(clock(), d.end) <= 2);
-        metrics = [metric('Ủy quyền sắp hết hạn', expiring.length, 'Trong 2 ngày tới', 'ca-nhan/uy-quyen'), metric('Truy cập bị từ chối', list(S().deniedLog).length, 'Ghi nhận trong phiên demo', 'quan-tri-truy-cap/nhat-ky'), metric('Ủy quyền đang hiệu lực', list(S().delegations).filter(delegationActive).length, 'Toàn hệ thống', 'ca-nhan/uy-quyen')];
-      } else if (has('executive')) {
-        const k = cmtKpis(S().ui.cmtPeriod);
-        metrics = [metric('Việc được giao duyệt', pend.length, 'Theo phân công', 'hop-yeu-cau'), metric('Nhân sự đang làm việc', DIRECTORY.length, 'Số liệu tổng hợp', 'bao-cao'), metric('Cam kết đúng hạn', k.rate, 'Toàn công ty, quý hiện tại', 'bao-cao/cam-ket')];
-      } else if (has('line_manager')) {
-        const team = reportsOf(uid), soon = visibleCmts().filter(c => (c.ownerId === uid || c.forwardedTo === uid) && c.status === 'tracking' && c.currentDue && diffDays(clock(), c.currentDue) <= 7);
-        const byType = pend.reduce((m, i) => (m[i.typeLabel] = (m[i.typeLabel] || 0) + 1, m), {});
-        metrics = [metric('Chờ tôi duyệt', pend.length, Object.entries(byType).map(([k, n]) => `${k} ${n}`).join(' · ') || 'Không có việc chờ', 'hop-yeu-cau'), metric('Đội hôm nay', `${team.length} người`, `${team.length - list(C.state.leaves).filter(l => l.status === 'approved' && l.start <= C.today && l.end >= C.today).length} khả dụng · không hiện lý do vắng`, 'lich-lam-viec'), metric('Cam kết tôi phụ trách đến hạn 7 ngày', soon.length, 'Gồm quá hạn', 'hop-yeu-cau')];
-      } else {
-        const running = att.inTime && !att.outTime;
-        const clockBtn = C.canView('attendance') ? (running ? btn('Ra ca', 'ops-checkout', {}, 'secondary') : !att.inTime ? btn('Vào ca', 'ops-checkin', {}, 'secondary') : '') : '';
-        metrics = [metric('Ca hôm nay', '08:30 – 17:30', running ? `Đang trong ca từ ${att.inTime}` : att.outTime ? `Đã ra ca ${att.outTime}` : 'Chưa vào ca', 'lich-lam-viec?bang=hom-nay', clockBtn), metric('Đơn đang chờ', mineOpen.length, 'Yêu cầu tôi gửi', 'hop-yeu-cau?tab=mine'), metric('Việc đến hạn', pend.length, 'IDP, cam kết cần xác nhận', 'hop-yeu-cau')];
-      }
-      return `<div class="upg-home"><div class="upg-greeting"><h1>Chào ${h(first)}</h1><span class="muted">${h(u.title)} · ${fmt(clock())}</span></div>
-        <section class="card upg-next"><div class="card-header"><h2>Việc tiếp theo</h2>${btn('Xem tất cả trong Hộp yêu cầu', 'upg-go-path', { path: 'hop-yeu-cau' }, 'ghost')}</div><div class="card-body">${next.length ? nextGroups(next.slice(0, 6)) : empty('Bạn đã xử lý hết việc cần làm', 'Việc mới được giao sẽ hiện ở đây.')}</div></section>
-        <div class="upg-metrics">${metrics.slice(0, 3).join('')}</div></div>`;
+      const u = me(), uid = u.id, first = u.short || u.name, team = canTeam(), want = dashParam();
+      const denied = want === 'nhom' && !team, scope = want === 'nhom' && team ? 'nhom' : want === 'toi' ? 'toi' : team ? 'nhom' : 'toi';
+      const seg = team ? `<nav class="v3-seg" aria-label="Phạm vi Tổng quan">${[['toi', 'Của tôi'], ['nhom', 'Nhóm của tôi']].map(([k, l]) => `<a class="v3-seg-item ${scope === k ? 'active' : ''}" href="#/tong-quan?tab=${k}" ${scope === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : '';
+      const notice = denied ? `<div class="upg-banner info" role="status">${C.icon('info', 16)}<span>Tài khoản này không quản lý nhóm nào nên không xem được phạm vi “Nhóm của tôi”. Đang hiển thị “Của tôi”.</span></div>` : '';
+      const teamIds = team ? reportsOf(uid) : [], teamName = 'Nhóm ' + (person(uid)?.unit || u.unit || '');
+      const scopeText = scope === 'nhom' ? `Phạm vi: ${teamName} · ${teamIds.length} người báo cáo trực tiếp` : 'Phạm vi: Của tôi';
+      const actions = scope === 'nhom' ? (pendingCount() ? btn('Xem đơn chờ duyệt', 'upg-go-path', { path: 'hop-yeu-cau?tab=pending' }) : '') : createMenu();
+      const header = `<div class="v3-dash-head"><div><h1>${scope === 'nhom' ? h(teamName) : 'Chào ' + h(first)}</h1><p class="v3-dash-sub"><span>${h(longDate(clock()))}</span><span aria-hidden="true">·</span><span>${h(scopeText)}</span></p></div><div class="v3-dash-actions">${seg}${actions}</div></div>`;
+      return `<div class="v3-dash" data-scope="${scope}">${notice}${header}${scope === 'nhom' ? teamDash(teamIds) : myDash()}</div>`;
     },
     approvals() {
-      const ui = S().ui, all = inboxItems(), tabs = [['mine', 'Tôi gửi'], ['pending', 'Chờ tôi xử lý'], ['done', 'Đã xử lý']];
+      const ui = S().ui, all = inboxItems(), tabs = [['pending', 'Cần tôi xử lý'], ['mine', 'Đơn tôi gửi'], ['done', 'Đã xử lý']];
       const qtab = (location.hash.split('?')[1] || '').match(/tab=(mine|pending|done)/)?.[1];
       const tab = qtab || ui.inboxTab || 'pending';
       const rowsAll = inboxTab(tab, all);
@@ -2584,7 +2952,6 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
       const filtered = ui.inboxType !== 'all' || ui.inboxStatus !== 'all' || ui.inboxQ || ui.inboxFrom || ui.inboxTo;
       const nActive = [ui.inboxType !== 'all', ui.inboxStatus !== 'all', ui.inboxFrom, ui.inboxTo].filter(Boolean).length;
       const filters = `<form class="upg-filters" data-form="upg-inbox-filter"><label class="field upg-grow"><span>Từ khóa</span><input name="q" value="${h(ui.inboxQ)}" placeholder="Mã RQ, CK, tên người gửi…"></label><button class="btn btn-secondary" type="submit">Lọc</button>${filtered ? btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'ghost') : ''}<details class="upg-filter-more" ${nActive ? 'open' : ''}><summary>${C.icon('filter', 16)}<span>Bộ lọc khác${nActive ? ` · ${nActive} đang dùng` : ''}</span></summary><div class="upg-filter-grid"><label class="field"><span>Loại</span><select name="type"><option value="all">Tất cả</option>${types.map(t => `<option ${ui.inboxType === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select></label><label class="field"><span>Trạng thái</span><select name="status"><option value="all">Tất cả</option>${statuses.map(st => `<option value="${h(st)}" ${ui.inboxStatus === st ? 'selected' : ''}>${h(statusLabel(st))}</option>`).join('')}</select></label><label class="field"><span>Từ ngày</span><input type="date" name="from" value="${h(ui.inboxFrom)}"></label><label class="field"><span>Đến ngày</span><input type="date" name="to" value="${h(ui.inboxTo)}"></label></div></details></form>`;
-      const openAttrs = i => { const pk = peekOf(i); return pk ? `data-action="upg-inbox-peek" data-kind="${pk.kind}" data-id="${h(pk.id)}"${pk.no ? ` data-no="${pk.no}"` : ''}` : `data-action="${i.open.action}" ${i.open.action === 'upg-go-path' ? `data-path="${h(i.open.path)}"` : `data-id="${h(i.open.id)}"`}`; };
       const table = shown.length ? `<div class="table-wrap"><table class="table upg-table"><thead><tr><th>Yêu cầu</th><th>Loại</th><th>Người liên quan</th><th>${tab === 'pending' ? 'Lý do tôi nhận việc' : 'Ngày'}</th><th>Hạn</th><th>Trạng thái</th><th><span class="sr-only">Hành động</span></th></tr></thead><tbody>${shown.map(i => `<tr><td><button type="button" class="text-link upg-strong" ${openAttrs(i)}>${h(i.title)}</button><div class="secondary">${h(i.code)}${i.alias ? ' · mã cũ ' + h(i.alias) : ''}</div></td><td>${h(i.typeLabel)}</td><td>${h(i.who)}</td><td>${tab === 'pending' ? h(i.why) : fmt(i.date)}</td><td class="upg-nowrap">${i.due ? fmt(i.due) + '<div class="secondary">' + h(dueText(i.due)) + '</div>' : '—'}</td><td>${pill(i.status)}</td><td><button type="button" class="btn btn-secondary" ${openAttrs(i)}>${tab === 'pending' ? 'Xử lý' : 'Xem chi tiết'}</button></td></tr>`).join('')}</tbody></table></div>` :
         filtered ? `<div class="empty ux-empty"><h3>Không có kết quả với bộ lọc này</h3>${btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'secondary')}</div>` : empty(tab === 'pending' ? 'Không có việc chờ bạn xử lý' : tab === 'mine' ? 'Bạn chưa gửi yêu cầu nào' : 'Chưa có việc đã xử lý', tab === 'mine' ? 'Đơn nghỉ, cập nhật hồ sơ và IDP bạn gửi sẽ hiện ở đây.' : 'Việc mới sẽ hiện ở đây.', '');
       const pager = pages > 1 ? `<nav class="upg-pager" aria-label="Phân trang">${btn('Trang trước', 'upg-inbox-page', { page: page - 1 }, 'ghost', page <= 1 ? 'disabled' : '')}<span>Trang ${page}/${pages}</span>${btn('Trang sau', 'upg-inbox-page', { page: page + 1 }, 'ghost', page >= pages ? 'disabled' : '')}</nav>` : '';
@@ -2670,28 +3037,65 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
         card('Cam kết', related.length ? `<ul class="upg-rows">${related.map(cmtRow).join('')}</ul>` : '<p class="muted">Không có cam kết bạn được xem.</p>');
     },
     shifts() {
-      const base = window.HRMOps?.views?.shifts ? window.HRMOps.views.shifts(C) : '';
-      return calendarBlock() + base;
+      let base = window.HRMOps?.views?.shifts ? window.HRMOps.views.shifts(C) : '';
+      const a = base.indexOf('<div class="ops-week">'), b = a >= 0 ? base.indexOf('<div class="grid-2">', a) : -1;
+      if (a >= 0 && b > a) base = base.slice(0, a) + base.slice(b);
+      const cut = base.indexOf('<section class="ux-next-action');
+      return cut >= 0 ? base.slice(0, cut) + calendarBlock() + base.slice(cut) : calendarBlock() + base;
     }
   };
   function gapCard() {
     const lib = list(C.state.competencyLibrary).filter(c => c.target > c.current).sort((a, b) => (b.target - b.current) - (a.target - a.current));
     return `<details class="ux-disclosure upg-disclosure"><summary>Năng lực còn thiếu so với vị trí (${lib.length})</summary><div class="ux-disclosure-body"><p class="small muted">Mức yêu cầu của vị trí trừ mức hiện tại đã chốt; chỉ liệt kê chênh lệch dương, sắp giảm dần.</p><ul>${lib.map(c => `<li>${h(c.name)} · hiện tại ${c.current} → yêu cầu ${c.target} (thiếu ${c.target - c.current})</li>`).join('')}</ul></div></details>`;
   }
-  function calendarBlock() {
-    const today = C.today, [y, m] = today.split('-').map(Number), first = `${y}-${String(m).padStart(2, '0')}-01`;
-    const days = new Date(Date.UTC(y, m, 0)).getUTCDate(), offset = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7;
-    const mine = list(C.state.leaves).filter(l => l.ownerId === me().id && ['pending', 'approved'].includes(l.status));
-    const cells = [];
-    for (let i = 0; i < offset; i++) cells.push('<li class="upg-cal-pad" aria-hidden="true"></li>');
-    for (let d = 1; d <= days; d++) {
-      const date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, we = isWeekend(date), lv = mine.find(l => l.start <= date && l.end >= date);
-      const att = date === today && C.state.attendance?.inTime ? `Vào ${C.state.attendance.inTime}` : '';
-      const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(date + 'T00:00:00Z').getUTCDay()];
-      cells.push(`<li class="${we ? 'is-weekend' : ''}"><button type="button" class="upg-cal-day ${date === today ? 'today' : ''} ${we ? 'weekend' : ''}" data-action="upg-cal-day" data-date="${date}" aria-label="Ngày ${fmt(date)}${date === today ? ', hôm nay' : ''}${lv ? ', nghỉ ' + (lv.status === 'pending' ? 'chờ duyệt' : 'đã duyệt') : ''}"><span class="upg-cal-num"><span class="upg-cal-d">${d}</span><span class="upg-cal-wd" aria-hidden="true">${wd} · ${fmt(date)}</span></span>${!we ? '<small>Ca 08:30–17:30</small>' : ''}${lv ? `<small class="upg-cal-leave ${lv.status}">${lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt'}</small>` : ''}${att ? `<small>${att}</small>` : ''}</button></li>`);
-    }
-    return card(`Lịch tháng ${m}/${y}`, `<p class="small muted">Chọn một ngày để xin nghỉ, đổi ca hoặc điều chỉnh chấm công; ngày đã chọn được điền sẵn. Quản lý xem lịch đội bên dưới (chỉ khả dụng, không lý do vắng).</p><ul class="upg-cal-legend" aria-label="Chú giải"><li><i class="lg-today"></i>Hôm nay</li><li><i class="lg-weekend"></i>Cuối tuần</li><li><i class="lg-pending"></i>Nghỉ · chờ duyệt</li><li><i class="lg-approved"></i>Nghỉ · đã duyệt</li></ul><ol class="upg-cal-head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<li>${x}</li>`).join('')}</ol><ol class="upg-cal">${cells.join('')}</ol>`);
+  // Lịch v3: Ngày (mặc định trên điện thoại) / Tuần (mặc định trên máy tính) / Tháng / Danh sách; ca và giờ luôn bằng chữ.
+  const CAL_VIEWS = [['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng'], ['ds', 'Danh sách']];
+  const WD_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  function calView() {
+    const v = new URLSearchParams(String(location.hash || '').split('?')[1] || '').get('v');
+    if (CAL_VIEWS.some(([k]) => k === v)) return v;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches ? 'ngay' : 'tuan';
   }
+  function calDayInfo(date) {
+    const uid = me().id, we = isWeekend(date), sh = list(C.state.shifts).find(s => s.date === date) || (!we ? { start: '08:30', end: '17:30', name: 'Hành chính' } : null);
+    const lv = list(C.state.leaves).find(l => l.ownerId === uid && ['pending', 'approved'].includes(l.status) && l.start <= date && l.end >= date);
+    const a = C.state.attendance, att = date === OPS_DAY && a?.date === date && me().role === 'employee' ? [a.inTime ? 'Vào ' + a.inTime : '', a.outTime ? 'Ra ' + a.outTime : ''].filter(Boolean).join(' · ') : '';
+    const tasks = list(C.state.tasks).filter(t => t.ownerId === uid && taskOpen(t) && t.due === date);
+    return { date, we, sh, lv, att, tasks };
+  }
+  const calEntries = i => [i.sh ? `Ca ${i.sh.name} · ${i.sh.start}–${i.sh.end}` : 'Ngày nghỉ', i.att, i.lv ? (i.lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt') : '', ...i.tasks.map(t => 'Hạn việc: ' + t.title)].filter(Boolean);
+  const calAria = i => `Ngày ${fmt(i.date)}${i.date === C.today ? ', hôm nay' : ''}${i.lv ? ', nghỉ ' + (i.lv.status === 'pending' ? 'chờ duyệt' : 'đã duyệt') : ''}`;
+  function calendarBlock() {
+    const view = calView(), focus = S().ui.calDay || C.today, today = C.today;
+    const legend = '<ul class="upg-cal-legend" aria-label="Chú giải"><li><i class="lg-today"></i>Hôm nay</li><li><i class="lg-weekend"></i>Cuối tuần</li><li><i class="lg-pending"></i>Nghỉ · chờ duyệt</li><li><i class="lg-approved"></i>Nghỉ · đã duyệt</li></ul>';
+    const seg = `<nav class="v3-seg" aria-label="Chế độ xem lịch">${CAL_VIEWS.map(([k, l]) => `<a class="v3-seg-item ${view === k ? 'active' : ''}" href="#/lich-lam-viec?v=${k}" ${view === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    const step = { ngay: 1, tuan: 7, thang: 30, ds: 14 }[view];
+    const nav = `<div class="v3-cal-nav">${btn(view === 'ngay' ? 'Ngày trước' : view === 'tuan' ? 'Tuần trước' : view === 'thang' ? 'Tháng trước' : 'Trước', 'upg-cal-nav', { step: -step }, 'secondary')}${btn('Hôm nay', 'upg-cal-nav', { step: 0 }, 'ghost')}${btn(view === 'ngay' ? 'Ngày sau' : view === 'tuan' ? 'Tuần sau' : view === 'thang' ? 'Tháng sau' : 'Sau', 'upg-cal-nav', { step }, 'secondary')}</div>`;
+    let title = '', body = '';
+    if (view === 'ngay') {
+      const i = calDayInfo(focus); title = longDate(focus) + (focus === today ? ' · hôm nay' : '');
+      body = `<ul class="v3-agenda v3-cal-day">${calEntries(i).map(x => `<li><span>${h(x)}</span></li>`).join('')}</ul><p>${btn('Thao tác cho ngày này', 'upg-cal-day', { date: focus }, 'secondary')}</p>`;
+    } else if (view === 'tuan') {
+      const dow = (new Date(focus + 'T00:00:00Z').getUTCDay() + 6) % 7, mon = addDays(focus, -dow), days = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
+      title = `Tuần ${fmt(days[0])} – ${fmt(days[6])}`;
+      body = `<ol class="v3-week">${days.map(d => { const i = calDayInfo(d); return `<li class="v3-week-day ${d === today ? 'today' : ''} ${i.we ? 'weekend' : ''}"><button type="button" class="v3-week-btn" data-action="upg-cal-day" data-date="${d}" aria-label="${h(calAria(i))}"><span class="v3-week-head"><strong>${WD_SHORT[new Date(d + 'T00:00:00Z').getUTCDay()]}</strong><span>${fmt(d).slice(0, 5)}</span>${d === today ? '<em>Hôm nay</em>' : ''}</span>${calEntries(i).map(x => `<small class="${/^Nghỉ ·/.test(x) ? 'upg-cal-leave ' + i.lv.status : ''}">${h(x)}</small>`).join('')}</button></li>`; }).join('')}</ol>`;
+    } else if (view === 'thang') {
+      const [y, m] = focus.split('-').map(Number), first = `${y}-${String(m).padStart(2, '0')}-01`, nDays = new Date(Date.UTC(y, m, 0)).getUTCDate(), offset = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7, cells = [];
+      title = `Tháng ${m}/${y}`;
+      for (let k = 0; k < offset; k++) cells.push('<li class="upg-cal-pad" aria-hidden="true"></li>');
+      for (let d = 1; d <= nDays; d++) {
+        const date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, i = calDayInfo(date);
+        cells.push(`<li class="${i.we ? 'is-weekend' : ''}"><button type="button" class="upg-cal-day ${date === today ? 'today' : ''} ${i.we ? 'weekend' : ''}" data-action="upg-cal-day" data-date="${date}" aria-label="${h(calAria(i))}"><span class="upg-cal-num"><span class="upg-cal-d">${d}</span><span class="upg-cal-wd" aria-hidden="true">${WD_SHORT[new Date(date + 'T00:00:00Z').getUTCDay()]} · ${fmt(date)}</span></span>${i.sh ? `<small>Ca ${i.sh.start}–${i.sh.end}</small>` : ''}${i.lv ? `<small class="upg-cal-leave ${i.lv.status}">${i.lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt'}</small>` : ''}${i.att ? `<small>${h(i.att)}</small>` : ''}</button></li>`);
+      }
+      body = `<ol class="upg-cal-head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<li>${x}</li>`).join('')}</ol><ol class="upg-cal">${cells.join('')}</ol>`;
+    } else {
+      const days = Array.from({ length: 14 }, (_, k) => addDays(focus, k)).filter(d => !isWeekend(d) || calDayInfo(d).lv);
+      title = `${fmt(focus)} – ${fmt(addDays(focus, 13))}`;
+      body = `<ul class="v3-cal-list">${days.map(d => { const i = calDayInfo(d); return `<li class="${d === today ? 'today' : ''}"><button type="button" class="v3-cal-list-btn" data-action="upg-cal-day" data-date="${d}" aria-label="${h(calAria(i))}"><strong>${h(longDate(d))}${d === today ? ' · hôm nay' : ''}</strong>${calEntries(i).map(x => `<span>${h(x)}</span>`).join('')}</button></li>`; }).join('')}</ul>`;
+    }
+    return `<section class="card v3-card v3-calendar"><div class="card-header"><h2>${h(title)}</h2>${seg}</div><div class="card-body"><div class="v3-cal-toolbar">${nav}${legend}</div><p class="small muted">Chọn một ngày để xin nghỉ, đổi ca hoặc điều chỉnh chấm công; ngày đã chọn được điền sẵn.</p>${body}</div></section>`;
+  }
+
   function logDenied(what, id) { S().deniedLog.push({ at: clock(), by: me().id, what, object: String(id || '') }); }
 
   /* ================================================================ Actions ================================================================ */
@@ -2712,6 +3116,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
       document.querySelector?.('#modal-root .modal')?.classList?.add('upg-drawer');
       const body = document.querySelector?.('#modal-root .modal-body');
       const r = list(C.state.requests).find(x => x.id === el.dataset.id || x.legacyId === el.dataset.id);
+      if (body && body.insertAdjacentHTML && r && r.requesterId !== me().id && teamImpact(r)) body.insertAdjacentHTML('afterbegin', teamImpact(r));
       if (body && body.insertAdjacentHTML && r && r.requesterId !== me().id) body.insertAdjacentHTML('afterbegin', scopeLine('Yêu cầu của ' + (r.requester || nameOf(r.requesterId)), r.requesterId, 'Bạn đang quyết định cho yêu cầu ' + r.id));
       if (body && body.insertAdjacentHTML) body.insertAdjacentHTML('beforeend', `<p class="mt-16">${btn('Mở trang đầy đủ', 'upg-go-path', { path: 'hop-yeu-cau/' + el.dataset.id }, 'ghost')}</p>`);
     },
@@ -2721,6 +3126,9 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
       C.openModal(out[0], out[1]);
       document.querySelector?.('#modal-root .modal')?.classList?.add('upg-drawer');
     },
+    // Dải chỉ số nhóm → Công việc lọc "Quá hạn" trong mọi việc được xem.
+    'upg-task-overdue': () => { if (C.state.opsUI) Object.assign(C.state.opsUI, { taskFilter: 'overdue', taskScope: 'all', taskSearch: '' }); C.save(); C.goPath('cong-viec'); },
+    'upg-cal-nav': (_, el) => { const n = Number(el.dataset.step) || 0; S().ui.calDay = n ? addDays(S().ui.calDay || C.today, n) : C.today; C.save(); C.render(); },
     'upg-hc-clear': () => { Object.assign(S().ui, { hcStatus: 'all', hcDue: 'all', hcQ: '' }); C.save(); C.render(); },
     'upg-emp-clear': () => { S().ui.empQ = ''; C.save(); C.render(); },
     'upg-cal-day': (_, el) => {
@@ -3068,7 +3476,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     defaults, views, actions, forms, STATUS, statusLabel, pill,
     bind(c) { C = c; },
     managerOf, reportsOf, person, nameOf, capsOf, DIRECTORY, inHrScope, viaDelegation, delegationsTo, delegationActive,
-    pendingCount, inboxItems, inboxTab, runReminderJob, applyManagerChange, searchRecords, nextCode, cmtAccess, cmtKpis, idpConditions, canDecideIdp,
+    pendingCount, inboxItems, inboxTab, focusItems, shiftToday, teamImpact, canTeam, runReminderJob, applyManagerChange, searchRecords, nextCode, cmtAccess, cmtKpis, idpConditions, canDecideIdp,
     onClock() { for (const ch of list(S().managerChanges)) applyManagerChange(ch); },
     notifications() {
       const uid = me().id, soon = list(S().delegations).filter(d => (d.fromId === uid || d.toId === uid) && delegationActive(d) && d.end <= addWorkingDays(clock(), 1));
@@ -3084,6 +3492,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   const ICONS={home:'m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',check:'m5 12 4 4L19 6',tasks:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',calendar:'M5 3v4M19 3v4M3 10h18M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M7 14h3M14 14h3M7 18h3',clock:'M12 8v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M18 8a3 3 0 0 1 0 6M22 21v-2a4 4 0 0 0-3-3.87',user:'M20 21v-2a7 7 0 0 0-14 0v2M13 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8',target:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10M12 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2',chart:'M4 3v18h18M8 17v-5M13 17V7M18 17V4',book:'M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-4-2-7-1-10 1v16',folder:'M3 5h6l2 3h10v12H3z',briefcase:'M8 7V3h8v4M3 7h18v14H3zM3 12c6 3 12 3 18 0M12 12v4',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8',star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9L6.5 20l1-6.2L3 9.6l6.2-.9z',shield:'M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6zM8 12l3 3 5-6',lock:'M6 10h12v11H6zM8 10V6a4 4 0 0 1 8 0v4M12 14v3',unlock:'M6 10h12v11H6zM8 10V6a4 4 0 0 1 8 0M12 14v3',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',search:'M21 21l-5-5M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',chevron:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',plus:'M12 5v14M5 12h14',close:'m6 6 12 12M6 18 18 6',menu:'M3 6h18M3 12h18M3 18h18',logout:'M9 3H3v18h6M15 7l5 5-5 5M8 12h12',upload:'M12 16V3M7 8l5-5 5 5M3 15v6h18v-6',download:'M12 3v13M7 11l5 5 5-5M3 17v4h18v-4',file:'M14 2H4v20h16V8zM14 2v6h6M8 13h8M8 17h6',money:'M3 5h18v14H3zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M5 8h1M18 16h1',settings:'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M9 2h6l1 3 3 1 3 6-2 3-1 4-4 3-3-2-3 2-4-3-1-4-2-3 3-6 3-1z',inbox:'M5 3h14l3 13v5H2v-5zM2 16h6l2 3h4l2-3h6',message:'M21 3H3v14h5l4 4 4-4h5zM7 8h10M7 12h7',help:'M9 9a3 3 0 1 1 4 3v3M12 18h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',sparkles:'m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2zM20 2v4M18 4h4',refresh:'M20 7V2l-3 3a8 8 0 1 0 3 11M20 7h-5',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',edit:'m16 3 5 5-12 12-6 1 1-6zM14 5l5 5',arrow:'M5 12h14M13 6l6 6-6 6',list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',flag:'M4 22V3c5-3 10 4 16 0v12c-6 4-11-3-16 0',checkcircle:'M21 11v1a9 9 0 1 1-5.4-8.2M9 11l3 3L22 4',info:'M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',alert:'m12 3 10 18H2zM12 9v4M12 17h.01',layers:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',route:'M4 5h16v6H4v8h16M7 3v4M17 17v4',award:'M8 13 6 22l6-3 6 3-2-9M18 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0',filter:'M3 4h18l-7 8v8l-4-2v-6z',mail:'M3 5h18v14H3zM3 5l9 7 9-7',building:'M4 21V3h12v18M16 9h4v12M8 7h4M8 11h4M8 15h4M8 21v-3h4v3'};
   ICONS.warning = ICONS.alert;
   ICONS.minus = 'M5 12h14';
+  ICONS.sidebar = 'M4 4h16v16H4zM9 4v16'; ICONS.chevl = 'm15 18-6-6 6-6'; ICONS.chevr = 'm9 18 6-6-6-6'; ICONS.down ||= 'm6 9 6 6 6-6';
   const ENV = window.PEOPLEOS_ENV || 'demo';
   const personas = {
     employee: { id: 'E001', name: 'Nguyễn Minh Anh', short: 'Minh Anh', initials: 'MA', role: 'employee', title: 'Product Designer', unit: 'Sản phẩm', caps: ['employee'] },
@@ -3176,6 +3585,9 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   let state;
   try { const old = JSON.parse(localStorage.getItem(KEY) || 'null'); state = old?.schemaVersion === 2 ? { ...seed(), ...old } : seed(); } catch { state = seed(); }
   if (!personas[state.currentRole]) state.currentRole = 'employee';
+  function readStored() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s?.schemaVersion === 2 ? s : null; } catch { return null; } }
+  function adoptStored(s) { const role = state.currentRole; state = { ...seed(), ...s }; state.currentRole = role; }
+  const STATUS_VI = { approved: 'đã duyệt', rejected: 'đã từ chối', returned: 'đã trả lại', withdrawn: 'đã rút', cancelled: 'đã hủy' };
   let demoOpen = false, mobileOpen = false, previousFocus = null, modalDirty = false, modalReturnFocus = null, pendingTransition = null, routeNotice = '', session = 1;
   const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fold = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim();
@@ -3318,11 +3730,13 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   }
   // Nhóm menu: chỉ nhóm đang dùng mở sẵn; lựa chọn mở/thu gọn lưu theo từng tài khoản (upg.navPrefs).
   const navPrefs = () => ((state.upg ||= {}).navPrefs ||= {})[user().id] ||= {};
+  // Sidebar 224px thu về 64px (≥1024px), lưu theo từng tài khoản (v3).
+  const sideCollapsed = () => ((state.upg ||= {}).sidebar ||= {})[user().id] === 'collapsed';
   function navLink(route, label, current, hubKey) {
     if (!canView(route)) return '';
     const r = routes[route], active = current === route || hubKey && !navRoutes().includes(current) && hubOf(current) === hubKey && hubs[hubKey].tabs.some(([t]) => t === current) && navFirstOfHub(hubKey) === route;
     const count = route === 'approvals' ? inboxCount() : 0;
-    return `<a class="nav-link ${active ? 'active' : ''}" href="#/${pathOf(route)}" data-route="${route}" title="${h(label || r.label)}" ${active ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${h(label || r.label)}</span>${count ? `<span class="nav-count" aria-label="${count} việc chờ xử lý">${count}</span>` : ''}</a>`;
+    return `<a class="nav-link ${active ? 'active' : ''}" href="#/${pathOf(route)}" data-route="${route}" title="${h(label || r.label)}" data-tip="${h(label || r.label)}" ${active ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${h(label || r.label)}</span>${count ? `<span class="nav-count" aria-label="${count} việc chờ xử lý">${count}</span>` : ''}</a>`;
   }
   const navRoutes = () => navTree.flatMap(n => n.items ? n.items.map(i => i[0]) : [n.route]);
   const navFirstOfHub = k => navRoutes().find(r => hubOf(r) === k && canView(r));
@@ -3333,11 +3747,12 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     const groups = navTree.map(n => {
       if (!n.items) return item(n.route, n.label);
       const links = n.items.filter(([r]) => canView(r)); if (!links.length) return '';
+      if (sideCollapsed()) return `<div class="v3-nav-flat" role="group" aria-label="${h(n.label)}">${links.map(([r, l]) => item(r, l)).join('')}</div>`;
       const pref = navPrefs()[n.key], inUse = links.some(([r]) => r === cur || curHub && hubOf(r) === curHub);
       return `<details class="ux-nav-group" data-nav-group="${n.key}" ${(pref === undefined ? inUse : pref) ? 'open' : ''}><summary><span>${h(n.label)}</span>${icon('down', 15)}</summary><div class="ux-nav-items">${links.map(([r, l]) => item(r, l)).join('')}</div></details>`;
     }).join('');
     const portals = Object.keys(hubs).filter(k => hubs[k].portal && portalVisible(k));
-    const portalHtml = portals.length ? `<div class="upg-portals"><p class="upg-portal-label">Cổng nghiệp vụ</p>${portals.map(k => { const entry = portalEntry(k), active = curHub === k; return `<a class="nav-link ${active ? 'active' : ''}" href="#/${hubHref(k, entry)}" data-route="${entry}" title="${h(hubs[k].label)}" ${active ? 'aria-current="page"' : ''}>${icon(hubs[k].icon)}<span>${h(hubs[k].label)}</span></a>`; }).join('')}</div>` : '';
+    const portalHtml = portals.length ? `<div class="upg-portals"><p class="upg-portal-label">Cổng nghiệp vụ</p>${portals.map(k => { const entry = portalEntry(k), active = curHub === k; return `<a class="nav-link ${active ? 'active' : ''}" href="#/${hubHref(k, entry)}" data-route="${entry}" title="${h(hubs[k].label)}" data-tip="${h(hubs[k].label)}" ${active ? 'aria-current="page"' : ''}>${icon(hubs[k].icon)}<span>${h(hubs[k].label)}</span></a>`; }).join('')}</div>` : '';
     return groups + portalHtml;
   }
   function tabsHtml(id) {
@@ -3353,14 +3768,17 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   function mobileLinks() {
     return [['dashboard', 'Tổng quan'], ['approvals', 'Hộp yêu cầu'], ['shifts', 'Lịch làm việc'], ['profile', 'Cá nhân']].filter(([r]) => canView(r)).map(([route, label]) => { const cur = currentRoute(), active = cur === route || (route === 'shifts' && hubOf(cur) === 'lich') || (route === 'profile' && hubOf(cur) === 'canhan'); return `<a class="v3-mobile-nav-item ${active ? 'active' : ''}" href="#/${pathOf(route)}" ${active ? 'aria-current="page"' : ''}>${icon(routes[route].icon, 19)}<span>${h(label)}</span>${route === 'approvals' && inboxCount() ? `<span class="nav-count">${inboxCount()}</span>` : ''}</a>`; }).join('');
   }
-  function demoBar() {
+  // Bản demo: nhãn trên thanh trên, công cụ trong menu riêng; chỉ render khi ENV === 'demo' (v3).
+  function demoChip() {
     if (ENV !== 'demo') return '';
-    return `<div class="upg-demo-bar" role="region" aria-label="Dữ liệu mẫu, không phải chức năng sản phẩm"><strong>Dữ liệu mẫu</strong>
-      <span class="upg-demo-user">Người dùng mẫu: ${h(roleLabels[state.currentRole])} · ${h(user().name)}</span>
-      <button type="button" class="upg-demo-toggle" id="upg-demo-toggle" data-action="app-demo-toggle" aria-expanded="${demoOpen}" aria-controls="upg-demo-panel">${icon('settings', 16)}<span>Công cụ demo</span></button></div>
-      <div class="upg-demo-panel" id="upg-demo-panel" role="region" aria-label="Công cụ demo" ${demoOpen ? '' : 'hidden'}>
+    return `<button type="button" class="v3-demo-chip" id="upg-demo-toggle" data-action="app-demo-toggle" aria-expanded="${demoOpen}" aria-controls="upg-demo-panel" aria-haspopup="true">${icon('settings', 16)}<span>Bản demo</span>${icon('down', 14)}</button>`;
+  }
+  function demoPanel() {
+    if (ENV !== 'demo') return '';
+    return `<div class="upg-demo-panel v3-demo-menu" id="upg-demo-panel" role="region" aria-label="Menu bản demo" ${demoOpen ? '' : 'hidden'}>
+        <p class="v3-demo-head"><strong>Dữ liệu mẫu</strong> · không phải dữ liệu thật<br><span class="upg-demo-user">Người dùng mẫu: ${h(roleLabels[state.currentRole])} · ${h(user().name)}</span></p>
         <div class="upg-demo-tools">
-          <label class="field" for="role-switch"><span>Người dùng mẫu</span><select class="role-picker" id="role-switch" data-change="app-role">${Object.entries(personas).map(([key, p]) => `<option value="${key}" ${state.currentRole === key ? 'selected' : ''}>${h(roleLabels[key])} · ${h(p.name)} (${p.id})</option>`).join('')}</select></label>
+          <label class="field" for="role-switch"><span>Đổi người dùng mẫu</span><select class="role-picker" id="role-switch" data-change="app-role">${Object.entries(personas).map(([key, p]) => `<option value="${key}" ${state.currentRole === key ? 'selected' : ''}>${h(roleLabels[key])} · ${h(p.name)} (${p.id})</option>`).join('')}</select></label>
           <p class="upg-demo-hint">Vai trò chức năng: ${h(functionalLabels[state.currentRole])}</p>
           <label class="field" for="demo-clock"><span>Đồng hồ mô phỏng</span><input id="demo-clock" type="date" value="${h(state.upg?.clock || C.today)}" data-change="app-clock"></label>
           <div class="upg-demo-actions"><button type="button" class="btn btn-secondary" data-action="upg-run-job">Chạy job nhắc 07:00</button><button type="button" class="btn btn-secondary" data-action="app-go-path" data-path="demo/pham-vi">Phạm vi prototype</button></div>
@@ -3368,6 +3786,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
         <div class="upg-demo-danger"><button type="button" class="btn btn-secondary" data-action="app-reset">Đặt lại dữ liệu mẫu…</button><small>Luôn hỏi xác nhận trước khi xóa dữ liệu trải nghiệm.</small></div>
       </div>`;
   }
+  const isMac = () => /Mac|iPhone|iPad/.test((typeof navigator !== 'undefined' && (navigator.userAgentData?.platform || navigator.platform)) || '');
   // Bỏ nút/liên kết trong trang trỏ tới màn người dùng không được mở; quyền vẫn kiểm tra lại khi mở trang (S-04).
   function routeOfPath(p) {
     const [path, q = ''] = String(p || '').replace(/&amp;/g, '&').replace(/^#?\/?/, '').split('?');
@@ -3412,19 +3831,20 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     } catch (e) { console.error(e); content = emptyState({ title: 'Không thể mở màn hình', message: 'Dữ liệu vẫn được giữ lại. Thử mở lại màn hình hoặc quay về Tổng quan.', action: button('Thử mở lại', 'app-retry') + button('Về Tổng quan', 'app-go', { route: 'dashboard' }, 'secondary') }); }
     const notice = routeNotice ? `<div class="upg-banner info" role="status">${icon('info', 16)}<span>${h(routeNotice)}</span></div>` : ''; routeNotice = '';
     const pend = inboxCount();
-    document.getElementById('app').innerHTML = prune(`${demoBar()}<div class="app-shell"><div class="mobile-backdrop ${mobileOpen ? 'open' : ''}" data-action="app-menu-close"></div>
+    const collapsed = sideCollapsed();
+    document.getElementById('app').innerHTML = prune(`<div class="app-shell ${collapsed ? 'is-collapsed' : ''}"><div class="mobile-backdrop ${mobileOpen ? 'open' : ''}" data-action="app-menu-close"></div>
       <aside class="sidebar ${mobileOpen ? 'mobile-open' : ''}" id="main-navigation" aria-label="Điều hướng chính">
-        <div class="ux-brand-row"><a class="brand" href="#/tong-quan"><span class="brand-mark">P</span><span class="brand-title">PeopleOS</span></a><button type="button" class="icon-button mobile-nav-close" data-action="app-menu-close" aria-label="Đóng điều hướng">${icon('close')}</button></div>
+        <div class="ux-brand-row"><a class="brand" href="#/tong-quan"><span class="brand-mark">P</span><span class="brand-title">PeopleOS</span></a><button type="button" class="icon-button v3-collapse" data-action="app-sidebar-toggle" aria-pressed="${collapsed}" aria-label="${collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}" title="${collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}">${icon(collapsed ? 'chevr' : 'chevl', 18)}</button><button type="button" class="icon-button mobile-nav-close" data-action="app-menu-close" aria-label="Đóng điều hướng">${icon('close')}</button></div>
         <nav class="nav-scroll" aria-label="Chức năng">${navHtml()}</nav>
-        <div class="sidebar-bottom"><a class="sidebar-user text-link full" href="#/${pathOf('profile')}"><span class="avatar">${h(u.initials)}</span><span class="grow"><strong>${h(u.name)}</strong><small>${h(u.title)}</small></span></a></div>
+        <div class="sidebar-bottom"><a class="sidebar-user text-link full" href="#/${pathOf('profile')}" data-tip="${h(u.name)}" title="${h(u.name)}"><span class="avatar">${h(u.initials)}</span><span class="grow"><strong>${h(u.name)}</strong><small>${h(u.title)}</small></span></a></div>
       </aside>
       <div class="main-shell"><header class="topbar">
         <button type="button" class="icon-button mobile-menu" data-action="app-menu" aria-label="Mở điều hướng" aria-expanded="${mobileOpen}" aria-controls="main-navigation">${icon('menu')}</button>
         ${breadcrumbHtml(id) || '<span class="upg-top-spacer"></span>'}<span class="mobile-title">PeopleOS</span>
-        <div class="top-actions"><button type="button" class="search-trigger" data-action="app-search" aria-label="Tìm kiếm">${icon('search', 18)}<span>Tìm màn hình, hồ sơ, yêu cầu</span><kbd>Ctrl K</kbd></button>
+        <div class="top-actions"><button type="button" class="search-trigger" data-action="app-search" aria-label="Tìm kiếm (${isMac() ? '⌘' : 'Ctrl'} K)" aria-keyshortcuts="${isMac() ? 'Meta+K' : 'Control+K'}">${icon('search', 18)}<span>Tìm màn hình, hồ sơ, yêu cầu</span><kbd>${isMac() ? '⌘ K' : 'Ctrl K'}</kbd></button>${demoChip()}
         <button type="button" class="icon-button" data-action="app-notifications" aria-label="Thông báo${pend ? ' · ' + pend + ' việc cần xử lý' : ''}">${icon('bell')}${pend ? '<span class="notification-dot"></span>' : ''}</button>
         <button type="button" class="icon-button" data-action="app-guide" aria-label="Trợ giúp">${icon('help')}</button></div>
-      </header><main class="page-content" id="main" tabindex="-1">${notice}${tabsHtml(id)}${scopeBanner(id)}${content}<nav class="v3-mobile-nav" aria-label="Lối tắt trên điện thoại">${mobileLinks()}</nav></main></div></div>`);
+      </header>${demoPanel()}<main class="page-content" id="main" tabindex="-1">${notice}${tabsHtml(id)}${scopeBanner(id)}${content}<nav class="v3-mobile-nav" aria-label="Lối tắt trên điện thoại">${mobileLinks()}</nav></main></div></div>`);
     enhance();
   }
   /* ---------- Tìm kiếm, thông báo, trợ giúp ---------- */
@@ -3459,7 +3879,8 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   function resetSession() {
     session++;
     if (state.coreUI) Object.assign(state.coreUI, { employeeSearch: '', approvalFilter: 'pending', approvalSearch: '', approvalType: 'all', ticketSearch: '' });
-    if (state.opsUI) Object.assign(state.opsUI, { taskFilter: 'all', taskSearch: '' });
+    if (state.opsUI) Object.assign(state.opsUI, { taskFilter: 'all', taskSearch: '', taskScope: 'mine' });
+    if (state.upg?.ui) state.upg.ui.calDay = '';
     if (state.upg?.ui) Object.assign(state.upg.ui, { inboxTab: 'pending', inboxType: 'all', inboxStatus: 'all', inboxQ: '', inboxFrom: '', inboxTo: '', inboxPage: 1, empQ: '', empPage: 1, hcStatus: 'all', hcDue: 'all', hcQ: '' });
     // Đổi tài khoản mẫu xóa trạng thái xác thực phiếu lương (phiếu ngoài và phiếu nội bộ).
     if (state.payslip) state.payslip.mfa = false;
@@ -3471,6 +3892,7 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
     'app-toast-close': el => el.closest?.('.toast')?.remove(),
     'app-discard': () => { const next = pendingTransition; closeModal(); next?.(); }, 'app-keep-editing': () => { pendingTransition = null; document.querySelector('.ux-unsaved')?.remove(); if (modalReturnFocus?.isConnected) modalReturnFocus.focus(); },
     'app-retry': () => render(),
+    'app-sidebar-toggle': () => { const m = ((state.upg ||= {}).sidebar ||= {}); m[user().id] = sideCollapsed() ? 'expanded' : 'collapsed'; save(); render(); setTimeout(() => document.querySelector('.v3-collapse')?.focus(), 0); },
     'app-demo-toggle': () => { demoOpen = !demoOpen; render(); setTimeout(() => document.getElementById(demoOpen ? 'role-switch' : 'upg-demo-toggle')?.focus(), 0); }, 'app-skip': () => document.getElementById('main')?.focus(),
     'app-menu': () => { mobileOpen = !mobileOpen; render(); setTimeout(() => document.querySelector('.mobile-nav-close')?.focus(), 0); },
     'app-menu-close': () => { mobileOpen = false; render(); setTimeout(() => document.querySelector('.mobile-menu')?.focus(), 0); },
@@ -3509,7 +3931,12 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
   });
   // Quyết định đơn từ cũ: ghi người thực hiện thực tế và mã ủy quyền khi duyệt thay (FR-UPG-185); chặn tự duyệt (SOD-UPG-01).
   function decideLegacy(m, f) {
-    const fd = new FormData(f), id = fd.get('id'), r = list(state.requests).find(x => x.id === id || x.legacyId === id);
+    const fd = new FormData(f), id = fd.get('id'); let r = list(state.requests).find(x => x.id === id || x.legacyId === id);
+    const stored = readStored(), sr = r && stored && list(stored.requests).find(x => x.id === r.id);
+    if (r && r.status === 'pending' && sr && sr.status !== 'pending') {
+      adoptStored(stored); closeModal(); render();
+      return toast(`${r.id} · Đơn này vừa được xử lý ở phiên khác (${STATUS_VI[sr.status] || sr.status}). Trạng thái đã được đọc lại, không ghi quyết định thứ hai.`, 'info');
+    }
     if (r && r.requesterId === user().id) return deny('ERR_SOD_CONFLICT');
     if (r && r.status === 'pending' && !actionableRequests().some(x => x.id === r.id)) {
       const hadDelegation = list(state.upg?.delegations).some(d => d.toId === user().id);
@@ -3564,6 +3991,17 @@ window.HRM_TRACE = {"schema_version":"1.0","source":{"document":"SRS_HRM_System_
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY || !e.newValue) return;
+    const stored = readStored(); if (!stored) return;
+    const openId = document.querySelector('#modal-root form[data-form="core-approval"] [name="id"]')?.value;
+    adoptStored(stored);
+    const r = openId && list(state.requests).find(x => x.id === openId || x.legacyId === openId);
+    if (r && r.status !== 'pending') { closeModal(); toast(`${r.id} · Đơn này vừa được xử lý ở phiên khác (${STATUS_VI[r.status] || r.status}). Trạng thái đã được đọc lại.`, 'info'); }
+    if (!document.querySelector('.modal')) render();
+  });
+  // Bấm ra ngoài menu demo thì đóng menu.
+  document.addEventListener('click', e => { if (!demoOpen || e.target.closest?.('#upg-demo-panel,#upg-demo-toggle')) return; demoOpen = false; render(); });
   window.addEventListener('hashchange', () => { mobileOpen = false; demoOpen = false; render(); document.getElementById('main')?.focus({ preventScroll: true }); });
   render();
 })();

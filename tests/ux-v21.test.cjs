@@ -81,24 +81,22 @@ function* everyPage(app) {
   for (const r of ROLES) { app.role(r); for (const id of routeIds(app.C)) if (app.C.canView(id)) yield [r, id, app.go('#/' + app.C.pathOf(id))]; }
 }
 
-test('UXV21-SHELL-01: thanh demo một hàng — nhãn Dữ liệu mẫu, nút Công cụ demo; công cụ nằm trong bảng riêng, đặt lại tách khỏi công cụ khác; Esc đóng bảng', () => {
+test('UXV21-SHELL-01: (cập nhật cho v3) nhãn Bản demo trên thanh trên; công cụ demo nằm trong menu riêng, đặt lại tách khỏi công cụ khác; Esc đóng menu', () => {
   const app = boot(), html = app.go('#/tong-quan');
-  const bar = html.split('<div class="upg-demo-panel"')[0], panel = html.split('<div class="upg-demo-panel"')[1].split('<div class="app-shell"')[0];
-  assert.match(bar, /<strong>Dữ liệu mẫu<\/strong>/);
-  assert.match(bar, /id="upg-demo-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="upg-demo-panel"/);
-  assert.doesNotMatch(bar, /role-switch|demo-clock|app-reset/);
-  assert.match(panel, /hidden>/);
+  const top = html.split('<header class="topbar">')[1].split('</header>')[0], panel = html.split('<div class="upg-demo-panel')[1].split('<main')[0];
+  assert.match(top, /id="upg-demo-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="upg-demo-panel"[^>]*>[\s\S]*<span>Bản demo<\/span>/);
+  assert.doesNotMatch(top, /role-switch|demo-clock|app-reset/);
+  assert.doesNotMatch(html, /upg-demo-bar/, 'không còn dải demo riêng phía trên');
+  assert.match(panel, /hidden>/); assert.match(panel, /<strong>Dữ liệu mẫu<\/strong>/);
   const tools = panel.split('upg-demo-danger')[0], danger = panel.split('upg-demo-danger')[1];
   for (const x of ['id="role-switch"', 'id="demo-clock"', 'upg-run-job']) assert.ok(tools.includes(x), x);
   assert.ok(!tools.includes('app-reset') && danger.includes('data-action="app-reset"'));
   app.click('app-demo-toggle');
   assert.match(app.nodes.get('app').innerHTML, /aria-expanded="true"/);
-  assert.doesNotMatch(app.nodes.get('app').innerHTML.split('<div class="app-shell"')[0], /aria-label="Công cụ demo" hidden/);
+  assert.doesNotMatch(app.nodes.get('app').innerHTML, /aria-label="Menu bản demo" hidden/);
   app.key('Escape');
   assert.match(app.nodes.get('app').innerHTML, /aria-expanded="false"/);
-  assert.match(src.styles().find(s => s.name === 'upgrade.css').code, /--demo-h:40px/);
 });
-
 test('UXV21-SHELL-02: đặt lại dữ liệu mẫu luôn qua hộp xác nhận', () => {
   const app = boot(); app.go('#/tong-quan');
   app.C.state.upg.clock = '2026-12-10';
@@ -162,9 +160,8 @@ test('UXV21-LABEL-01: không còn nút "Mở" / "Mở việc" chung chung; Tổn
   const app = boot();
   for (const [r, id, html] of everyPage(app)) for (const m of html.matchAll(/<button[^>]*>((?:(?!<\/button>)[\s\S])*)<\/button>/g)) assert.doesNotMatch(m[1].replace(/<[^>]+>/g, '').trim(), /^Mở( việc)?$/, `${r} ${id}`);
   app.role('employee'); const html = app.go('#/tong-quan');
-  assert.match(html, /Chờ bạn xử lý/); assert.match(html, /Việc của bạn/);
+  assert.match(html, /Cần tôi xử lý \(\d+\)/); assert.match(html, /Công việc của tôi \(\d+\)/);
   assert.match(html, /class="text-link upg-strong upg-object-link" data-action="ops-task-detail" data-id="TK\d+"/);
-  assert.match(html, /Xem tất cả trong Hộp yêu cầu/);
   assert.match(html, /upg-due is-(over|today)/);
   app.go('#/tong-quan'); app.click('app-guide');
   assert.match(app.nodes.get('modal-root').innerHTML, /Xem lịch làm việc/);
@@ -275,7 +272,7 @@ test('UXV21-COUNT-01: số màn mở được theo vai trò giữ mốc 28, 33, 
 
 test('UXV21-CAL-01: lịch tháng có chú giải và nhãn thứ/ngày cho dạng danh sách trên điện thoại; ngày vẫn đọc được bằng trình đọc màn hình', () => {
   const app = boot(); app.role('employee');
-  const html = mainOf(app.go('#/lich-lam-viec'));
+  const html = mainOf(app.go('#/lich-lam-viec?v=thang'));
   assert.match(html, /class="upg-cal-legend"/);
   for (const x of ['Hôm nay', 'Cuối tuần', 'Nghỉ · chờ duyệt', 'Nghỉ · đã duyệt']) assert.ok(html.includes(`</i>${x}</li>`), x);
   assert.match(html, /<span class="upg-cal-wd" aria-hidden="true">T5 · 03\/12\/2026<\/span>/);

@@ -72,7 +72,7 @@ test('1. Full app boots; all route/role combinations render and real modal close
   assert.equal(C.state.goals.length, 3);
   assert.ok(C.state.tasks.length >= 5);
   assert.ok(C.state.gov.dsrs.length > 0);
-  assert.match(app.nodes.get('app').innerHTML, /<strong>Dữ liệu mẫu<\/strong>[\s\S]*Công cụ demo/);
+  assert.match(app.nodes.get('app').innerHTML, /Bản demo[\s\S]*<strong>Dữ liệu mẫu<\/strong>/);
   const payslipGate = ctx.HRMOps.views.payslip(C);
   assert.match(payslipGate, /Mô phỏng xác thực thành công/);
   assert.match(payslipGate, /Không yêu cầu mật khẩu hoặc mã OTP thật/);

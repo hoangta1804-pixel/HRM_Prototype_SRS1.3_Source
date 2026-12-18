@@ -1,4 +1,4 @@
-// Kiểm kê v2.1 trên trình duyệt thật (Edge/Chrome headless qua CDP): 7 kích thước × 7 vai trò × mọi đường dẫn được phép.
+// Kiểm kê v2.1 + v3 trên trình duyệt thật (Edge/Chrome headless qua CDP): 7 kích thước × 7 vai trò × mọi đường dẫn được phép.
 // Chạy: npm start (cửa sổ khác), rồi  node tests/browser/inventory.cjs "<đường dẫn msedge.exe hoặc chrome>"
 // Không thuộc npm test. Hồ sơ trình duyệt tạm đặt trong thư mục tạm của hệ điều hành.
 const {spawn}=require('child_process');
@@ -22,14 +22,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const ok=ids.filter(i=>C.canView(i));res.counts.push(ok.length);
     for(const i of ok){location.hash='#/'+C.pathOf(i);await sl(45);res.visits++;
      if(document.documentElement.scrollWidth>innerWidth+1)res.hscroll.push(role+':'+i);
-     const ns=document.querySelector('.nav-scroll');if(${w}>=768&&ns&&ns.scrollWidth>ns.clientWidth+1)res.navscroll++;
-     const bar=document.querySelector('.upg-demo-bar');res.demoH.add(Math.round(bar.getBoundingClientRect().height));
-     if(${w}>=768)res.sideTop.add(Math.round(document.querySelector('.sidebar').getBoundingClientRect().top));
+     const ns=document.querySelector('.nav-scroll');if(${w}>=1024&&ns&&ns.scrollWidth>ns.clientWidth+1)res.navscroll++;
+     const bar=document.querySelector('.topbar');res.demoH.add(Math.round(bar.getBoundingClientRect().height));if(document.querySelector('.upg-demo-bar'))res.plainOpen+=1000;
+     if(${w}>=1024)res.sideTop.add(Math.round(document.querySelector('.sidebar').getBoundingClientRect().top));
      for(const b of document.querySelectorAll('#main button'))if(/^Mở( việc)?$/.test(b.textContent.trim()))res.plainOpen++;
      if(${w}===390)for(const el of document.querySelectorAll('#main *')){if(!el.offsetParent||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;if(parseFloat(getComputedStyle(el).fontSize)<14)res.small++;}
     }}
    res.demoH=[...res.demoH];res.sideTop=[...res.sideTop];return JSON.stringify(res);})()`);
-  const o=JSON.parse(r);summary.push({size:w+'x'+h,visits:o.visits,pageHScroll:o.hscroll.length,examples:o.hscroll.slice(0,4),navHScroll:o.navscroll,demoBarH:o.demoH,sidebarTop:o.sideTop,counts:o.counts.join(','),plainOpen:o.plainOpen,smallText:w===390?o.small:undefined});
+  const o=JSON.parse(r);summary.push({size:w+'x'+h,visits:o.visits,pageHScroll:o.hscroll.length,examples:o.hscroll.slice(0,4),navHScroll:o.navscroll,topbarH:o.demoH,sidebarTop:o.sideTop,counts:o.counts.join(','),plainOpen:o.plainOpen,smallText:w===390?o.small:undefined});
   console.log(JSON.stringify(summary[summary.length-1]));
  }
  s.close();p.kill();process.exit(0)})();

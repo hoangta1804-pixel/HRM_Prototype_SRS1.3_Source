@@ -420,12 +420,12 @@
       const mine = r.requesterId === uid, act = actionable.has(r.id);
       let why = '';
       if (act) { const mgr = managerOf(r.requesterId), d = ['leave', 'leave_cancel', 'timesheet', 'shift', 'attendance'].includes(r.type) && mgr !== uid ? viaDelegation(uid, mgr, 'leave') : r.type === 'profile' && !has('hr_admin') ? delegationsTo(uid, 'profile')[0] : null; why = d ? `Ủy quyền từ ${nameOf(d.fromId)} (${d.id})` : 'Người duyệt'; }
-      items.push({ key: 'rq:' + r.id, code: r.id, alias: r.legacyId || '', kind: 'request', type: r.type, typeLabel: REQ_TYPES[r.type] || 'Yêu cầu', title: r.title, who: r.requester || nameOf(r.requesterId), whoId: r.requesterId, date: r.created, status: LEGACY_STATUS[r.status] || r.status, mine, actionable: act, done: !!r.decidedBy && r.decidedBy === uid, why, open: { action: 'upg-inbox-open', id: r.id } });
+      items.push({ key: 'rq:' + r.id, obj: 'rq:' + r.id, code: r.id, alias: r.legacyId || '', kind: 'request', type: r.type, typeLabel: REQ_TYPES[r.type] || 'Yêu cầu', title: r.title, who: r.requester || nameOf(r.requesterId), whoId: r.requesterId, date: r.created, status: LEGACY_STATUS[r.status] || r.status, mine, actionable: act, done: !!r.decidedBy && r.decidedBy === uid, why, open: { action: 'upg-inbox-open', id: r.id } });
     }
     for (const p of idps()) for (const v of p.versions) {
       const role = idpRole(p, v);
       const title = `IDP · ${nameOf(p.ownerId)} · ${p.name}${v.no > 1 ? ' (v' + v.no + ')' : ''}`;
-      const base = { kind: 'idp', type: 'idp', typeLabel: 'IDP', title, who: nameOf(p.ownerId), whoId: p.ownerId, date: v.submittedAt || p.history[p.history.length - 1]?.at, open: { action: 'upg-go-path', path: 'phat-trien/idp/' + p.id + '?v=' + v.no }, code: p.id + ' v' + v.no };
+      const base = { obj: 'idp:' + p.id, kind: 'idp', type: 'idp', typeLabel: 'IDP', title, who: nameOf(p.ownerId), whoId: p.ownerId, date: v.submittedAt || p.history[p.history.length - 1]?.at, open: { action: 'upg-go-path', path: 'phat-trien/idp/' + p.id + '?v=' + v.no }, code: p.id + ' v' + v.no };
       if (p.ownerId === uid && p.everSubmitted && v.submittedAt) items.push({ ...base, key: 'idp-mine:' + p.id + v.no, status: v.status, mine: true });
       if (v.status === 'pending' && (role.role === 'manager' || role.role === 'delegate') && canDecideIdp(p, v).ok) items.push({ ...base, key: 'idp:' + p.id + v.no, status: 'pending', actionable: true, why: role.delegation ? `Thực hiện thay ${nameOf(role.delegation.fromId)} theo ủy quyền ${role.delegation.id}` : 'Quản lý trực tiếp', due: v.submittedAt ? addDays(v.submittedAt, 15) : null });
       if (role.role === 'manager' && isOverdue(p) && v === effectiveVersion(p)) items.push({ ...base, key: 'idp-over:' + p.id, title: 'Kế hoạch quá kỳ · ' + nameOf(p.ownerId), status: 'overdue_period', actionable: true, why: 'Quản lý trực tiếp', due: p.periodEnd });
@@ -434,7 +434,7 @@
     for (const c of cmts()) {
       const acc = cmtAccess(c); if (!acc) continue;
       const party = partyOf(c, uid), title = acc === 'minimal' && c.level !== 'normal' ? 'Cam kết ' + c.id : c.level === 'salary' && party !== 'beneficiary' && !has('cb') ? 'Có cập nhật cam kết thuộc nhóm Lương & đãi ngộ' : c.title;
-      const base = { kind: 'commitment', type: 'commitment', typeLabel: 'Cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: c.createdAt, code: c.id, due: c.currentDue, open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } };
+      const base = { obj: 'ck:' + c.id, kind: 'commitment', type: 'commitment', typeLabel: 'Cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: c.createdAt, code: c.id, due: c.currentDue, open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } };
       const push = (why, status, extra = {}) => items.push({ ...base, key: 'ck:' + c.id + ':' + why, status, actionable: true, why, ...extra });
       if (c.status === 'awaiting' && party && !c.confirmations[party]) push(party === 'beneficiary' ? 'Người hưởng · cần xác nhận' : 'Chủ trách nhiệm · cần xác nhận', 'awaiting');
       if (c.amend && party && !c.amend.confirm[party]) push('Xác nhận bản sửa v' + c.amend.no, 'awaiting');
@@ -451,15 +451,26 @@
       if (t.assigneeId !== uid || t.status !== 'open') continue;
       const c = getCmt(t.cmtId); if (!c || !cmtAccess(c)) continue;
       const title = c.level === 'salary' && !has('cb') && c.beneficiaryId !== uid ? 'Có cập nhật cam kết thuộc nhóm Lương & đãi ngộ' : `${t.title} · ${t.kind === 'handover' && c.pendingOwnerId === uid ? c.id : c.title}`;
-      items.push({ key: 'wi:' + t.id, code: t.id, kind: 'task', type: 'commitment', typeLabel: t.kind === 'handover' ? 'Bàn giao cam kết' : 'Nhắc cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: t.createdAt, due: t.due, status: t.kind === 'handover' ? 'needs_assignment' : t.kind === 'overdue' ? 'overdue' : 'due_soon', actionable: true, why: t.kind === 'overdue' ? 'Người dự phòng' : t.kind === 'handover' ? 'Người nhận bàn giao' : 'Chủ trách nhiệm', open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } });
+      items.push({ key: 'wi:' + t.id, obj: 'ck:' + c.id, code: t.id, kind: 'task', type: 'commitment', typeLabel: t.kind === 'handover' ? 'Bàn giao cam kết' : 'Nhắc cam kết', title, who: nameOf(c.beneficiaryId), whoId: c.beneficiaryId, date: t.createdAt, due: t.due, status: t.kind === 'handover' ? 'needs_assignment' : t.kind === 'overdue' ? 'overdue' : 'due_soon', actionable: true, why: t.kind === 'overdue' ? 'Người dự phòng' : t.kind === 'handover' ? 'Người nhận bàn giao' : 'Chủ trách nhiệm', open: { action: 'upg-go-path', path: 'cam-ket/' + c.id } });
     }
     return items;
   }
-  const inboxTab = (tab, items = inboxItems()) => { const seen = new Set(); return items.filter(i => tab === 'mine' ? i.mine : tab === 'pending' ? i.actionable : i.done).filter(i => { const k = tab + (i.kind === 'commitment' || i.kind === 'task' ? i.key : i.key); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  // Mỗi đối tượng (đơn, kế hoạch, cam kết — kể cả việc nhắc hạn của cam kết) là một dòng; giữ hạn sớm nhất (v3 · cùng quy tắc đếm cho menu, Tổng quan, Hộp yêu cầu).
+  const inboxTab = (tab, items = inboxItems()) => {
+    const by = new Map();
+    for (const i of items.filter(i => tab === 'mine' ? i.mine : tab === 'pending' ? i.actionable : i.done)) {
+      const k = i.obj || i.key, cur = by.get(k);
+      if (!cur) { by.set(k, { ...i, whys: i.why ? [i.why] : [] }); continue; }
+      if (i.why && !cur.whys.includes(i.why)) cur.whys.push(i.why);
+      if (i.due && (!cur.due || i.due < cur.due)) cur.due = i.due;
+      if (cur.kind === 'task' && i.kind === 'commitment') Object.assign(cur, { kind: i.kind, title: i.title, typeLabel: i.typeLabel, status: i.status, code: i.code, date: i.date });
+    }
+    return [...by.values()].map(({ whys, ...i }) => ({ ...i, why: whys.join(' · ') }));
+  };
   const pendingCount = () => inboxTab('pending').length;
 
   // Nhãn hạn: quá hạn / đến hạn / còn lại — luôn có chữ, không chỉ màu.
-  const dueBadge = due => { if (!due) return ''; const d = diffDays(clock(), due); return `<span class="upg-due ${d < 0 ? 'is-over' : d === 0 ? 'is-today' : ''}">${d < 0 ? 'Quá hạn ' + -d + ' ngày' : d === 0 ? 'Đến hạn hôm nay' : 'Còn ' + d + ' ngày'} · ${fmt(due)}</span>`; };
+  const dueBadge = due => { if (!due) return ''; const d = diffDays(clock(), due); return `<span class="upg-due ${d < 0 ? 'is-over' : d === 0 ? 'is-today' : d <= 3 ? 'is-soon' : ''}">${d < 0 ? 'Quá hạn ' + -d + ' ngày' : d === 0 ? 'Đến hạn hôm nay' : 'Còn ' + d + ' ngày'} · ${fmt(due)}</span>`; };
   const linkBtn = (label, action, data) => `<button type="button" class="text-link upg-strong upg-object-link" data-action="${action}" ${Object.entries(data).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>${h(label)}</button>`;
   function nextGroups(items) {
     const groups = [['pending', 'Chờ bạn xử lý'], ['own', 'Việc của bạn']].map(([k, label]) => [label, items.filter(n => n.group === k)]).filter(([, rows]) => rows.length);
@@ -501,54 +512,129 @@
   // Nhóm "Tạo yêu cầu" ở thẻ Tôi gửi: chỉ biểu mẫu vai trò hiện tại được dùng.
   function createMenu() {
     const isEmp = me().role === 'employee', own = C.state.profile?.id === me().id;
-    const items = [isEmp && C.canView('leave') ? ['Xin nghỉ', 'ops-leave-new'] : null, isEmp && C.canView('shifts') ? ['Đổi ca', 'ops-shift-request'] : null, isEmp && C.canView('attendance') ? ['Điều chỉnh chấm công', 'ops-correction'] : null, own ? ['Cập nhật hồ sơ', 'core-profile-edit'] : null].filter(Boolean);
+    const items = [isEmp && C.canView('leave') ? ['Đơn nghỉ phép', 'ops-leave-new'] : null, isEmp && C.canView('shifts') ? ['Đổi ca', 'ops-shift-request'] : null, isEmp && C.canView('attendance') ? ['Điều chỉnh chấm công', 'ops-correction'] : null, own ? ['Cập nhật hồ sơ', 'core-profile-edit'] : null].filter(Boolean);
     if (!items.length) return '';
     return `<details class="upg-more upg-create"><summary class="btn btn-secondary" aria-haspopup="true">${C.icon('plus', 16)}<span>Tạo yêu cầu</span></summary><div class="upg-more-menu" role="group" aria-label="Tạo yêu cầu">${items.map(([l, a]) => btn(l, a, {}, 'ghost')).join('')}</div></details>`;
+  }
+  /* ================================================================ Tổng quan v3 (docs/ux-v3-audit.md mục 4) ================================================================ */
+  const WEEKDAY = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const longDate = d => WEEKDAY[new Date(d + 'T00:00:00Z').getUTCDay()] + ', ' + fmt(d);
+  // ops.js tính chấm công theo ngày cố định của bộ mẫu; Tổng quan không tự đổi ngày gốc (XĐ-02).
+  const OPS_DAY = '2026-12-03';
+  const canTeam = () => has('line_manager') && reportsOf(me().id).length > 0;
+  const dashParam = () => new URLSearchParams(String(location.hash || '').split('?')[1] || '').get('tab');
+  const TASK_LABEL = { todo: 'Cần làm', in_progress: 'Đang làm', returned: 'Cần bổ sung', submitted: 'Chờ nghiệm thu', accepted: 'Đã nghiệm thu' };
+  const taskOpen = t => !['accepted', 'cancelled'].includes(t.status);
+  // Ca hôm nay: chỉ dùng dữ liệu thật của bộ mẫu; thiếu dữ liệu hiện "—" kèm lý do, không tạo nút chấm công giả.
+  function shiftToday() {
+    const day = clock();
+    if (me().role !== 'employee' || !C.canView('attendance')) return { value: '—', sub: 'Bộ dữ liệu mẫu chưa có lịch ca và chấm công cho tài khoản này; chấm công mẫu chỉ có ở vai trò Nhân viên.' };
+    const sh = list(C.state.shifts).find(s => s.date === day) || (!isWeekend(day) ? { start: '08:30', end: '17:30', name: 'Hành chính' } : null);
+    if (!sh) return { value: 'Ngày nghỉ', sub: 'Không có ca theo lịch mẫu.' };
+    const value = `${sh.start}–${sh.end}`, a = C.state.attendance || {};
+    if (day !== OPS_DAY || a.date !== day) return { value, sh, sub: `Ca ${sh.name} · Chấm công mẫu chỉ có cho ngày ${fmt(OPS_DAY)}, đồng hồ mẫu đang là ${fmt(day)}.` };
+    if (a.source === 'EXTERNAL_READONLY') return { value, sh, a, sub: `Ca ${sh.name} · Công do nguồn bên ngoài ghi nhận (chỉ đọc)` };
+    if (a.outTime) return { value, sh, a, sub: `Ca ${sh.name} · Đã ra ca ${a.outTime}` };
+    if (a.inTime) return { value, sh, a, sub: `Ca ${sh.name} · Đã vào ca lúc ${a.inTime}`, button: btn('Ra ca', 'ops-checkout', {}, 'primary') };
+    return { value, sh, a, sub: `Ca ${sh.name} · Chưa vào ca`, button: btn('Vào ca', 'ops-checkin', {}, 'primary') };
+  }
+  const openAttrs = i => { const pk = peekOf(i); return pk ? `data-action="upg-inbox-peek" data-kind="${pk.kind}" data-id="${h(pk.id)}"${pk.no ? ` data-no="${pk.no}"` : ''}` : `data-action="${i.open.action}" ${i.open.action === 'upg-go-path' ? `data-path="${h(i.open.path)}"` : `data-id="${h(i.open.id)}"`}`; };
+  const objLink = (title, attrs) => `<button type="button" class="text-link upg-strong upg-object-link" ${attrs}>${h(title)}</button>`;
+  // Cần làm trước: việc cần tôi xử lý + việc của tôi + kế hoạch nháp; mỗi đối tượng một dòng; quá hạn → hôm nay → hạn gần → chưa có hạn.
+  function focusItems() {
+    const uid = me().id, out = [], seen = new Set();
+    const push = x => { const t = 't:' + fold(x.title); if (seen.has(x.obj) || seen.has(t)) return; seen.add(x.obj); seen.add(t); out.push(x); };
+    for (const i of inboxTab('pending')) push({ obj: i.obj || i.key, title: i.title, sub: `Cần tôi xử lý · ${i.typeLabel} · ${i.who}`, due: i.due || '', attrs: openAttrs(i), src: 'pending' });
+    for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && taskOpen(t) && t.status !== 'submitted')) push({ obj: 'tk:' + t.id, title: t.title, sub: `Công việc của tôi · ${TASK_LABEL[t.status] || statusLabel(t.status)}`, due: t.due || '', attrs: `data-action="ops-task-detail" data-id="${h(t.id)}"`, src: 'task' });
+    const plan = currentPlanOf(uid), v = plan && (openVersion(plan) || effectiveVersion(plan));
+    if (v && ['draft', 'returned'].includes(v.status)) push({ obj: 'idp:' + plan.id, title: v.status === 'returned' ? 'Sửa kế hoạch phát triển theo góp ý' : 'Hoàn thiện kế hoạch phát triển', sub: `Kế hoạch của tôi · ${plan.name} · ${v.competencies.length} năng lực đã chọn`, due: '', attrs: 'data-action="upg-go-path" data-path="phat-trien/idp"', src: 'own' });
+    const rank = x => { if (!x.due) return 3; const d = diffDays(clock(), x.due); return d < 0 ? 0 : d === 0 ? 1 : 2; };
+    return out.sort((a, b) => rank(a) - rank(b) || String(a.due).localeCompare(String(b.due)));
+  }
+  function agendaToday() {
+    const day = clock(), uid = me().id, rows = [], st = shiftToday();
+    if (st.sh) rows.push([st.sh.start, `Ca ${st.sh.name} · ${st.sh.start}–${st.sh.end}`]);
+    if (st.a?.inTime) rows.push([st.a.inTime, 'Đã vào ca']);
+    if (st.a?.outTime) rows.push([st.a.outTime, 'Đã ra ca']);
+    for (const l of list(C.state.leaves).filter(l => (l.ownerId || 'E001') === uid && ['pending', 'approved'].includes(l.status) && l.start <= day && l.end >= day)) rows.push(['Cả ngày', `Nghỉ phép · ${l.status === 'approved' ? 'đã duyệt' : 'chờ duyệt'}`]);
+    for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && taskOpen(t) && t.due === day)) rows.push(['Trong ngày', 'Hạn công việc: ' + t.title]);
+    for (const c of visibleCmts().filter(c => (c.ownerId === uid || c.beneficiaryId === uid) && OPEN_CMT.includes(c.status) && c.currentDue === day)) rows.push(['Trong ngày', 'Hạn cam kết: ' + (c.level === 'salary' && !has('cb') && c.beneficiaryId !== uid ? c.id : c.title)]);
+    return rows.sort((a, b) => (/^\d/.test(a[0]) ? 0 : 1) - (/^\d/.test(b[0]) ? 0 : 1) || a[0].localeCompare(b[0]));
+  }
+  function internalNotices() {
+    const uid = me().id, out = [];
+    for (const d of list(C.state.handbookDocs).filter(d => d.status === 'published' && d.ackRequired && !list(C.state.handbookAcks).some(a => a.id === d.id && a.version === d.version && a.userId === uid))) out.push(`<li><a href="#/noi-bo/so-tay">${h(d.title)}</a><small>Tài liệu cần xác nhận đã đọc · phiên bản ${h(d.version)}</small></li>`);
+    for (const r of list(C.state.recognitions).filter(r => r.date && r.date >= addDays(clock(), -7) && r.date <= clock()).slice(0, 3)) out.push(`<li><a href="#/noi-bo">${h(r.from)} ghi nhận ${h(r.to)}</a><small>${h(r.value)} · ${fmt(r.date)}</small></li>`);
+    return out;
+  }
+  const v3stat = (label, value, sub, action, data, extra = '', cls = '', more = '') => `<div class="v3-stat ${cls}">${action ? `<button type="button" class="v3-stat-link" data-action="${action}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>` : '<div class="v3-stat-link">'}<span class="v3-stat-label">${h(label)}</span><strong class="v3-stat-value">${h(value)}</strong><small>${h(sub)}${more ? `<span class="v3-more"> · ${h(more)}</span>` : ''}</small>${action ? '</button>' : '</div>'}${extra}</div>`;
+  function myDash() {
+    const uid = me().id, st = shiftToday(), mineOpen = inboxTab('mine').filter(i => ['pending', 'awaiting'].includes(i.status));
+    const all = focusItems(), dueSoon = all.filter(x => x.due && diffDays(clock(), x.due) <= 7), over = dueSoon.filter(x => diffDays(clock(), x.due) < 0).length;
+    const bal = me().role === 'employee' && C.canView('leave') && window.HRMOps?.balance ? window.HRMOps.balance(C) : null;
+    const cells = [v3stat('Ca hôm nay', st.value, st.sub, C.canView('attendance') && st.sh ? 'upg-go-path' : '', { path: 'lich-lam-viec?bang=hom-nay' }, st.button ? `<div class="v3-stat-action">${st.button}</div>` : '', 'v3-stat-shift')];
+    if (bal) cells.push(v3stat('Phép còn lại', bal.available + ' ngày', `Đang giữ chỗ ${bal.reserved} ngày · đã dùng ${bal.used}/${bal.opening}`, 'upg-go-path', { path: 'lich-lam-viec?bang=nghi-phep' }));
+    cells.push(v3stat('Đơn tôi gửi đang chờ', mineOpen.length, mineOpen.length ? 'Chờ người duyệt quyết định' : 'Không có đơn đang chờ', 'upg-go-path', { path: 'hop-yeu-cau?tab=mine' }));
+    cells.push(v3stat('Việc đến hạn', dueSoon.length, `Quá hạn ${over} · trong 7 ngày tới ${dueSoon.length - over}`, 'upg-go-path', { path: 'hop-yeu-cau?tab=pending' }));
+    const nPend = all.filter(x => x.src === 'pending').length, nTask = list(C.state.tasks).filter(t => (t.ownerId === uid || t.reviewerId === uid) && taskOpen(t)).length;
+    const top = all.slice(0, 5);
+    const focus = `<section class="card v3-card v3-focus"><div class="card-header"><h2>Cần làm trước</h2><span class="v3-card-meta">${top.length}/${all.length} việc</span></div><div class="card-body">${top.length ? `<ol class="v3-focus-list">${top.map(x => `<li class="v3-focus-row"><span class="v3-focus-main">${objLink(x.title, x.attrs)}<small>${h(x.sub)}</small></span>${x.due ? dueBadge(x.due) : '<span class="upg-due is-none">Chưa có hạn</span>'}</li>`).join('')}</ol>` : `<div class="v3-empty"><strong>Bạn đã xử lý hết việc hôm nay</strong>${C.canView('shifts') ? '<a href="#/lich-lam-viec">Xem lịch làm việc</a>' : ''}</div>`}<p class="v3-card-links"><a href="#/hop-yeu-cau?tab=pending">Cần tôi xử lý (${nPend})</a><a href="#/cong-viec">Công việc của tôi (${nTask})</a></p></div></section>`;
+    const ag = agendaToday();
+    const agenda = `<section class="card v3-card"><div class="card-header"><h2>Lịch hôm nay</h2>${C.canView('shifts') ? '<a class="v3-card-action" href="#/lich-lam-viec?v=tuan">Xem tuần</a>' : ''}</div><div class="card-body">${ag.length ? `<ul class="v3-agenda">${ag.map(([t, x]) => `<li><span class="v3-agenda-time">${h(t)}</span><span>${h(x)}</span></li>`).join('')}</ul>` : '<p class="muted">Hôm nay chưa có lịch hoặc hạn nào cho tài khoản này.</p>'}</div></section>`;
+    const nt = internalNotices();
+    const notices = `<section class="card v3-card"><div class="card-header"><h2>Thông báo nội bộ</h2><a class="v3-card-action" href="#/noi-bo">Xem Nội bộ</a></div><div class="card-body">${nt.length ? `<ul class="v3-notice-list">${nt.join('')}</ul>` : '<p class="muted">Không có tài liệu cần xác nhận hay ghi nhận mới trong 7 ngày.</p>'}</div></section>`;
+    return `<div class="v3-strip v3-strip-${cells.length}">${cells.join('')}</div><div class="v3-dash-grid"><div class="v3-col-main">${focus}</div><div class="v3-col-side">${agenda}${notices}</div></div>`;
+  }
+  const leavesOf = pid => list(C.state.leaves).filter(l => (l.ownerId || 'E001') === pid && ['pending', 'approved'].includes(l.status));
+  function teamDash(teamIds) {
+    const day = clock(), pend = inboxTab('pending');
+    const offToday = teamIds.filter(p => leavesOf(p).some(l => l.status === 'approved' && l.start <= day && l.end >= day));
+    const withLeaveData = teamIds.filter(p => list(C.state.leaves).some(l => (l.ownerId || 'E001') === p)).length;
+    const teamTasks = list(C.state.tasks).filter(t => teamIds.includes(t.ownerId) && taskOpen(t));
+    const overdue = teamTasks.filter(t => t.due && t.due < day);
+    const byType = pend.reduce((m, i) => (m[i.typeLabel] = (m[i.typeLabel] || 0) + 1, m), {});
+    const cells = [
+      v3stat('Đang làm việc', `${teamIds.length - offToday.length}/${teamIds.length}`, `Tính đến ${fmt(day)}`, 'upg-go-path', { path: 'lich-lam-viec?bang=hom-nay' }, '', '', 'không gồm người nghỉ đã duyệt'),
+      v3stat('Nghỉ hôm nay', offToday.length, `Tính đến ${fmt(day)}`, 'upg-go-path', { path: 'lich-lam-viec?bang=nghi-phep' }, '', '', `dữ liệu nghỉ có cho ${withLeaveData}/${teamIds.length} người`),
+      v3stat('Chờ tôi duyệt', pend.length, 'Mọi thời điểm', 'upg-go-path', { path: 'hop-yeu-cau?tab=pending' }, '', 'v3-stat-pending', Object.entries(byType).map(([k, n]) => `${k} ${n}`).join(' · ') || 'không có việc chờ'),
+      v3stat('Việc quá hạn', overdue.length, `Tính đến ${fmt(day)}`, 'upg-task-overdue', {}, '', '', 'công việc của nhóm')
+    ];
+    const reqRows = pend.slice(0, 8).map(i => { const r = i.kind === 'request' ? list(C.state.requests).find(x => x.id === i.code) : null, l = r && ['leave', 'leave_cancel'].includes(r.type) ? list(C.state.leaves).find(x => x.id === r.relatedId) : null;
+      const when = l ? `${fmt(l.start)}–${fmt(l.end)} · ${l.days} ngày` : i.due ? 'Hạn ' + fmt(i.due) : 'Gửi ' + fmt(i.date);
+      return `<tr><td data-label="Người gửi"><strong>${h(i.who)}</strong><div class="secondary">${h(i.title)}</div></td><td data-label="Loại">${h(i.typeLabel)}</td><td data-label="Thời gian áp dụng" class="upg-nowrap">${h(when)}</td><td data-label="Trạng thái">${pill(i.status)}</td><td><button type="button" class="btn btn-secondary v3-open-req" ${openAttrs(i)}>Xem đơn</button></td></tr>`; }).join('');
+    const reqs = `<section class="card v3-card v3-requests"><div class="card-header"><h2>Đơn chờ duyệt</h2><span class="v3-card-meta">${pend.length} đơn · mọi thời điểm</span></div><div class="card-body">${pend.length ? `<div class="table-wrap"><table class="table upg-table v3-table"><thead><tr><th>Người gửi</th><th>Loại</th><th>Thời gian áp dụng</th><th>Trạng thái</th><th><span class="sr-only">Hành động</span></th></tr></thead><tbody>${reqRows}</tbody></table></div>${pend.length > 8 ? `<p class="v3-card-links"><a href="#/hop-yeu-cau?tab=pending">Xem tất cả ${pend.length} đơn trong Hộp yêu cầu</a></p>` : ''}` : '<div class="v3-empty"><strong>Không có đơn chờ bạn duyệt</strong><a href="#/hop-yeu-cau">Mở Hộp yêu cầu</a></div>'}</div></section>`;
+    const days = []; for (let d = day; days.length < 7; d = addDays(d, 1)) if (!isWeekend(d)) days.push(d);
+    const absent = teamIds.flatMap(p => leavesOf(p).filter(l => l.start <= days[days.length - 1] && l.end >= days[0]).map(l => ({ p, l }))).sort((a, b) => a.l.start.localeCompare(b.l.start));
+    const absence = `<section class="card v3-card"><div class="card-header"><h2>Lịch vắng mặt</h2><span class="v3-card-meta">${fmt(days[0])}–${fmt(days[days.length - 1])} · 7 ngày làm việc</span></div><div class="card-body">${absent.length ? `<ul class="v3-agenda">${absent.map(({ p, l }) => `<li><span class="v3-agenda-time">${fmt(l.start)}–${fmt(l.end)}</span><span>${h(nameOf(p))} · ${l.status === 'approved' ? 'vắng' : 'chờ duyệt'}</span></li>`).join('')}</ul>` : '<p class="muted">Không có lịch vắng trong 7 ngày làm việc tới.</p>'}<p class="small muted">Chỉ hiện tên và trạng thái, không hiện lý do nghỉ. Dữ liệu nghỉ mẫu có cho ${withLeaveData}/${teamIds.length} người.</p></div></section>`;
+    const risk = teamTasks.filter(t => t.due && diffDays(day, t.due) <= 2 && t.status !== 'submitted').sort((a, b) => a.due.localeCompare(b.due));
+    const late = `<section class="card v3-card"><div class="card-header"><h2>Việc sắp trễ</h2><span class="v3-card-meta">Quá hạn hoặc còn ≤ 2 ngày</span></div><div class="card-body">${risk.length ? `<ol class="v3-focus-list">${risk.map(t => `<li class="v3-focus-row"><span class="v3-focus-main">${objLink(t.title, `data-action="ops-task-detail" data-id="${h(t.id)}"`)}<small>Phụ trách: ${h(t.owner || nameOf(t.ownerId))} · ${h(TASK_LABEL[t.status] || statusLabel(t.status))}</small></span>${dueBadge(t.due)}</li>`).join('')}</ol>` : '<p class="muted">Không có việc sắp trễ.</p>'}</div></section>`;
+    return `<div class="v3-strip v3-strip-4">${cells.join('')}</div><div class="v3-dash-grid"><div class="v3-col-main">${reqs}${late}</div><div class="v3-col-side">${absence}</div></div>`;
+  }
+  // Ngăn chi tiết đơn nghỉ: tác động tới lịch nhóm — chỉ tên và trạng thái, không lý do của người khác.
+  function teamImpact(r) {
+    if (!r || !['leave', 'leave_cancel'].includes(r.type)) return '';
+    const l = list(C.state.leaves).find(x => x.id === r.relatedId); if (!l) return '';
+    const peers = reportsOf(managerOf(r.requesterId)).filter(p => p !== r.requesterId);
+    const clash = peers.flatMap(p => leavesOf(p).filter(x => x.start <= l.end && x.end >= l.start).map(x => `${nameOf(p)} · ${x.status === 'approved' ? 'vắng' : 'chờ duyệt'} ${fmt(x.start)}–${fmt(x.end)}`));
+    const known = peers.filter(p => list(C.state.leaves).some(x => (x.ownerId || 'E001') === p)).length;
+    const verdict = clash.length ? `<ul>${clash.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : known < peers.length ? '<p>Chưa có dữ liệu nghỉ của các thành viên khác trong nhóm, nên chưa đánh giá được trùng lịch.</p>' : '<p>Không trùng lịch nghỉ của thành viên khác trong nhóm.</p>';
+    return `<section class="v3-impact" aria-label="Tác động tới lịch nhóm"><h3>Tác động tới lịch nhóm</h3><p>${fmt(l.start)}–${fmt(l.end)} · ${l.days} ngày làm việc.</p>${verdict}<a href="#/lich-lam-viec?bang=nghi-phep">Mở trang Nghỉ phép</a></section>`;
   }
   /* ================================================================ Views ================================================================ */
   const views = {
     dashboard() {
-      const u = me(), uid = u.id, first = u.short || u.name;
-      const pend = inboxTab('pending'), mineOpen = inboxTab('mine').filter(i => ['pending', 'awaiting'].includes(i.status));
-      const next = pend.map(i => ({ group: 'pending', title: i.title, sub: `${i.typeLabel} · ${i.who}`, due: i.due || '9999', hasDue: Boolean(i.due), open: i.open.action === 'upg-go-path' ? [i.open.action, { path: i.open.path }] : [i.open.action, { id: i.open.id }] }));
-      const plan = currentPlanOf(uid);
-      if (plan) { const v = openVersion(plan) || effectiveVersion(plan); if (v && ['draft', 'returned'].includes(v.status)) next.unshift({ group: 'own', title: v.status === 'returned' ? 'Sửa kế hoạch phát triển theo góp ý' : 'Hoàn thiện kế hoạch phát triển', sub: `${plan.name} · ${v.competencies.length} năng lực đã chọn`, due: plan.periodStart, hasDue: false, open: ['upg-go-path', { path: 'phat-trien/idp' }] }); }
-      for (const t of list(C.state.tasks).filter(t => t.ownerId === uid && !['accepted', 'submitted'].includes(t.status)).slice(0, 3)) next.push({ group: 'own', title: t.title, sub: `Công việc · ${t.id} · ${statusLabel(t.status)}`, due: t.due || '9999', hasDue: Boolean(t.due), open: ['ops-task-detail', { id: t.id }] });
-      next.sort((a, b) => String(a.due).localeCompare(String(b.due)));
-      const metric = (label, value, sub, path, extra = '') => `<div class="upg-metric"><button type="button" class="upg-metric-link" data-action="upg-go-path" data-path="${path}"><span class="upg-metric-label">${h(label)}</span><strong>${h(value)}</strong><small>${h(sub)}</small></button>${extra}</div>`;
-      let metrics = [];
-      const att = C.state.attendance || {};
-      if (has('cb')) {
-        const run = C.state.payrollInternal?.runs?.[0];
-        metrics = [metric('Kỳ lương đang xử lý', C.state.payrollInternal?.runs?.length ?? 0, run ? 'Kỳ gần nhất · ' + (run.status || '') : 'Chưa có kỳ', 'tinh-luong'), metric('Việc chờ tôi xử lý', pend.length, 'Gồm cam kết nhóm Lương', 'hop-yeu-cau'), metric('Cam kết lương đang mở', cmts().filter(c => c.level === 'salary' && OPEN_CMT.includes(c.status)).length, 'Chỉ C&B được giao thấy', 'nhan-su/cam-ket')];
-      } else if (has('hr_admin')) {
-        const over = visibleCmts().filter(c => OPEN_CMT.includes(c.status) && c.level !== 'salary' && (c.needsAssignment || (c.currentDue && c.currentDue < clock()))).length;
-        metrics = [metric('Cam kết quá hạn hoặc thiếu người phụ trách', over, 'Trong đơn vị được giao', 'nhan-su/cam-ket'), metric('Đối soát đang mở', cmts().filter(c => c.status === 'reconciling' && inHrScope(uid, c.beneficiaryId)).length + (C.state.timeStatus === 'submitted' ? 1 : 0), 'Cam kết bị phản đối', 'nhan-su/cam-ket'), metric('Thử việc sắp đến hạn', DIRECTORY.filter(p => p.joined >= addDays(clock(), -60) && inHrScope(uid, p.id)).length, 'Trong 60 ngày gần đây', 'nhan-su/thu-viec')];
-      } else if (has('dpo')) {
-        const cases = list(C.state.dsrs).filter(d => !['completed', 'rejected'].includes(d.status));
-        const soon = cases.map(d => d.responseDue).sort()[0];
-        metrics = [metric('Vụ việc được giao', cases.length, soon ? 'Hạn phản hồi sớm nhất ' + fmt(soon) : 'Không có vụ việc mở', 'ca-nhan/quyen-rieng-tu'), metric('Sự cố dữ liệu đang mở', list(C.state.incidents).filter(i => !i.closedAt).length, 'Theo DEC-01', 'dpo/su-co'), metric('Việc chờ tôi xử lý', pend.length, 'Trong Hộp yêu cầu', 'hop-yeu-cau')];
-      } else if (has('security')) {
-        const expiring = list(S().delegations).filter(d => delegationActive(d) && diffDays(clock(), d.end) <= 2);
-        metrics = [metric('Ủy quyền sắp hết hạn', expiring.length, 'Trong 2 ngày tới', 'ca-nhan/uy-quyen'), metric('Truy cập bị từ chối', list(S().deniedLog).length, 'Ghi nhận trong phiên demo', 'quan-tri-truy-cap/nhat-ky'), metric('Ủy quyền đang hiệu lực', list(S().delegations).filter(delegationActive).length, 'Toàn hệ thống', 'ca-nhan/uy-quyen')];
-      } else if (has('executive')) {
-        const k = cmtKpis(S().ui.cmtPeriod);
-        metrics = [metric('Việc được giao duyệt', pend.length, 'Theo phân công', 'hop-yeu-cau'), metric('Nhân sự đang làm việc', DIRECTORY.length, 'Số liệu tổng hợp', 'bao-cao'), metric('Cam kết đúng hạn', k.rate, 'Toàn công ty, quý hiện tại', 'bao-cao/cam-ket')];
-      } else if (has('line_manager')) {
-        const team = reportsOf(uid), soon = visibleCmts().filter(c => (c.ownerId === uid || c.forwardedTo === uid) && c.status === 'tracking' && c.currentDue && diffDays(clock(), c.currentDue) <= 7);
-        const byType = pend.reduce((m, i) => (m[i.typeLabel] = (m[i.typeLabel] || 0) + 1, m), {});
-        metrics = [metric('Chờ tôi duyệt', pend.length, Object.entries(byType).map(([k, n]) => `${k} ${n}`).join(' · ') || 'Không có việc chờ', 'hop-yeu-cau'), metric('Đội hôm nay', `${team.length} người`, `${team.length - list(C.state.leaves).filter(l => l.status === 'approved' && l.start <= C.today && l.end >= C.today).length} khả dụng · không hiện lý do vắng`, 'lich-lam-viec'), metric('Cam kết tôi phụ trách đến hạn 7 ngày', soon.length, 'Gồm quá hạn', 'hop-yeu-cau')];
-      } else {
-        const running = att.inTime && !att.outTime;
-        const clockBtn = C.canView('attendance') ? (running ? btn('Ra ca', 'ops-checkout', {}, 'secondary') : !att.inTime ? btn('Vào ca', 'ops-checkin', {}, 'secondary') : '') : '';
-        metrics = [metric('Ca hôm nay', '08:30 – 17:30', running ? `Đang trong ca từ ${att.inTime}` : att.outTime ? `Đã ra ca ${att.outTime}` : 'Chưa vào ca', 'lich-lam-viec?bang=hom-nay', clockBtn), metric('Đơn đang chờ', mineOpen.length, 'Yêu cầu tôi gửi', 'hop-yeu-cau?tab=mine'), metric('Việc đến hạn', pend.length, 'IDP, cam kết cần xác nhận', 'hop-yeu-cau')];
-      }
-      return `<div class="upg-home"><div class="upg-greeting"><h1>Chào ${h(first)}</h1><span class="muted">${h(u.title)} · ${fmt(clock())}</span></div>
-        <section class="card upg-next"><div class="card-header"><h2>Việc tiếp theo</h2>${btn('Xem tất cả trong Hộp yêu cầu', 'upg-go-path', { path: 'hop-yeu-cau' }, 'ghost')}</div><div class="card-body">${next.length ? nextGroups(next.slice(0, 6)) : empty('Bạn đã xử lý hết việc cần làm', 'Việc mới được giao sẽ hiện ở đây.')}</div></section>
-        <div class="upg-metrics">${metrics.slice(0, 3).join('')}</div></div>`;
+      const u = me(), uid = u.id, first = u.short || u.name, team = canTeam(), want = dashParam();
+      const denied = want === 'nhom' && !team, scope = want === 'nhom' && team ? 'nhom' : want === 'toi' ? 'toi' : team ? 'nhom' : 'toi';
+      const seg = team ? `<nav class="v3-seg" aria-label="Phạm vi Tổng quan">${[['toi', 'Của tôi'], ['nhom', 'Nhóm của tôi']].map(([k, l]) => `<a class="v3-seg-item ${scope === k ? 'active' : ''}" href="#/tong-quan?tab=${k}" ${scope === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : '';
+      const notice = denied ? `<div class="upg-banner info" role="status">${C.icon('info', 16)}<span>Tài khoản này không quản lý nhóm nào nên không xem được phạm vi “Nhóm của tôi”. Đang hiển thị “Của tôi”.</span></div>` : '';
+      const teamIds = team ? reportsOf(uid) : [], teamName = 'Nhóm ' + (person(uid)?.unit || u.unit || '');
+      const scopeText = scope === 'nhom' ? `Phạm vi: ${teamName} · ${teamIds.length} người báo cáo trực tiếp` : 'Phạm vi: Của tôi';
+      const actions = scope === 'nhom' ? (pendingCount() ? btn('Xem đơn chờ duyệt', 'upg-go-path', { path: 'hop-yeu-cau?tab=pending' }) : '') : createMenu();
+      const header = `<div class="v3-dash-head"><div><h1>${scope === 'nhom' ? h(teamName) : 'Chào ' + h(first)}</h1><p class="v3-dash-sub"><span>${h(longDate(clock()))}</span><span aria-hidden="true">·</span><span>${h(scopeText)}</span></p></div><div class="v3-dash-actions">${seg}${actions}</div></div>`;
+      return `<div class="v3-dash" data-scope="${scope}">${notice}${header}${scope === 'nhom' ? teamDash(teamIds) : myDash()}</div>`;
     },
     approvals() {
-      const ui = S().ui, all = inboxItems(), tabs = [['mine', 'Tôi gửi'], ['pending', 'Chờ tôi xử lý'], ['done', 'Đã xử lý']];
+      const ui = S().ui, all = inboxItems(), tabs = [['pending', 'Cần tôi xử lý'], ['mine', 'Đơn tôi gửi'], ['done', 'Đã xử lý']];
       const qtab = (location.hash.split('?')[1] || '').match(/tab=(mine|pending|done)/)?.[1];
       const tab = qtab || ui.inboxTab || 'pending';
       const rowsAll = inboxTab(tab, all);
@@ -560,7 +646,6 @@
       const filtered = ui.inboxType !== 'all' || ui.inboxStatus !== 'all' || ui.inboxQ || ui.inboxFrom || ui.inboxTo;
       const nActive = [ui.inboxType !== 'all', ui.inboxStatus !== 'all', ui.inboxFrom, ui.inboxTo].filter(Boolean).length;
       const filters = `<form class="upg-filters" data-form="upg-inbox-filter"><label class="field upg-grow"><span>Từ khóa</span><input name="q" value="${h(ui.inboxQ)}" placeholder="Mã RQ, CK, tên người gửi…"></label><button class="btn btn-secondary" type="submit">Lọc</button>${filtered ? btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'ghost') : ''}<details class="upg-filter-more" ${nActive ? 'open' : ''}><summary>${C.icon('filter', 16)}<span>Bộ lọc khác${nActive ? ` · ${nActive} đang dùng` : ''}</span></summary><div class="upg-filter-grid"><label class="field"><span>Loại</span><select name="type"><option value="all">Tất cả</option>${types.map(t => `<option ${ui.inboxType === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select></label><label class="field"><span>Trạng thái</span><select name="status"><option value="all">Tất cả</option>${statuses.map(st => `<option value="${h(st)}" ${ui.inboxStatus === st ? 'selected' : ''}>${h(statusLabel(st))}</option>`).join('')}</select></label><label class="field"><span>Từ ngày</span><input type="date" name="from" value="${h(ui.inboxFrom)}"></label><label class="field"><span>Đến ngày</span><input type="date" name="to" value="${h(ui.inboxTo)}"></label></div></details></form>`;
-      const openAttrs = i => { const pk = peekOf(i); return pk ? `data-action="upg-inbox-peek" data-kind="${pk.kind}" data-id="${h(pk.id)}"${pk.no ? ` data-no="${pk.no}"` : ''}` : `data-action="${i.open.action}" ${i.open.action === 'upg-go-path' ? `data-path="${h(i.open.path)}"` : `data-id="${h(i.open.id)}"`}`; };
       const table = shown.length ? `<div class="table-wrap"><table class="table upg-table"><thead><tr><th>Yêu cầu</th><th>Loại</th><th>Người liên quan</th><th>${tab === 'pending' ? 'Lý do tôi nhận việc' : 'Ngày'}</th><th>Hạn</th><th>Trạng thái</th><th><span class="sr-only">Hành động</span></th></tr></thead><tbody>${shown.map(i => `<tr><td><button type="button" class="text-link upg-strong" ${openAttrs(i)}>${h(i.title)}</button><div class="secondary">${h(i.code)}${i.alias ? ' · mã cũ ' + h(i.alias) : ''}</div></td><td>${h(i.typeLabel)}</td><td>${h(i.who)}</td><td>${tab === 'pending' ? h(i.why) : fmt(i.date)}</td><td class="upg-nowrap">${i.due ? fmt(i.due) + '<div class="secondary">' + h(dueText(i.due)) + '</div>' : '—'}</td><td>${pill(i.status)}</td><td><button type="button" class="btn btn-secondary" ${openAttrs(i)}>${tab === 'pending' ? 'Xử lý' : 'Xem chi tiết'}</button></td></tr>`).join('')}</tbody></table></div>` :
         filtered ? `<div class="empty ux-empty"><h3>Không có kết quả với bộ lọc này</h3>${btn('Xóa bộ lọc', 'upg-inbox-clear', {}, 'secondary')}</div>` : empty(tab === 'pending' ? 'Không có việc chờ bạn xử lý' : tab === 'mine' ? 'Bạn chưa gửi yêu cầu nào' : 'Chưa có việc đã xử lý', tab === 'mine' ? 'Đơn nghỉ, cập nhật hồ sơ và IDP bạn gửi sẽ hiện ở đây.' : 'Việc mới sẽ hiện ở đây.', '');
       const pager = pages > 1 ? `<nav class="upg-pager" aria-label="Phân trang">${btn('Trang trước', 'upg-inbox-page', { page: page - 1 }, 'ghost', page <= 1 ? 'disabled' : '')}<span>Trang ${page}/${pages}</span>${btn('Trang sau', 'upg-inbox-page', { page: page + 1 }, 'ghost', page >= pages ? 'disabled' : '')}</nav>` : '';
@@ -646,28 +731,65 @@
         card('Cam kết', related.length ? `<ul class="upg-rows">${related.map(cmtRow).join('')}</ul>` : '<p class="muted">Không có cam kết bạn được xem.</p>');
     },
     shifts() {
-      const base = window.HRMOps?.views?.shifts ? window.HRMOps.views.shifts(C) : '';
-      return calendarBlock() + base;
+      let base = window.HRMOps?.views?.shifts ? window.HRMOps.views.shifts(C) : '';
+      const a = base.indexOf('<div class="ops-week">'), b = a >= 0 ? base.indexOf('<div class="grid-2">', a) : -1;
+      if (a >= 0 && b > a) base = base.slice(0, a) + base.slice(b);
+      const cut = base.indexOf('<section class="ux-next-action');
+      return cut >= 0 ? base.slice(0, cut) + calendarBlock() + base.slice(cut) : calendarBlock() + base;
     }
   };
   function gapCard() {
     const lib = list(C.state.competencyLibrary).filter(c => c.target > c.current).sort((a, b) => (b.target - b.current) - (a.target - a.current));
     return `<details class="ux-disclosure upg-disclosure"><summary>Năng lực còn thiếu so với vị trí (${lib.length})</summary><div class="ux-disclosure-body"><p class="small muted">Mức yêu cầu của vị trí trừ mức hiện tại đã chốt; chỉ liệt kê chênh lệch dương, sắp giảm dần.</p><ul>${lib.map(c => `<li>${h(c.name)} · hiện tại ${c.current} → yêu cầu ${c.target} (thiếu ${c.target - c.current})</li>`).join('')}</ul></div></details>`;
   }
-  function calendarBlock() {
-    const today = C.today, [y, m] = today.split('-').map(Number), first = `${y}-${String(m).padStart(2, '0')}-01`;
-    const days = new Date(Date.UTC(y, m, 0)).getUTCDate(), offset = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7;
-    const mine = list(C.state.leaves).filter(l => l.ownerId === me().id && ['pending', 'approved'].includes(l.status));
-    const cells = [];
-    for (let i = 0; i < offset; i++) cells.push('<li class="upg-cal-pad" aria-hidden="true"></li>');
-    for (let d = 1; d <= days; d++) {
-      const date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, we = isWeekend(date), lv = mine.find(l => l.start <= date && l.end >= date);
-      const att = date === today && C.state.attendance?.inTime ? `Vào ${C.state.attendance.inTime}` : '';
-      const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(date + 'T00:00:00Z').getUTCDay()];
-      cells.push(`<li class="${we ? 'is-weekend' : ''}"><button type="button" class="upg-cal-day ${date === today ? 'today' : ''} ${we ? 'weekend' : ''}" data-action="upg-cal-day" data-date="${date}" aria-label="Ngày ${fmt(date)}${date === today ? ', hôm nay' : ''}${lv ? ', nghỉ ' + (lv.status === 'pending' ? 'chờ duyệt' : 'đã duyệt') : ''}"><span class="upg-cal-num"><span class="upg-cal-d">${d}</span><span class="upg-cal-wd" aria-hidden="true">${wd} · ${fmt(date)}</span></span>${!we ? '<small>Ca 08:30–17:30</small>' : ''}${lv ? `<small class="upg-cal-leave ${lv.status}">${lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt'}</small>` : ''}${att ? `<small>${att}</small>` : ''}</button></li>`);
-    }
-    return card(`Lịch tháng ${m}/${y}`, `<p class="small muted">Chọn một ngày để xin nghỉ, đổi ca hoặc điều chỉnh chấm công; ngày đã chọn được điền sẵn. Quản lý xem lịch đội bên dưới (chỉ khả dụng, không lý do vắng).</p><ul class="upg-cal-legend" aria-label="Chú giải"><li><i class="lg-today"></i>Hôm nay</li><li><i class="lg-weekend"></i>Cuối tuần</li><li><i class="lg-pending"></i>Nghỉ · chờ duyệt</li><li><i class="lg-approved"></i>Nghỉ · đã duyệt</li></ul><ol class="upg-cal-head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<li>${x}</li>`).join('')}</ol><ol class="upg-cal">${cells.join('')}</ol>`);
+  // Lịch v3: Ngày (mặc định trên điện thoại) / Tuần (mặc định trên máy tính) / Tháng / Danh sách; ca và giờ luôn bằng chữ.
+  const CAL_VIEWS = [['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng'], ['ds', 'Danh sách']];
+  const WD_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  function calView() {
+    const v = new URLSearchParams(String(location.hash || '').split('?')[1] || '').get('v');
+    if (CAL_VIEWS.some(([k]) => k === v)) return v;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches ? 'ngay' : 'tuan';
   }
+  function calDayInfo(date) {
+    const uid = me().id, we = isWeekend(date), sh = list(C.state.shifts).find(s => s.date === date) || (!we ? { start: '08:30', end: '17:30', name: 'Hành chính' } : null);
+    const lv = list(C.state.leaves).find(l => l.ownerId === uid && ['pending', 'approved'].includes(l.status) && l.start <= date && l.end >= date);
+    const a = C.state.attendance, att = date === OPS_DAY && a?.date === date && me().role === 'employee' ? [a.inTime ? 'Vào ' + a.inTime : '', a.outTime ? 'Ra ' + a.outTime : ''].filter(Boolean).join(' · ') : '';
+    const tasks = list(C.state.tasks).filter(t => t.ownerId === uid && taskOpen(t) && t.due === date);
+    return { date, we, sh, lv, att, tasks };
+  }
+  const calEntries = i => [i.sh ? `Ca ${i.sh.name} · ${i.sh.start}–${i.sh.end}` : 'Ngày nghỉ', i.att, i.lv ? (i.lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt') : '', ...i.tasks.map(t => 'Hạn việc: ' + t.title)].filter(Boolean);
+  const calAria = i => `Ngày ${fmt(i.date)}${i.date === C.today ? ', hôm nay' : ''}${i.lv ? ', nghỉ ' + (i.lv.status === 'pending' ? 'chờ duyệt' : 'đã duyệt') : ''}`;
+  function calendarBlock() {
+    const view = calView(), focus = S().ui.calDay || C.today, today = C.today;
+    const legend = '<ul class="upg-cal-legend" aria-label="Chú giải"><li><i class="lg-today"></i>Hôm nay</li><li><i class="lg-weekend"></i>Cuối tuần</li><li><i class="lg-pending"></i>Nghỉ · chờ duyệt</li><li><i class="lg-approved"></i>Nghỉ · đã duyệt</li></ul>';
+    const seg = `<nav class="v3-seg" aria-label="Chế độ xem lịch">${CAL_VIEWS.map(([k, l]) => `<a class="v3-seg-item ${view === k ? 'active' : ''}" href="#/lich-lam-viec?v=${k}" ${view === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    const step = { ngay: 1, tuan: 7, thang: 30, ds: 14 }[view];
+    const nav = `<div class="v3-cal-nav">${btn(view === 'ngay' ? 'Ngày trước' : view === 'tuan' ? 'Tuần trước' : view === 'thang' ? 'Tháng trước' : 'Trước', 'upg-cal-nav', { step: -step }, 'secondary')}${btn('Hôm nay', 'upg-cal-nav', { step: 0 }, 'ghost')}${btn(view === 'ngay' ? 'Ngày sau' : view === 'tuan' ? 'Tuần sau' : view === 'thang' ? 'Tháng sau' : 'Sau', 'upg-cal-nav', { step }, 'secondary')}</div>`;
+    let title = '', body = '';
+    if (view === 'ngay') {
+      const i = calDayInfo(focus); title = longDate(focus) + (focus === today ? ' · hôm nay' : '');
+      body = `<ul class="v3-agenda v3-cal-day">${calEntries(i).map(x => `<li><span>${h(x)}</span></li>`).join('')}</ul><p>${btn('Thao tác cho ngày này', 'upg-cal-day', { date: focus }, 'secondary')}</p>`;
+    } else if (view === 'tuan') {
+      const dow = (new Date(focus + 'T00:00:00Z').getUTCDay() + 6) % 7, mon = addDays(focus, -dow), days = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
+      title = `Tuần ${fmt(days[0])} – ${fmt(days[6])}`;
+      body = `<ol class="v3-week">${days.map(d => { const i = calDayInfo(d); return `<li class="v3-week-day ${d === today ? 'today' : ''} ${i.we ? 'weekend' : ''}"><button type="button" class="v3-week-btn" data-action="upg-cal-day" data-date="${d}" aria-label="${h(calAria(i))}"><span class="v3-week-head"><strong>${WD_SHORT[new Date(d + 'T00:00:00Z').getUTCDay()]}</strong><span>${fmt(d).slice(0, 5)}</span>${d === today ? '<em>Hôm nay</em>' : ''}</span>${calEntries(i).map(x => `<small class="${/^Nghỉ ·/.test(x) ? 'upg-cal-leave ' + i.lv.status : ''}">${h(x)}</small>`).join('')}</button></li>`; }).join('')}</ol>`;
+    } else if (view === 'thang') {
+      const [y, m] = focus.split('-').map(Number), first = `${y}-${String(m).padStart(2, '0')}-01`, nDays = new Date(Date.UTC(y, m, 0)).getUTCDate(), offset = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7, cells = [];
+      title = `Tháng ${m}/${y}`;
+      for (let k = 0; k < offset; k++) cells.push('<li class="upg-cal-pad" aria-hidden="true"></li>');
+      for (let d = 1; d <= nDays; d++) {
+        const date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, i = calDayInfo(date);
+        cells.push(`<li class="${i.we ? 'is-weekend' : ''}"><button type="button" class="upg-cal-day ${date === today ? 'today' : ''} ${i.we ? 'weekend' : ''}" data-action="upg-cal-day" data-date="${date}" aria-label="${h(calAria(i))}"><span class="upg-cal-num"><span class="upg-cal-d">${d}</span><span class="upg-cal-wd" aria-hidden="true">${WD_SHORT[new Date(date + 'T00:00:00Z').getUTCDay()]} · ${fmt(date)}</span></span>${i.sh ? `<small>Ca ${i.sh.start}–${i.sh.end}</small>` : ''}${i.lv ? `<small class="upg-cal-leave ${i.lv.status}">${i.lv.status === 'pending' ? 'Nghỉ · chờ duyệt' : 'Nghỉ · đã duyệt'}</small>` : ''}${i.att ? `<small>${h(i.att)}</small>` : ''}</button></li>`);
+      }
+      body = `<ol class="upg-cal-head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<li>${x}</li>`).join('')}</ol><ol class="upg-cal">${cells.join('')}</ol>`;
+    } else {
+      const days = Array.from({ length: 14 }, (_, k) => addDays(focus, k)).filter(d => !isWeekend(d) || calDayInfo(d).lv);
+      title = `${fmt(focus)} – ${fmt(addDays(focus, 13))}`;
+      body = `<ul class="v3-cal-list">${days.map(d => { const i = calDayInfo(d); return `<li class="${d === today ? 'today' : ''}"><button type="button" class="v3-cal-list-btn" data-action="upg-cal-day" data-date="${d}" aria-label="${h(calAria(i))}"><strong>${h(longDate(d))}${d === today ? ' · hôm nay' : ''}</strong>${calEntries(i).map(x => `<span>${h(x)}</span>`).join('')}</button></li>`; }).join('')}</ul>`;
+    }
+    return `<section class="card v3-card v3-calendar"><div class="card-header"><h2>${h(title)}</h2>${seg}</div><div class="card-body"><div class="v3-cal-toolbar">${nav}${legend}</div><p class="small muted">Chọn một ngày để xin nghỉ, đổi ca hoặc điều chỉnh chấm công; ngày đã chọn được điền sẵn.</p>${body}</div></section>`;
+  }
+
   function logDenied(what, id) { S().deniedLog.push({ at: clock(), by: me().id, what, object: String(id || '') }); }
 
   /* ================================================================ Actions ================================================================ */
@@ -688,6 +810,7 @@
       document.querySelector?.('#modal-root .modal')?.classList?.add('upg-drawer');
       const body = document.querySelector?.('#modal-root .modal-body');
       const r = list(C.state.requests).find(x => x.id === el.dataset.id || x.legacyId === el.dataset.id);
+      if (body && body.insertAdjacentHTML && r && r.requesterId !== me().id && teamImpact(r)) body.insertAdjacentHTML('afterbegin', teamImpact(r));
       if (body && body.insertAdjacentHTML && r && r.requesterId !== me().id) body.insertAdjacentHTML('afterbegin', scopeLine('Yêu cầu của ' + (r.requester || nameOf(r.requesterId)), r.requesterId, 'Bạn đang quyết định cho yêu cầu ' + r.id));
       if (body && body.insertAdjacentHTML) body.insertAdjacentHTML('beforeend', `<p class="mt-16">${btn('Mở trang đầy đủ', 'upg-go-path', { path: 'hop-yeu-cau/' + el.dataset.id }, 'ghost')}</p>`);
     },
@@ -697,6 +820,9 @@
       C.openModal(out[0], out[1]);
       document.querySelector?.('#modal-root .modal')?.classList?.add('upg-drawer');
     },
+    // Dải chỉ số nhóm → Công việc lọc "Quá hạn" trong mọi việc được xem.
+    'upg-task-overdue': () => { if (C.state.opsUI) Object.assign(C.state.opsUI, { taskFilter: 'overdue', taskScope: 'all', taskSearch: '' }); C.save(); C.goPath('cong-viec'); },
+    'upg-cal-nav': (_, el) => { const n = Number(el.dataset.step) || 0; S().ui.calDay = n ? addDays(S().ui.calDay || C.today, n) : C.today; C.save(); C.render(); },
     'upg-hc-clear': () => { Object.assign(S().ui, { hcStatus: 'all', hcDue: 'all', hcQ: '' }); C.save(); C.render(); },
     'upg-emp-clear': () => { S().ui.empQ = ''; C.save(); C.render(); },
     'upg-cal-day': (_, el) => {
@@ -1044,7 +1170,7 @@
     defaults, views, actions, forms, STATUS, statusLabel, pill,
     bind(c) { C = c; },
     managerOf, reportsOf, person, nameOf, capsOf, DIRECTORY, inHrScope, viaDelegation, delegationsTo, delegationActive,
-    pendingCount, inboxItems, inboxTab, runReminderJob, applyManagerChange, searchRecords, nextCode, cmtAccess, cmtKpis, idpConditions, canDecideIdp,
+    pendingCount, inboxItems, inboxTab, focusItems, shiftToday, teamImpact, canTeam, runReminderJob, applyManagerChange, searchRecords, nextCode, cmtAccess, cmtKpis, idpConditions, canDecideIdp,
     onClock() { for (const ch of list(S().managerChanges)) applyManagerChange(ch); },
     notifications() {
       const uid = me().id, soon = list(S().delegations).filter(d => (d.fromId === uid || d.toId === uid) && delegationActive(d) && d.end <= addWorkingDays(clock(), 1));
