@@ -39,7 +39,7 @@ function boot() {
     addEventListener() {}, scrollTo() {}
   });
   context.window = context;
-  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'payroll-engine.js', 'payroll-internal.js', 'ux.js', 'upgrade.js', 'app.js']) {
+  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'payroll-engine.js', 'payroll-internal.js', 'ux.js', 'payroll-period-data.js', 'payroll-v12.js', 'attendance-scope.js', 'upgrade.js', 'app.js']) {
     vm.runInContext(require('../scripts/inline-sources.cjs').script(file), context, { filename: file });
   }
   const C = context.HRM;
@@ -190,11 +190,12 @@ test('UXV21-INBOX-02: bộ lọc phụ thu gọn, hiện số bộ lọc đang d
   assert.match(html, /Bộ lọc khác · 2 đang dùng/); assert.match(html, /Xóa bộ lọc/);
 });
 
-test('UXV21-SCOPE-01: người xử lý mở công, nghỉ, bảng giờ thấy rõ đang xem dữ liệu của ai; nhân viên không có dải phạm vi', () => {
+test('UXV21-SCOPE-01: người xử lý mở nghỉ, bảng giờ thấy rõ đang xem dữ liệu của ai; Hôm nay không có dải phạm vi (v1.2.1); nhân viên không có dải', () => {
   const app = boot();
   for (const r of ROLES) for (const hash of ['#/lich-lam-viec?bang=hom-nay', '#/lich-lam-viec?bang=nghi-phep', '#/cong-viec/ghi-thoi-gian']) {
     app.role(r); const html = app.go(hash), has = /Đang xem: Nguyễn Minh Anh \(E001\)/.test(html);
-    assert.equal(has, ['manager', 'hr', 'cb', 'executive'].includes(r), r + ' ' + hash);
+    // v1.2.1 P0: Hôm nay chỉ hiện công của chính tài khoản → không vai trò nào thấy dải “Đang xem”; Nghỉ phép, Ghi thời gian giữ nguyên.
+    assert.equal(has, !hash.includes('hom-nay') && ['manager', 'hr', 'cb', 'executive'].includes(r), r + ' ' + hash);
   }
 });
 

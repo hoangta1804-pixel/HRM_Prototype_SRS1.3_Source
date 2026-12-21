@@ -1,0 +1,26 @@
+/* v1.2 Đợt 1 · PAY-BUG-01 / FR-PAY12-02 — thông báo không che hộp thoại, chân hộp thoại cố định, lỗi theo trường. */
+/* Khi có hộp thoại: thông báo mới hiện ở đầu màn hình, không đè chân Lưu/Hủy ở đáy. */
+body:has(#modal-root .modal) .toast-stack{top:12px;bottom:auto!important;left:50%;right:auto;transform:translateX(-50%);width:min(480px,calc(100vw - 24px));max-width:none}
+/* Chân hộp thoại cố định ở đáy vùng cuộn; chừa khoảng cuộn để trường đang nhập không bị che. */
+.modal{scroll-padding-bottom:104px;scroll-padding-top:72px}
+.modal .modal-body form>.modal-actions,.modal .modal-body .pay12-confirm>.modal-actions{position:sticky;bottom:0;z-index:2;background:#fff;margin:22px -22px -22px;padding:14px 22px 16px;box-shadow:0 -1px 0 var(--line,#E1E7EF)}
+@media (max-width:767px){.modal .modal-body form>.modal-actions,.modal .modal-body .pay12-confirm>.modal-actions{margin:18px -16px -18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}}
+/* Lỗi dưới từng trường + vùng tóm tắt có nút đi tới trường sai. */
+.pay12-error{display:block;margin-top:6px;color:#A3263A;font-size:.875rem;line-height:1.5;font-weight:500}
+.field input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:#A3263A!important;box-shadow:0 0 0 1px #A3263A}
+.pay12-hint{display:block;margin-top:6px;color:var(--v3-muted,#526175);font-size:.875rem;line-height:1.5}
+.pay12-summary{border:1px solid #E7B8C0;background:#FDF2F4;border-radius:10px;padding:12px 14px;margin:0 0 16px;color:#5B1622}
+.pay12-summary:focus{outline:2px solid #A3263A;outline-offset:2px}
+.pay12-summary strong{display:block;margin-bottom:4px}
+.pay12-summary p{margin:0 0 6px;font-size:.875rem}
+.pay12-summary ul{margin:0;padding-left:18px;font-size:.875rem;line-height:1.6}
+.pay12-summary .text-link{font-weight:600;color:#7A1C2C;text-decoration:underline}
+/* Hộp xác nhận Gửi duyệt / Duyệt / Công bố. */
+.pay12-confirm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin:0 0 12px}
+.pay12-confirm-grid div{border-bottom:1px solid var(--line,#E1E7EF);padding-bottom:8px}
+.pay12-confirm-grid dt{font-size:.875rem;color:var(--v3-muted,#526175)}
+.pay12-confirm-grid dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.pay12-confirm-h{font-size:.9375rem;margin:14px 0 4px}
+.pay12-confirm p{margin:0 0 6px}
+.pay12-recipient{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#F1F5FB}
+.upg-today-note{margin-top:14px;font-size:.875rem}

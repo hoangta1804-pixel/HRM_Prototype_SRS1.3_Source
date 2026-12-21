@@ -39,15 +39,22 @@ function boot() {
     addEventListener() {}, scrollTo() {}
   });
   context.window = context;
-  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'payroll-engine.js', 'payroll-internal.js', 'traceability.js', 'upgrade.js', 'app.js']) {
+  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'payroll-engine.js', 'payroll-internal.js', 'traceability.js', 'payroll-period-data.js', 'payroll-v12.js', 'attendance-scope.js', 'upgrade.js', 'app.js']) {
     vm.runInContext(require('../scripts/inline-sources.cjs').script(file), context, { filename: file });
   }
   const C = context.HRM;
-  function click(action, data = {}) {
+  function rawClick(action, data = {}) {
     const el = { dataset: { action, ...data }, disabled: false };
     el.closest = () => el;
     for (const fn of listeners.click || []) fn({ target: el, preventDefault() {} });
     assert.deepEqual(errors, [], 'No swallowed app/action exception');
+  }
+  // v1.2 (PAY-UX-03): Gửi duyệt / Duyệt / Công bố mở bước xác nhận; click() mô phỏng "bấm + xác nhận".
+  function click(action, data = {}) {
+    rawClick(action, data);
+    if (!['pay-submit', 'pay-approve', 'pay-publish'].includes(action) || data.confirm) return;
+    const m = (nodes.get('modal-root')?.innerHTML || '').match(/data-action="([^"]+)" data-id="([^"]*)" data-confirm="([^"]+)"/);
+    if (m && m[1] === action && m[2] === String(data.id)) rawClick(action, { ...data, confirm: m[3].replace(/&amp;/g, '&') });
   }
   function form(name, values) {
     const el = { dataset: { form: name }, values, reportValidity: () => true };

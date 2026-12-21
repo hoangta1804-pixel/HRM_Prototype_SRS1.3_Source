@@ -204,6 +204,8 @@
   }
   function openModal(title, body, opts = {}) {
     if (!document.querySelector('.modal')) previousFocus = document.activeElement;
+    // PAY-BUG-01: dọn thông báo nổi của màn trước để không che nút Lưu/Hủy; thông báo mới khi có hộp thoại hiện ở đầu màn hình (payroll-v12.css).
+    const toasts = document.getElementById('toast-root'); if (toasts) toasts.innerHTML = '';
     modalDirty = false; pendingTransition = null; modalReturnFocus = document.activeElement;
     document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" data-action="app-dismiss-backdrop"><section class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${h(title)}</h2><button type="button" class="icon-button" data-action="app-close" aria-label="Đóng hộp thoại">${icon('close')}</button></header><div class="modal-body">${prune(body)}</div></section></div>`;
     document.body.style.overflow = 'hidden'; enhance(document.getElementById('modal-root'));
@@ -316,7 +318,8 @@
     }).replace(/<a\b[^>]*href="#\/([^"]*)"[^>]*>[\s\S]*?<\/a>/g, (m, p) => blocked(routeOfPath(p)) ? '' : m);
   }
   // Dải phạm vi: người xử lý đang xem dữ liệu của một nhân viên cụ thể (mục 5 · 39T/41T/47T).
-  const SCOPE_ROUTES = ['attendance', 'leave', 'timesheet'];
+  // v1.2.1 P0: Hôm nay chỉ hiện công của chính tài khoản (attendance-scope.js) nên không còn dải “Đang xem”.
+  const SCOPE_ROUTES = ['leave', 'timesheet'];
   function scopeBanner(id) {
     if (!SCOPE_ROUTES.includes(id) || !['manager', 'hr', 'executive'].includes(user().role)) return '';
     const owner = personas.employee;

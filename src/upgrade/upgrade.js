@@ -528,7 +528,16 @@
   // Ca hôm nay: chỉ dùng dữ liệu thật của bộ mẫu; thiếu dữ liệu hiện "—" kèm lý do, không tạo nút chấm công giả.
   function shiftToday() {
     const day = clock();
-    if (me().role !== 'employee' || !C.canView('attendance')) return { value: '—', sub: 'Bộ dữ liệu mẫu chưa có lịch ca và chấm công cho tài khoản này; chấm công mẫu chỉ có ở vai trò Nhân viên.' };
+    if (!C.canView('attendance')) return { value: '—', sub: 'Tài khoản này không có trang Hôm nay.' };
+    // v1.2.1 P0: đọc cùng lớp dữ liệu với trang Hôm nay (attendance-scope.js) — chỉ công của chính tài khoản.
+    const A = window.HRMAttendanceScope, t = A ? A.today(C) : null;
+    if (t && me().role !== 'employee') {
+      if (t.state === 'unlinked') return { value: '—', sub: 'Tài khoản chưa liên kết hồ sơ nhân sự nên chưa có lịch và công cá nhân.' };
+      if (t.state === 'no_schedule') return { value: 'Chưa có lịch', sub: 'Bạn chưa có lịch làm việc hôm nay' };
+      const s = t.shift, v = `${s.start}–${s.end}`, r = t.record;
+      return { value: v, sh: s, a: r || undefined, sub: `Ca ${s.name} · ` + (r?.outTime ? `Đã ra ca ${r.outTime}` : r?.inTime ? `Đã vào ca lúc ${r.inTime}` : 'Chưa ghi nhận công') };
+    }
+    if (me().role !== 'employee') return { value: '—', sub: 'Bộ dữ liệu mẫu chưa có lịch ca và chấm công cho tài khoản này; chấm công mẫu chỉ có ở vai trò Nhân viên.' };
     const sh = list(C.state.shifts).find(s => s.date === day) || (!isWeekend(day) ? { start: '08:30', end: '17:30', name: 'Hành chính' } : null);
     if (!sh) return { value: 'Ngày nghỉ', sub: 'Không có ca theo lịch mẫu.' };
     const value = `${sh.start}–${sh.end}`, a = C.state.attendance || {};

@@ -11,6 +11,13 @@ Bản này giữ **45 route**, sáu vai trò trải nghiệm, dữ liệu mẫu 
 
 > **Giao diện v3 (đã gộp vào `main`):** Tổng quan hai phạm vi “Của tôi” / “Nhóm của tôi”, dải chỉ số liền khối, “Cần làm trước”, Đơn chờ duyệt có ngăn chi tiết và “Tác động tới lịch nhóm”; nhãn “Bản demo” trên thanh trên 56px; sidebar 224px thu về 64px; lịch Ngày/Tuần/Tháng/Danh sách; Hộp yêu cầu đếm mỗi đối tượng một lần; đọc lại trạng thái khi phiên khác vừa xử lý. Quy chuẩn hình thức ở `src/upgrade/v3.css`. Biên bản: `docs/ux-v3-audit.md`; trạng thái trong repo này: `docs/ux-v3-status.md`.
 
+> **v1.2 / v1.2.1 (đề xuất, chờ CCB):**
+> - **Tính lương:** lỗi hiện dưới từng trường và kiểm tra phút hưởng so với lịch (PAY-BUG-02); thông báo nổi không che hộp thoại (PAY-BUG-01); có bước xác nhận kèm tóm tắt trước khi Gửi duyệt, Duyệt, Công bố (PAY-UX-03); sửa câu hoàn chi (PAY-UX-05).
+> - **Hôm nay:** chỉ hiện công của chính tài khoản (P0).
+> - **Hồ sơ lương:** tách khỏi Dữ liệu kỳ và lưu theo phiên bản hiệu lực (PAY-UX-04).
+>
+> Bộ tính `payroll-engine.js` không đổi. Không có thanh toán hay kế toán. Nguồn yêu cầu: Phụ lục D của `SRS_PeopleOS_HRM_v1.1_kem_de_xuat_v1.2.1.md`. Trạng thái và phần chưa làm: `docs/payroll-v1.2-status.md`.
+
 ## Chạy source
 
 Cần Node.js >=22. Không có dependency npm hoặc bước build frontend.

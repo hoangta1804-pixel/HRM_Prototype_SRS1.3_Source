@@ -39,7 +39,7 @@ function boot() {
     addEventListener() {}, scrollTo() {}
   });
   context.window = context;
-  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'payroll-engine.js', 'payroll-internal.js', 'ux.js', 'upgrade.js', 'app.js']) {
+  for (const file of ['ops.js', 'talent.js', 'governance.js', 'core.js', 'traceability.js', 'payroll-engine.js', 'payroll-internal.js', 'ux.js', 'payroll-period-data.js', 'payroll-v12.js', 'attendance-scope.js', 'upgrade.js', 'app.js']) {
     vm.runInContext(require('../scripts/inline-sources.cjs').script(file), context, { filename: file });
   }
   const C = context.HRM;
@@ -133,10 +133,12 @@ test('V3-DASH-04: Ô Ca hôm nay theo bản ghi công — Vào ca → Ra ca → 
   app.C.state.upg.clock = '2026-12-04'; html = mainOf(app.go('#/tong-quan'));
   assert.match(html, /Chấm công mẫu chỉ có cho ngày 03\/12\/2026/); assert.doesNotMatch(html, /data-action="ops-check(in|out)"/);
   app.C.state.upg.clock = '2026-12-03';
-  for (const r of ['manager', 'hr', 'cb', 'dpo', 'security', 'executive']) {
+  // v1.2.1 P0 (HOT-03): ô Ca hôm nay đọc cùng lớp dữ liệu với trang Hôm nay — công của chính tài khoản, không có nút chấm công.
+  const expect = { manager: /Ca hôm nay<\/span><strong class="v3-stat-value">08:30–17:30<\/strong><small>Ca Hành chính · Chưa ghi nhận công/, hr: /Ca hôm nay<\/span><strong class="v3-stat-value">09:00–18:00<\/strong><small>Ca Hành chính linh hoạt · Đã vào ca lúc 09:12/, cb: /Ca hôm nay<\/span><strong class="v3-stat-value">Chưa có lịch<\/strong><small>Bạn chưa có lịch làm việc hôm nay/, dpo: /Bạn chưa có lịch làm việc hôm nay/, security: /Bạn chưa có lịch làm việc hôm nay/, executive: /Ca hôm nay<\/span><strong class="v3-stat-value">—<\/strong><small>Tài khoản chưa liên kết hồ sơ nhân sự/ };
+  for (const r of Object.keys(expect)) {
     app.role(r); html = mainOf(app.go('#/tong-quan?tab=toi'));
-    assert.match(html, /Ca hôm nay<\/span><strong class="v3-stat-value">—<\/strong><small>Bộ dữ liệu mẫu chưa có lịch ca và chấm công cho tài khoản này/, r);
-    assert.doesNotMatch(html, /data-action="ops-check(in|out)"|Phép còn lại/, r);
+    assert.match(html, expect[r], r);
+    assert.doesNotMatch(html, /data-action="ops-check(in|out)"|Phép còn lại|08:27/, r);
   }
 });
 

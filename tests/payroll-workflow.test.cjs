@@ -20,11 +20,11 @@ function boot() {
   for(const [,file] of html.matchAll(/<script data-source="([^"]+)"/g))vm.runInContext(require('../scripts/inline-sources.cjs').script(file),context,{filename:file});
   const C=context.HRM;C.download=(name,text,type)=>downloads.push({name,text,type});
   function dispatch(type,el){el.closest=()=>el;for(const fn of listeners[type]||[])fn({target:el,preventDefault(){}});assert.deepEqual(errors,[],'No swallowed application exception');}
-  const api={C,ctx:context,nodes,downloads,errors,storage,role(role){C.state.currentRole=role;},click(action,data={}){dispatch('click',{dataset:{action,...data},disabled:false});},form(name,values){dispatch('submit',{dataset:{form:name},values,reportValidity:()=>true});},change(action,value){dispatch('change',{dataset:{change:action},value});},run(){return C.state.payrollInternal?.runs.find(x=>x.id===C.state.payrollInternal.selectedRunId);},route(id){context.location.hash='#/'+id;C.render();return nodes.get('app').innerHTML;}};
+  const api={C,ctx:context,nodes,downloads,errors,storage,role(role){C.state.currentRole=role;},rawClick(action,data={}){dispatch('click',{dataset:{action,...data},disabled:false});},click(action,data={}){api.rawClick(action,data);if(['pay-submit','pay-approve','pay-publish'].includes(action)&&!data.confirm){const m=(nodes.get('modal-root')?.innerHTML||'').match(/data-action="([^"]+)" data-id="([^"]*)" data-confirm="([^"]+)"/);if(m&&m[1]===action&&m[2]===String(data.id))api.rawClick(action,{...data,confirm:m[3].replace(/&amp;/g,'&')});}},form(name,values){dispatch('submit',{dataset:{form:name},values,reportValidity:()=>true});},change(action,value){dispatch('change',{dataset:{change:action},value});},run(){return C.state.payrollInternal?.runs.find(x=>x.id===C.state.payrollInternal.selectedRunId);},route(id){context.location.hash='#/'+id;C.render();return nodes.get('app').innerHTML;}};
   api.newRun=(options={})=>{api.role('cb');const s=context.HRM_PAYROLL_ENGINE.createSampleRun(),p=context.HRM_PAYROLL_ENGINE.createSamplePolicy();api.form('pay-new',{period:s.period,paymentDate:s.paymentDate,legalEntityId:s.legalEntityId,payGroupId:s.payGroupId,policy:p.id+'@'+p.version,sourceSnapshotRef:s.sourceSnapshotRef,sourceApproved:'on',...options});return api.run();};
   api.calculate=()=>{const r=api.run();api.role('cb');api.click('pay-calculate',{id:r.id});return r;};
   api.publish=()=>{const r=api.run();if(r.status==='Draft')api.calculate();api.role('cb');api.click('pay-submit',{id:r.id});api.role('executive');api.click('pay-approve',{id:r.id});api.role('cb');api.click('pay-publish',{id:r.id});return r;};
-  api.profileValues=(e,rid='')=>({employeeId:e.employeeId,runId:rid,regularSalary:e.regularSalary,overtimeSalaryBasis:e.overtimeSalaryBasis,scheduledMinutes:String(e.scheduledMinutes),paidMinutes:String(e.paidMinutes),otWeekday:String(e.overtimeMinutes.WEEKDAY),otRest:String(e.overtimeMinutes.WEEKLY_REST),otHoliday:String(e.overtimeMinutes.PUBLIC_HOLIDAY),otNight:String(e.overtimeMinutes.NIGHT),taxableAllowance:e.taxableAllowance,taxableBonus:e.taxableBonus,reimbursement:e.reimbursement,insuranceBase:e.insuranceBase,dependentCount:String(e.dependentCount),advanceRepayment:e.advanceRepayment,insuranceRegion:e.insuranceRegion,taxResidency:e.taxResidency,sourceSnapshotRef:e.sourceSnapshotRef,sourceApproved:e.sourceApproved?'on':'',reimbursementEvidenceRef:e.reimbursementEvidenceRef,advanceAuthorizationRef:e.advanceAuthorizationRef});
+  api.profileValues=(e,rid='')=>({employeeId:e.employeeId,runId:rid,regularSalary:e.regularSalary,overtimeSalaryBasis:e.overtimeSalaryBasis,scheduledMinutes:String(e.scheduledMinutes),paidMinutes:String(e.paidMinutes),otWeekday:String((e.overtimeMinutes||{}).WEEKDAY),otRest:String((e.overtimeMinutes||{}).WEEKLY_REST),otHoliday:String((e.overtimeMinutes||{}).PUBLIC_HOLIDAY),otNight:String((e.overtimeMinutes||{}).NIGHT),taxableAllowance:e.taxableAllowance,taxableBonus:e.taxableBonus,reimbursement:e.reimbursement,insuranceBase:e.insuranceBase,dependentCount:String(e.dependentCount),advanceRepayment:e.advanceRepayment,insuranceRegion:e.insuranceRegion,taxResidency:e.taxResidency,sourceSnapshotRef:e.sourceSnapshotRef,sourceApproved:e.sourceApproved?'on':'',reimbursementEvidenceRef:e.reimbursementEvidenceRef,advanceAuthorizationRef:e.advanceAuthorizationRef,effectiveFrom:'2026-12-16',reason:'Điều chỉnh thử nghiệm theo quyết định mẫu'});
   api.policyValues=p=>{const o={basePolicy:p.id+'@'+p.version,reason:'Giả định thử phiên bản mới',pitFrom:p.pit.effectiveFrom,pitTo:p.pit.effectiveTo,insuranceFrom:p.insurance.effectiveFrom,insuranceTo:p.insurance.effectiveTo,personalDeduction:p.pit.personalDeduction,dependentDeduction:p.pit.dependentDeduction,minBase:p.insurance.minBase,socialHealthCap:p.insurance.socialHealthCap,otTaxTreatment:p.pit.overtimeTaxTreatment};for(const k of ['I','II','III','IV'])o['cap'+k]=p.insurance.unemploymentCaps[k];for(const [k,v] of Object.entries(p.insurance.rates)){o[k+'Employee']=String(v.employeeBps/100);o[k+'Employer']=String(v.employerBps/100);}for(const [k,v] of Object.entries(p.overtime.dayRatesBps))o['ot'+k]=String(v/100);p.pit.bands.forEach((x,i)=>{o['rate'+i]=String(x.rateBps/100);if(x.upTo!==null)o['band'+i]=x.upTo;});return o;};
   return api;
 }
@@ -96,8 +96,11 @@ test('PAY-WF-15: a return records reason; correction does not retain old approva
 });
 
 test('PAY-WF-16: a second period paid in the same month cannot silently calculate PIT independently',()=>{
-  const a=boot(),december=a.newRun();a.publish();a.newRun({period:'2026-10',paymentDate:'2026-12-20'});assert.equal(a.C.state.payrollInternal.runs.length,1);assert.equal(december.status,'Published');
-  const b=boot(),first=b.newRun(),second=b.newRun({period:'2026-10',paymentDate:'2026-12-20'});b.calculate();assert.equal(second.result.ok,true);b.click('pay-submit',{id:second.id});b.role('executive');b.click('pay-approve',{id:second.id});assert.equal(second.status,'Approved');b.role('cb');b.change('pay-run-select',first.id);b.publish();b.click('pay-publish',{id:second.id});assert.equal(second.status,'Approved');assert.equal(second.publishedAt,null);
+  // v1.2.1: kỳ 10/2026 nạp dữ liệu kỳ riêng (ATT-DEMO-202610-V1), không mượn mã công tháng 12.
+  const seed=x=>{x.role('cb');const P=x.ctx.HRMPayrollPeriod,dec=P.ensure(x.C).periodInputs['2026-12'],lines=[];for(const [id,e] of Object.entries(dec)){for(const k of ['scheduledMinutes','paidMinutes','unpaidWorkingDays'])lines.push({sourceTxId:'ATT-DEMO-202610-'+id+'-'+k,employeeId:id,field:k,value:e.values[k]});lines.push({sourceTxId:'ATT-DEMO-202610-'+id+'-ref',employeeId:id,field:'sourceSnapshotRef',value:'ATT-DEMO-202610-V1'},{sourceTxId:'ATT-DEMO-202610-'+id+'-ok',employeeId:id,field:'sourceApproved',value:true});}assert.equal(P.importLines(x.C,'2026-10',lines).errors.length,0);};
+  const oct={period:'2026-10',paymentDate:'2026-12-20',sourceSnapshotRef:'ATT-DEMO-202610-V1'};
+  const a=boot(),december=a.newRun();a.publish();seed(a);a.newRun(oct);assert.equal(a.C.state.payrollInternal.runs.length,1);assert.equal(december.status,'Published');
+  const b=boot();seed(b);const first=b.newRun(),second=b.newRun(oct);b.calculate();assert.equal(second.result.ok,true);b.click('pay-submit',{id:second.id});b.role('executive');b.click('pay-approve',{id:second.id});assert.equal(second.status,'Approved');b.role('cb');b.change('pay-run-select',first.id);b.publish();b.click('pay-publish',{id:second.id});assert.equal(second.status,'Approved');assert.equal(second.publishedAt,null);
 });
 
 test('PAY-WF-17: Submitted run remains identical after editing master profile and creating a policy',()=>{
@@ -130,4 +133,60 @@ test('PAY-WF-23: employee question uses authenticated persona and publication, H
 
 test('PAY-WF-24: a person without a published own row cannot create a question or spoof HR reply',()=>{
   const a=boot(),r=a.newRun();r.input.employees=r.input.employees.filter(e=>e.employeeId!=='E001');a.publish();a.role('employee');a.click('pay-slip-unlock',{id:r.id});a.form('pay-question',{runId:r.id,title:'Thử phiếu người khác',detail:'Không có E001 trong phạm vi kỳ này.'});assert.equal(a.C.state.payrollInternal.questions.length,0);a.role('manager');a.click('pay-slip-unlock',{id:r.id});a.form('pay-question',{runId:r.id,title:'Thắc mắc của E002',detail:'Tôi cần đối chiếu bản công của kỳ này.'});const q=a.C.state.payrollInternal.questions[0];assert.equal(q.employeeId,'E002');a.role('employee');a.form('pay-question-reply',{id:q.id,response:'Giả mạo phản hồi không được chấp nhận.',correctionRunId:''});assert.equal(q.response,null);
+});
+
+/* ---------- v1.2 Đợt 1 (đề xuất, chờ CCB): PAY-BUG-02, PAY-UX-03, PAY-UX-05 ---------- */
+const toastCount=a=>(a.nodes.get('toast-root')?.children||[]).length;
+test('V12-BUG02-01: 20.000 phút trên lịch 10.560 bị chặn đúng câu kèm giờ–phút, giữ giá trị, không thông báo nổi, không lưu',()=>{
+  const a=boot(),r=a.newRun(),e=r.input.employees[0],before=plain(e),toasts=toastCount(a);
+  a.form('pay-profile',{...a.profileValues(e,r.id),paidMinutes:'20000'});
+  const last=a.ctx.HRMPayV12.lastErrors();
+  assert.equal(last.errors.paidMinutes,'Công hưởng lương là 20.000 phút, vượt 9.440 phút so với lịch 10.560 phút. Kiểm tra lịch và phần làm thêm. (333 giờ 20 phút so với 176 giờ.)');
+  assert.deepEqual(plain(e),before);assert.equal(toastCount(a),toasts,'không dùng thông báo nổi');assert.equal(r.history.filter(x=>/Sửa dữ liệu kỳ/.test(x.text)).length,0);
+  a.click('pay-profile-edit',{id:e.employeeId,runId:r.id});const modal=a.nodes.get('modal-root').innerHTML;
+  assert.match(modal,/Tối đa 10\.560 phút \(176 giờ\) theo lịch/);assert.doesNotMatch(modal,/name="paidMinutes"[^>]*\smin="/);assert.match(modal,/name="regularSalary" type="text" inputmode="numeric" value="30\.000\.000"/);
+  a.form('pay-profile',{...a.profileValues(e,r.id),paidMinutes:'20000',dependentCount:'-1'});assert.deepEqual(Object.keys(a.ctx.HRMPayV12.lastErrors().errors).sort(),['dependentCount','paidMinutes']);
+});
+test('V12-BUG02-02: biên 0 / 10.559 / 10.560 lưu; 10.561 / 20.000 / trống / −1 / 1,5 bị chặn',()=>{
+  for(const v of ['0','10559','10560','10.560']){const a=boot(),r=a.newRun(),e=r.input.employees[0];a.form('pay-profile',{...a.profileValues(e,r.id),paidMinutes:v});assert.equal(e.paidMinutes,Number(v.replace('.','')),v);assert.equal(a.ctx.HRMPayV12.lastErrors(),null,v);}
+  for(const v of ['10561','20000','','-1','1,5','1.5']){const a=boot(),r=a.newRun(),e=r.input.employees[0];a.form('pay-profile',{...a.profileValues(e,r.id),paidMinutes:v});assert.equal(e.paidMinutes,10560,v);assert.ok(a.ctx.HRMPayV12.lastErrors().errors.paidMinutes,v);}
+});
+test('V12-BUG02-03: lịch 0 phút đi nhánh đặc biệt; tiền dạng 30.000.000 lưu 30000000; giá trị âm/sai báo đúng trường',()=>{
+  const a=boot(),r=a.newRun(),e=r.input.employees[0];
+  a.form('pay-profile',{...a.profileValues(e,r.id),scheduledMinutes:'0',paidMinutes:'0'});assert.match(a.ctx.HRMPayV12.lastErrors().errors.scheduledMinutes,/lịch đặc biệt/);assert.equal(e.scheduledMinutes,10560);
+  a.form('pay-profile',{...a.profileValues(e,r.id),regularSalary:'31.000.000',taxableBonus:'2.500.000'});assert.equal(e.regularSalary,'31000000');assert.equal(e.taxableBonus,'2500000');
+  a.form('pay-profile',{...a.profileValues(e,r.id),otWeekday:'-30',insuranceBase:'',reimbursement:'-5',advanceRepayment:'1,000'});
+  assert.deepEqual(Object.keys(a.ctx.HRMPayV12.lastErrors().errors).sort(),['advanceRepayment','insuranceBase','otWeekday','reimbursement']);assert.equal(e.overtimeMinutes.WEEKDAY,120);
+});
+test('V12-TC06: sửa dữ liệu khi kỳ đang Nháp không tạo bản điều chỉnh',()=>{
+  const a=boot(),r=a.newRun(),e=r.input.employees[0];a.form('pay-profile',{...a.profileValues(e,r.id),paidMinutes:'10000'});
+  assert.equal(a.C.state.payrollInternal.runs.length,1);assert.equal(r.input.revision,1);assert.equal(r.status,'Draft');assert.equal(e.paidMinutes,10000);
+});
+test('V12-TC07: số liệu mẫu giữ nguyên sau chuyển đổi dữ liệu kỳ và lớp v1.2',()=>{
+  const a=boot(),r=a.newRun();a.calculate();const t=r.result.totals,net=id=>r.result.results.find(x=>x.employeeId===id).amounts.netPay;
+  assert.equal(t.grossEarnings,'135375000');assert.equal(t.netPay,'117101900');assert.equal(net('E001'),'29453864');assert.equal(net('E002'),'14973636');assert.equal(net('E005'),'72674400');
+});
+test('V12-UX03-01: Gửi duyệt / Duyệt / Công bố mở tóm tắt; nút ghi rõ bản và số phiếu; Hủy giữ nguyên',()=>{
+  const a=boot(),r=a.newRun();a.calculate();a.rawClick('pay-submit',{id:r.id});let m=a.nodes.get('modal-root').innerHTML;
+  assert.equal(r.status,'Calculated');for(const re of [/DEMO-VN/,/MONTHLY-DEMO/,/Kỳ 12\/2026/,/V1 · Đã tính/,/Số người/,/135\.375\.000/,/117\.101\.900/,/Ngày trả dự kiến/,/Bản đầu tiên của kỳ/,/Ngoại lệ còn mở/,/Biến động lớn/,/Sau khi xác nhận/,/>Gửi duyệt bản V1</,/data-action="app-close"/])assert.match(m,re);
+  a.click('app-close');assert.equal(r.status,'Calculated');assert.equal(r.history.filter(x=>x.text==='Gửi duyệt kỳ lương').length,0);
+  a.click('pay-submit',{id:r.id});assert.equal(r.status,'Submitted');a.role('executive');a.rawClick('pay-approve',{id:r.id});assert.match(a.nodes.get('modal-root').innerHTML,/>Duyệt bản V1</);
+  a.click('pay-approve',{id:r.id});a.role('cb');a.rawClick('pay-publish',{id:r.id});m=a.nodes.get('modal-root').innerHTML;assert.match(m,/>Công bố 3 phiếu</);assert.match(m,/không chuyển tiền/);assert.equal(r.status,'Approved');
+});
+test('V12-UX03-02: dữ liệu đổi trong lúc xác nhận → từ chối, giữ trạng thái và báo phiên bản hiện tại',()=>{
+  const a=boot(),r=a.newRun();a.calculate();a.rawClick('pay-submit',{id:r.id});const token=a.nodes.get('modal-root').innerHTML.match(/data-confirm="([^"]+)"/)[1].replace(/&amp;/g,'&');
+  r.input.employees[0].taxableBonus='9999999';a.rawClick('pay-submit',{id:r.id,confirm:token});assert.equal(r.status,'Calculated');assert.equal(r.history.filter(x=>x.text==='Gửi duyệt kỳ lương').length,0);
+  const last=a.nodes.get('toast-root').children.at(-1);assert.match(last.innerHTML,/đã thay đổi trong lúc xác nhận[\s\S]*Bản hiện tại: V1 · Đã tính/);
+});
+test('V12-UX03-03: bấm xác nhận hai lần → một kết quả, một sự kiện; Trả lại nêu người nhận',()=>{
+  const a=boot(),r=a.newRun();a.calculate();a.rawClick('pay-submit',{id:r.id});const token=a.nodes.get('modal-root').innerHTML.match(/data-confirm="([^"]+)"/)[1].replace(/&amp;/g,'&');
+  a.rawClick('pay-submit',{id:r.id,confirm:token});a.rawClick('pay-submit',{id:r.id,confirm:token});assert.equal(r.status,'Submitted');assert.equal(r.history.filter(x=>x.text==='Gửi duyệt kỳ lương').length,1);assert.equal(a.C.state.audit.filter(x=>x.action==='Gửi duyệt lương').length,1);
+  a.role('executive');a.click('pay-return',{id:r.id});assert.match(a.nodes.get('modal-root').innerHTML,/Gửi trả về: <strong>Đặng Ngọc Mai<\/strong> \(người lập bảng\)/);
+});
+test('V12-UX05: không còn “Tổng thu nhập thu nhập”; câu hoàn chi theo bản sửa ở màn Nhân sự, Điều hành và phiếu nhân viên',()=>{
+  const a=boot(),r=a.newRun();a.publish();const htmls=[];
+  for(const role of ['cb','executive']){a.role(role);htmls.push(a.route('payroll-internal'));a.click('pay-detail',{id:r.id,employeeId:'E001'});htmls.push(a.nodes.get('modal-root').innerHTML);}
+  a.role('employee');a.click('pay-slip-unlock',{id:r.id});htmls.push(a.route('payslip'));
+  for(const html of htmls)assert.doesNotMatch(html,/Tổng thu nhập thu nhập|gross thu nhập/i);
+  assert.ok(htmls.some(x=>x.includes('Cộng vào số tiền chuyển cho nhân viên; không nằm trong Tổng thu nhập và không thuộc thu nhập chịu thuế ở bộ mẫu')));
 });

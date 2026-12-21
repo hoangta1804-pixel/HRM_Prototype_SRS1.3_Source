@@ -124,6 +124,23 @@ patch('ops.js', [
   ['<span class="avatar small-avatar">MA</span>', "${t.ownerId!==C.user().id?`<span class=\"small muted ops-owner\">Phụ trách: ${h(C,t.owner)}</span>`:'<span class=\"avatar small-avatar\">MA</span>'}"]
 ]);
 
+// 6. v1.2 Đợt 1 (đề xuất, chờ CCB): mở internals của M26 cho lớp bổ sung; sửa câu hoàn chi và chữ lặp “Tổng thu nhập thu nhập” (PAY-UX-05,
+//    chỉ ở lớp hiển thị, engine giữ nguyên); kỳ chưa có nguồn hiện “Chưa có nguồn công” thay cho phút trống.
+patch('payroll-internal.js', [
+  ["window.HRMPayrollInternal={defaults:{payrollInternal:null},views,actions,forms,init,csvCell,keyOf};",
+   "window.HRMPayrollInternal={defaults:{payrollInternal:null},views,actions,forms,init,csvCell,keyOf,internals:{init,runBy,activeRun,signature,validSnapshot,keyOf,history,finish,fail,allowed,money,statuses,periodName,amountLabels,profileForm,selectedPolicy,policyKey,externalConflict,priorPaymentConflict}};"],
+  [".replace(/Gross|gross/g,'Tổng thu nhập')",
+   ".replace(/Dòng tiền hoàn chi phí, không tính vào gross thu nhập/g,'Cộng vào số tiền chuyển cho nhân viên; không nằm trong Tổng thu nhập và không thuộc thu nhập chịu thuế ở bộ mẫu').replace(/(?:Gross|gross)(?: thu nhập)?/g,'Tổng thu nhập')"],
+  ["<td>${employee.paidMinutes} / ${employee.scheduledMinutes} phút</td><td>${C.badge(r.input.sourceApproved",
+   "<td>${employee.paidMinutes==null?'<span class=\"muted\">Chưa có nguồn công</span>':employee.paidMinutes+' / '+employee.scheduledMinutes+' phút'}</td><td>${C.badge(r.input.sourceApproved"]
+]);
+upsertBefore('script', 'payroll-period-data.js', src('payroll-period-data.js'), '<script data-source="upgrade.js">');
+upsertBefore('script', 'payroll-v12.js', src('payroll-v12.js'), '<script data-source="upgrade.js">');
+upsertBefore('style', 'payroll-v12.css', src('payroll-v12.css'), '</head>');
+// 7. v1.2.1 P0: công theo chủ sở hữu và mục đích đọc; trang Hôm nay chỉ hiện công của chính tài khoản.
+//    Hoàn tác: gỡ dòng dưới và đưa 'attendance' trở lại SCOPE_ROUTES trong app.js.
+upsertBefore('script', 'attendance-scope.js', src('attendance-scope.js'), '<script data-source="upgrade.js">');
+
 // 5. Tên sản phẩm.
 html = html.replace(/<title>[^<]*<\/title>/, '<title>PeopleOS — Không gian làm việc</title>')
   .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0F6B66">')
