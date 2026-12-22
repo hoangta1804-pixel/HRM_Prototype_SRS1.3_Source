@@ -141,9 +141,25 @@ upsertBefore('style', 'payroll-v12.css', src('payroll-v12.css'), '</head>');
 //    Hoàn tác: gỡ dòng dưới và đưa 'attendance' trở lại SCOPE_ROUTES trong app.js.
 upsertBefore('script', 'attendance-scope.js', src('attendance-scope.js'), '<script data-source="upgrade.js">');
 
+// 8. Giao diện v4 (docs/ux-v4-audit.md): bộ màu, phông Manrope lưu trong dist/fonts, thẻ, lịch, biểu mẫu. v4.css nạp sau cùng; v4.js chỉ trình bày.
+//    Hoàn tác về hình thức v3: gỡ hai dòng upsertBefore dưới đây rồi dựng lại từ bản dist trước đó.
+upsertBefore('script', 'v4.js', src('v4.js'), '<script data-source="app.js">');
+upsertBefore('style', 'v4.css', src('v4.css'), '</head>');
+patch('ux.js', [
+  ["if(v.rangeUnderflow)return 'Giá trị phải từ '+input.min+' trở lên.';", "if(v.rangeUnderflow)return input.type==='date'?'Chọn ngày từ '+input.min.split('-').reverse().join('/')+' trở đi.':'Giá trị phải từ '+input.min+' trở lên.';"],
+  ["window.HRMUX={enhance,validateForm,fieldMessage};", "window.HRMUX={enhance,validateForm,fieldMessage,showValidity};"]
+]);
+patch('ops.js', [
+  // Tên đơn đổi ca hiện ngày dd/mm/yyyy; giá trị lưu trong r.shift.date vẫn là yyyy-MM-dd.
+  ["request(C,'shift','Đổi ca ngày '+date,rid,", "request(C,'shift','Đổi ca ngày '+date.split('-').reverse().join('/'),rid,"],
+  ["request(C,'attendance','Bổ sung công · '+date,rid,", "request(C,'attendance','Bổ sung công · '+date.split('-').reverse().join('/'),rid,"],
+  ["if(mins(end)<=mins(start))return fail(C,'Mẫu đổi ca trong ngày yêu cầu giờ kết thúc sau giờ bắt đầu.');const rid=id('SHIFT');",
+   "if(mins(end)<=mins(start))return fail(C,'Mẫu đổi ca trong ngày yêu cầu giờ kết thúc sau giờ bắt đầu.');if(C.state.requests.some(r=>r.type==='shift'&&r.requesterId===user(C).id&&r.status==='pending'&&r.shift&&r.shift.date===date))return fail(C,'Ngày này đã có đơn đổi ca đang chờ duyệt.');const rid=id('SHIFT');"]
+]);
+
 // 5. Tên sản phẩm.
 html = html.replace(/<title>[^<]*<\/title>/, '<title>PeopleOS — Không gian làm việc</title>')
-  .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0F6B66">')
+  .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#FFFFFF">')
   .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Prototype tương tác PeopleOS HRM theo SRS 1.3 và bản nâng cấp SRS-POS-UPG 1.1. Dữ liệu giả.">')
   .replace('<span class="brand-mark">h</span><h1>HRM Workspace</h1>', '<span class="brand-mark">P</span><h1>PeopleOS</h1>');
 

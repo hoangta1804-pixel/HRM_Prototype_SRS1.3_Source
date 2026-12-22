@@ -46,7 +46,7 @@ check(/<html\b[^>]*\blang="vi"/.test(html), 'HTML language must be Vietnamese');
 check(/name="viewport"/.test(html), 'Responsive viewport is missing');
 for (const match of html.matchAll(/<(?:script|link|img)\b[^>]*\b(?:src|href)=["']([^"']+)["']/gi)) asset(match[1], path.join(dist, 'index.html'));
 for (const { code } of inline.styles()) {
-  for (const match of code.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)) asset(match[1].trim(), file);
+  for (const match of code.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)) asset(match[1].trim(), path.join(dist, 'index.html'));
 }
 const scriptNames = inlineScripts.map(s => s.name);
 check(scriptNames.at(-1) === 'app.js', 'app.js must be the last inline script');

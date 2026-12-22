@@ -173,6 +173,8 @@
     const mine = pendingCodes.filter(c => c.by === user().id).map(c => c.code); pendingCodes = [];
     const codeText = mine.length && !isError ? ` Mã yêu cầu ${mine.join(', ')}.` : '';
     el.innerHTML = icon(isError ? 'alert' : tone === 'info' ? 'info' : 'checkcircle') + `<span>${h(message + codeText)}</span>` + (mine.length && !isError ? `<button type="button" class="text-link" data-action="app-go-path" data-path="hop-yeu-cau/${h(mine[0])}">Xem</button>` : '') + (isError ? `<button type="button" class="icon-button" data-action="app-toast-close" aria-label="Đóng thông báo">${icon('close', 16)}</button>` : '');
+    // Một sự kiện một thông báo: bản trùng nội dung đang hiện được thay, không xếp chồng.
+    const same = list(root.children ? [...root.children] : []).find(x => x.dataset?.key === message); if (same) same.remove?.(); if (el.dataset) el.dataset.key = message;
     root.append(el); if (!isError) setTimeout(() => el.remove(), 5000);
   }
   function closeModal() { document.getElementById('modal-root').innerHTML = ''; document.body.style.overflow = ''; modalDirty = false; pendingTransition = null; if (previousFocus?.isConnected) previousFocus.focus(); previousFocus = null; }
@@ -188,15 +190,16 @@
   function requestTransition(callback) { if (typeof callback !== 'function') return; if (!modalDirty || !document.querySelector('.modal-body')) { callback(); return; } pendingTransition = callback; requestClose(true); }
   // Ô ngày của trình duyệt hiển thị theo ngôn ngữ trình duyệt; luôn kèm dòng "Ngày đã chọn: dd/mm/yyyy" (VĐ-06).
   const viDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v.split('-').reverse().join('/') : '';
+  const echoText = v => viDate(v) ? 'Ngày đã chọn: ' + ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(v + 'T00:00:00Z').getUTCDay()] + ', ' + viDate(v) : 'Định dạng ngày: dd/mm/yyyy';
   function dateEcho(root) {
     for (const input of root?.querySelectorAll?.('form input[type=date]') || []) {
       if (input.dataset.echo) continue; input.dataset.echo = '1';
       const echo = document.createElement('small'); echo.className = 'upg-date-echo'; echo.id = (input.id || input.name || 'date') + '-echo-' + Math.random().toString(36).slice(2, 6);
-      echo.setAttribute('aria-live', 'polite'); echo.textContent = viDate(input.value) ? 'Ngày đã chọn: ' + viDate(input.value) : 'Định dạng ngày: dd/mm/yyyy';
+      echo.setAttribute('aria-live', 'polite'); echo.textContent = echoText(input.value);
       input.after?.(echo);
     }
   }
-  function enhance(root) { setTimeout(() => { const r = root || document.getElementById('app'); window.HRMUX?.enhance(r); dateEcho(r); }, 0); }
+  function enhance(root) { setTimeout(() => { const r = root || document.getElementById('app'); window.HRMUX?.enhance(r); dateEcho(r); if (r?.querySelectorAll) window.HRMV4?.dates(r); }, 0); }
   // Lỗi ở đúng trường: đánh dấu trường và hiện thông báo cạnh trường (dùng lớp kiểm tra chung ux.js).
   function fieldError(form, name, message) {
     const input = form?.querySelector?.(`[name="${name}"]`); if (!input?.setCustomValidity) return;
@@ -208,6 +211,7 @@
     const toasts = document.getElementById('toast-root'); if (toasts) toasts.innerHTML = '';
     modalDirty = false; pendingTransition = null; modalReturnFocus = document.activeElement;
     document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" data-action="app-dismiss-backdrop"><section class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${h(title)}</h2><button type="button" class="icon-button" data-action="app-close" aria-label="Đóng hộp thoại">${icon('close')}</button></header><div class="modal-body">${prune(body)}</div></section></div>`;
+    window.HRMV4?.decorate(document.getElementById('modal-root'));
     document.body.style.overflow = 'hidden'; enhance(document.getElementById('modal-root'));
     setTimeout(() => { const target = document.querySelector('#modal-root input:not([type=hidden]):not(:disabled),#modal-root textarea:not(:disabled),#modal-root select:not(:disabled),#modal-root .modal-body button:not(:disabled),#modal-root .modal-header button'); target?.focus(); }, 20);
   }
@@ -359,6 +363,7 @@
         <button type="button" class="icon-button" data-action="app-notifications" aria-label="Thông báo${pend ? ' · ' + pend + ' việc cần xử lý' : ''}">${icon('bell')}${pend ? '<span class="notification-dot"></span>' : ''}</button>
         <button type="button" class="icon-button" data-action="app-guide" aria-label="Trợ giúp">${icon('help')}</button></div>
       </header>${demoPanel()}<main class="page-content" id="main" tabindex="-1">${notice}${tabsHtml(id)}${scopeBanner(id)}${content}<nav class="v3-mobile-nav" aria-label="Lối tắt trên điện thoại">${mobileLinks()}</nav></main></div></div>`);
+    window.HRMV4?.decorate(document.getElementById('app'));
     enhance();
   }
   /* ---------- Tìm kiếm, thông báo, trợ giúp ---------- */
@@ -472,7 +477,7 @@
     const name = e.target.dataset.change || e.target.dataset.action;
     if (name) { const m = modules.find(m => typeof m.actions?.[name] === 'function'); if (m && !guard(m, name)) m.actions[name](C, e.target); }
   });
-  function refreshEcho(input) { const echo = input?.nextElementSibling; if (echo?.classList?.contains('upg-date-echo')) echo.textContent = viDate(input.value) ? 'Ngày đã chọn: ' + viDate(input.value) : 'Định dạng ngày: dd/mm/yyyy'; }
+  function refreshEcho(input) { const next = input?.nextElementSibling, echo = next?.classList?.contains('upg-date-echo') ? next : input?.closest?.('.field,label')?.querySelector?.('.upg-date-echo'); if (echo) echo.textContent = echoText(input.value); }
   function clearFieldErrors(t) {
     const form = t.closest?.('form'); if (!form?.querySelectorAll) return;
     for (const x of form.querySelectorAll('input,select,textarea')) if (x.validity?.customError) { x.setCustomValidity(''); }
@@ -516,6 +521,6 @@
   });
   // Bấm ra ngoài menu demo thì đóng menu.
   document.addEventListener('click', e => { if (!demoOpen || e.target.closest?.('#upg-demo-panel,#upg-demo-toggle')) return; demoOpen = false; render(); });
-  window.addEventListener('hashchange', () => { mobileOpen = false; demoOpen = false; render(); document.getElementById('main')?.focus({ preventScroll: true }); });
+  window.addEventListener('hashchange', () => { if (document.querySelector('.modal')) { if (modalDirty) requestClose(); else closeModal(); } mobileOpen = false; demoOpen = false; render(); document.getElementById('main')?.focus({ preventScroll: true }); });
   render();
 })();

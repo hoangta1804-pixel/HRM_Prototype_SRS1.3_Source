@@ -103,5 +103,8 @@
     ops.views.attendance = C => { ensure(C); return C.user().role === 'employee' && linkedOf(C, C.user().id) === 'E001' ? original(C) : view(C); };
     ops.views.attendance.__scoped = true;
   }
-  window.HRMAttendanceScope = { PURPOSES, ensure, read, today, revoke, linkedOf, view };
+  // Ca theo ngày của chính tài khoản đang đăng nhập (mục đích self), dùng cho Lịch làm việc.
+  const ownShift = (C, day) => { const emp = linkedOf(C, C.user().id); return emp ? copy(shiftOn(C, emp, day)) : null; };
+  const ownSchedule = C => { const emp = linkedOf(C, C.user().id); return emp ? copy(scheduleOf(C, emp)) : []; };
+  window.HRMAttendanceScope = { PURPOSES, ensure, read, today, revoke, linkedOf, view, ownShift, ownSchedule };
 })();
