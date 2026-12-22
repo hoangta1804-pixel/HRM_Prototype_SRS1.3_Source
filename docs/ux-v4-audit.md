@@ -32,6 +32,10 @@ Dựng lại: `node scripts/build-upgrade.cjs`. Kiểm tra: `npm run check`, `np
 | PH-10 | Gửi đổi ca xong, lịch không đổi | Nhãn “Đổi ca · chờ duyệt”. Không nhận đơn thứ hai cho cùng ngày |
 | PH-12 | Tháng tiếng Anh, nhãn menu bị cắt | T7–T12, nhãn xuống dòng |
 
+## Vùng bấm trên điện thoại
+
+Mọi nút, tab, ô chọn và liên kết ở 390 × 844 và 360 × 800 có vùng nhận chạm từ 44 × 44 px (đo trên 36 màn, sáu vai trò mẫu). Liên kết chữ giữ cỡ chữ và mở rộng vùng nhận chạm.
+
 ## Còn cần quyết định
 
 - Quản lý, HR, C&B, Điều hành có tiếp tục xem Nghỉ phép và Ghi thời gian của E001 không. SRS 1.1 mục 3.3 chỉ ghi “Của tôi”.

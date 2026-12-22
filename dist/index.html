@@ -1056,12 +1056,12 @@ form.toolbar,.ops-toolbar{display:flex!important;flex-wrap:wrap;align-items:flex
   small,.small,.v4-label,.v4-crumb,.v4-legend,.v4-note,.v3-stat-label,.v3-stat small,.v3-card-meta,.stat-card .stat-label,.stat-card .small,.v3-focus-main small,.page-subtitle{font-size:14px!important;line-height:20px!important}
   .v4-date small{font-size:11px!important;line-height:14px!important}.v4-strip small,.v4-colm small{font-size:12px!important;line-height:16px!important}
   h1,.page-heading h1{font-size:20px!important;line-height:28px!important}
-  .topbar{gap:4px!important;padding:0 8px!important}.v3-demo-chip{height:40px}
+  .topbar{gap:4px!important;padding:0 8px!important}.v3-demo-chip{height:44px}.search-trigger{height:44px!important}
   .page-heading,.upg-heading{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px!important}
   .page-heading .page-actions,.page-heading .heading-actions{margin:0!important}.page-heading .page-actions:empty,.page-heading .heading-actions:empty{display:none}
   .page-heading .btn,.upg-heading .page-actions .btn-primary{width:auto!important;min-height:44px}
-  .page-content>.upg-tabs,.page-content>.upg-tabs-inner{display:flex!important;width:100%}.upg-tab{flex:1 0 auto;justify-content:center;min-height:40px!important;padding:0 10px!important}
-  .v3-seg{display:flex!important;width:100%}.v3-seg-item{flex:1;justify-content:center;min-height:40px!important;padding:0 6px!important}
+  .page-content>.upg-tabs,.page-content>.upg-tabs-inner{display:flex!important;width:100%}.upg-tab{flex:1 0 auto;justify-content:center;min-height:44px!important;min-width:44px;padding:0 10px!important}
+  .v3-seg{display:flex!important;width:100%}.v3-seg-item{flex:1;justify-content:center;min-height:44px!important;padding:0 6px!important}.segmented button,.tabs:not(.subnav) .tab,.upg-more>summary,.upg-filters summary{min-height:44px!important}
   .v4-g4,.v4-g75,.v4-g84,.v4-pair,.grid-2,.v3-strip,.v3-strip-4,.v3-strip-3,.v3-strip-2,.v3-dash[data-scope=nhom] .v3-strip,.stats-grid,.stats-grid:has(>.stat-card:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)!important}
   .v3-dash[data-scope=nhom] .v3-strip,.v4-mini{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.v4-mini .v4-stat{padding:14px!important;gap:12px}
   .v3-dash[data-scope=nhom] .v3-stat .v4-tile{right:14px;top:14px;width:36px;height:36px}.v3-dash[data-scope=nhom] .v3-stat-link{padding:14px!important}
@@ -1099,7 +1099,13 @@ form.toolbar,.ops-toolbar{display:flex!important;flex-wrap:wrap;align-items:flex
   .toast-stack{left:16px!important;right:16px!important;bottom:88px;max-width:none!important}
   .v3-mobile-nav{height:68px;padding:4px 8px!important;border-top:1px solid var(--v3-line)!important;background:#fff!important;box-shadow:none!important;border-radius:0!important}
   .v3-mobile-nav-item{border-radius:10px;font-size:12px!important;line-height:16px;font-weight:600;color:#4A4E66!important}.v3-mobile-nav-item.active{font-weight:700}
-  .v4-day{gap:12px}.v4-strip{margin-bottom:12px}.v4-strip button{height:62px}
+  .v4-day{gap:12px}.v4-strip{margin:0 -6px 8px;gap:0}.v4-strip button{height:62px}
+  .v3-calendar .upg-cal,.v3-calendar .upg-cal-head{margin-left:-10px;margin-right:-10px;gap:2px 0}
+  /* Vùng bấm 44 px: liên kết chữ giữ cỡ chữ, mở rộng vùng nhận chạm. */
+  .btn-ghost,.btn-sm,.btn.small,.tabs .btn,main details>summary:not(.upg-more>summary){min-height:44px!important}main details:not(.upg-more)>summary{padding-top:11px;padding-bottom:11px}
+  .v3-notice-list a,.upg-link-list a{display:flex!important;align-items:center;min-height:44px}
+  .v3-card-action,.v3-card-links a,.v3-focus-main .text-link,.upg-table .text-link,.upg-row .text-link,.v3-card .text-link{position:relative;display:inline-block}
+  .v3-card-action::after,.v3-card-links a::after,.v3-focus-main .text-link::after,.upg-table .text-link::after,.upg-row .text-link::after,.v3-card .text-link::after{content:'';position:absolute;left:-6px;right:-6px;top:50%;height:44px;min-height:100%;transform:translateY(-50%)}
   .v4-num.xl{font-size:28px;line-height:36px}
   .page-heading .page-actions .btn,.page-heading .heading-actions .btn{flex:0 0 auto}
   .v4-chart{height:232px;gap:4px;padding-left:40px}
